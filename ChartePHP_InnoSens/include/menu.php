@@ -1,21 +1,18 @@
         <!-- Menu vertical sur la gauche -->
-        <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block bg-light sidebar">
-            <div class="position-sticky">
-                <ul class="nav nav-pills flex-column">
+        <nav id="horizontalbar" class="navbar d-md-block ">
+            <div class="collapse navbar-collapse" id="menuCentral">
+                <ul class="navbar-nav mx-auto gap-3">
                     <li class="nav-item">
-                        <a class="nav-link" href="index.php"> Accueil </a>
+                        <a class="nav-link text-dark" style="font-family: serif;" href="index.php">Nos produits</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="page1.php"> Page 1 </a>
+                        <a class="nav-link text-dark" style="font-family: serif;" href="page1.php">Nos parfums</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="page2.php"> Page 2 </a>
+                        <a class="nav-link text-dark" style="font-family: serif;" href="page2.php">Parfum personnalisé</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="page3.php"> Page 3 </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="page4.php"> Page 4 </a>
+                        <a class="nav-link text-dark" style="font-family: serif;" href="page3.php">Notre philosophie</a>
                     </li>
                 </ul>
             </div>
