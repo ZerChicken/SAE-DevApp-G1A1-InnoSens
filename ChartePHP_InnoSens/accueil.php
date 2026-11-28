@@ -7,7 +7,7 @@
 <!-- Conteneur principal -->
 <main role="main" class="flex-grow-1">
 
-    <!-- header de l'acceuil -->
+    <!-- header de l'accueil -->
     <section id="hero" class="container-fluid p-0">
         <div class="row no-gutters hero">
             <!-- Colonne texte -->
