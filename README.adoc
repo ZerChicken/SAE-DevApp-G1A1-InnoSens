@@ -20,15 +20,26 @@ Ce projet a pour but de développer une application web pour l'entreprise InnoSe
 
 === Travail personnel
 
-Remarque : la mention "TT" en début de paragraphe signifie que le travail a été réalisé ce jour en télétravail.
+Remarque :
 
+ - la mention *TT* indique que le travail a été réalisé à ce créneau en distentiel (télétravail)
+ - la mention *II* indique que le travail a été réalisé en télétravail imposé (en raison de blocus par exemple).
+ - la mention *J* indique que le créneau est l'ensemble de la journée
+ - la mention *M* indique que le créneau est la matinée
+ - la mention *A* indique que le créneau est l'après midi
 [%header]
 |===
-| Date | Uriel | Malan | Ewen | Sacha
+| Date    | Uriel | Malan | Ewen | Sacha
 
-| 13/11 | TT | TT | TT | TT
-| 18/11 | TT | | TT | TT
+| 13/11 J | II    | II    | II   | II 
+| 17/11 J | II    | II    | II   | II  
+| 18/11 A | TT    | TT    | TT   | TT
+| 20/11 A | TT    | TT    |      | TT
+| 27/11 M |       |       | TT   | TT
+| 27/11 M |       |       | TT   | TT
+
 |===
+
 
 == Chiffrage Prévisionnel Projet
 
@@ -94,6 +105,8 @@ Le chiffrage est calculé à partir du coût employeur de chaque membre de l’�
 Chacun des Sprints, excepté le Sprint 0, dureront environ deux semaines.
 
 === Livrables
+
+Note : les livrables ont pour date le vendredi quand le rendu est demandé le week end, afin de favoriser le repos des membres de l'équipe. Il est cependant possible pour les membres de l'équipe de rattraper du retard lors des weekends et donc de rendre après la date des livrables.
 
 [%header]
 |===
