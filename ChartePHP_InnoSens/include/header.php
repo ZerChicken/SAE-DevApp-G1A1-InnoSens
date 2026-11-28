@@ -3,7 +3,7 @@
         <nav class="navbar navbar-expand-lg navbar-light bg-white py-3">
             <div class="container">
             
-            <a class="navbar-brand d-flex flex-column " href="acceuil.php">
+            <a class="navbar-brand d-flex flex-column " href="accueil.php">
                 <span class="fs-3" style="font-family: serif;">InnoSens</span>
                 <small class="text-muted" style="font-size: 0.65rem; letter-spacing: 2px;">BEAUTÉ NATURELLE</small>
             </a>
