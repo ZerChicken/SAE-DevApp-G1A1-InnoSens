@@ -2,7 +2,7 @@
 
 <footer class="bg-dark text-white text-center py-1 mt-auto">
     <div class="container">
-        <p class="mb-0">&copy; 2024 MonSite. Tous droits réservés.</p>
+        <p class="mb-0">&copy;  2026 InnoSens  Mentions légales · Confidentialité · CGV</p>
     </div>
 </footer>
 
