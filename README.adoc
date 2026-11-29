@@ -20,15 +20,26 @@ Ce projet a pour but de développer une application web pour l'entreprise InnoSe
 
 === Travail personnel
 
-Remarque : la mention "TT" en début de paragraphe signifie que le travail a été réalisé ce jour en télétravail.
+Remarque :
 
+ - la mention *TT* indique que le travail a été réalisé à ce créneau en distentiel (télétravail)
+ - la mention *II* indique que le travail a été réalisé en télétravail imposé (en raison de blocus par exemple).
+ - la mention *J* indique que le créneau est l'ensemble de la journée
+ - la mention *M* indique que le créneau est la matinée
+ - la mention *A* indique que le créneau est l'après midi
 [%header]
 |===
-| Date | Uriel | Malan | Ewen | Sacha
+| Date    | Uriel | Malan | Ewen | Sacha
 
-| 13/11 | TT | TT | TT | TT
-| 18/11 | TT | | TT | TT
+| 13/11 J | II    | II    | II   | II 
+| 17/11 J | II    | II    | II   | II  
+| 18/11 A | TT    | TT    | TT   | TT
+| 20/11 A | TT    | TT    |      | TT
+| 26/11 M |       | TT    | TT   | TT
+| 27/11 M |       |       | TT   | TT
+
 |===
+
 
 == Chiffrage Prévisionnel Projet
 
@@ -95,6 +106,8 @@ Chacun des Sprints, excepté le Sprint 0, dureront environ deux semaines.
 
 === Livrables
 
+Note : les livrables ont pour date le vendredi quand le rendu est demandé le week end, afin de favoriser le repos des membres de l'équipe. Il est cependant possible pour les membres de l'équipe de rattraper du retard lors des weekends et donc de rendre après la date des livrables.
+
 [%header]
 |===
 | Date | Nom du rendu | Lien
@@ -102,8 +115,8 @@ Chacun des Sprints, excepté le Sprint 0, dureront environ deux semaines.
 | 06/11/2026 | Gestion de projet : Appel d'offre | link:documents/Appel_d'Offre/G1A1_Oli-Vendeur_Cahier_Des_Charges_Fonctionnel_et_Technique.pdf[CDCFT], link:documents/Appel_d'Offre/G1A1_Oli-Vendeur_Dossier_de_Consultation_des_Entreprises.pdf[DCE]
 | 13/11/2026 | CR de réunion avec analyse du Sprint passé chaque Sprint et post-mortem : une note commune /20 | link:documents/ODJ_Réunion/S3G1A1_ODJ_Sprint0_Review_2026-11-10.pdf[ODJ Sprint Review (client)], link:documents/ODJ_Réunion/S3G1A1_ODJ_Sprint0_Retro_2026-11-13.pdf[ODJ Sprint Rétrospective (équipe)], link:documents/CR_Réunion/S3G1A1_CR_Sprint0_Review_2026-11-10.pdf[CR Sprint Review (client)], link:documents/CR_Réunion/S3G1A1_CR_Sprint0_Retro_2026-11-13.pdf[CR Sprint Rétrospective (équipe)]
 | 15/11/2026 | Fin Sprint 0 : Backlog Produit + backlog du Sprint sous GitHub |link:documents/Backlogs/Backlog_Produit_InnoSens.pdf[Backlog Produit]
-| 19/11/2026 | Soutenance de projet partielle n°1 |
-| 27/11/2026 | CR de réunion avec analyse du Sprint passé chaque Sprint et post-mortem : une note commune /20 |
+| 19/11/2026 | Soutenance de projet partielle n°1 | link:documents/Diaporama_Soutenance/G1A1_Soutenance1_InnoSens.pdf[Soutenance Partielle 1]
+| 27/11/2026 | CR de réunion avec analyse du Sprint passé chaque Sprint et post-mortem : une note commune /20 | link:documents/ODJ_Réunion/S3G1A1_ODJ_Sprint1_Review_2026-11-27.pdf[ODJ Sprint Review (client)], link:documents/ODJ_Réunion/S3G1A1_ODJ_Sprint1_Retro_2026-11-27.pdf[ODJ Sprint Rétrospective (équipe)]
 | 27/11/2026 | Gestion de projet : Suivi de projet, évaluation des dépôts Github/backlog/documentation/tests/release |
 | 29/11/2026 23h | PHP : SEP, charte graphique |
 | 29/11/2026 23h | BD : Conception de la BD (DC et SR) |
