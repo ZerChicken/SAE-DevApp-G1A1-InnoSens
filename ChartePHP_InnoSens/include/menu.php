@@ -1,23 +1,28 @@
-        <!-- Menu vertical sur la gauche -->
+        <!-- Menu de navigation horizontal -->
         <nav id="horizontalbar" class="navbar d-md-block ">
             <div class="collapse navbar-collapse" id="menuCentral">
                 <ul class="navbar-nav mx-auto gap-3">
                     <li class="nav-item">
-                        <a class="nav-link text-dark" style="font-family: serif;" href="index.php">Nos produits</a>
+                        <a class="nav-link text-dark" href="catalogue.php">Nos produits</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link text-dark" href="parfums.php">Nos parfums</a>
+                        <div class="dropdown-menu">
+                            <a class="dropdown-item" href="#">Femme</a>
+                            <a class="dropdown-item" href="#">Homme</a>
+                            <a class="dropdown-item" href="#">Mixte</a>
+                        </div>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-dark" style="font-family: serif;" href="page1.php">Nos parfums</a>
+                        <a class="nav-link text-dark" href="parfumPerso.php">Parfum personnalisé</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-dark" style="font-family: serif;" href="page2.php">Parfum personnalisé</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" style="font-family: serif;" href="page3.php">Notre philosophie</a>
+                        <a class="nav-link text-dark" href="philosophie.php">Notre philosophie</a>
                     </li>
                 </ul>
             </div>
         </nav>
-		
+
 <!-- Script JavaScript pour ajouter la classe 'active' -->
 <script>
   // Récupère l'URL actuelle de la page

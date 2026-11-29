@@ -28,7 +28,17 @@ h1, h2, h3, h4, h5, h6 {
 	font-family: 'Newsreader', serif !important; 
 	font-size: 1.7rem; color: var(--inno-vert); 
 }
+.brand-baseline {
+	font-size: 0.65rem;
+	letter-spacing: 2px;
+}
 .header-icons a { color: var(--inno-vert); margin-left: 1.1rem; }
+.hero-note {
+	color: var(--inno-sauge);
+}
+.carte-exemple {
+	width: 18rem;
+}
 
 /* Hero accueil */
 .hero { 
@@ -110,8 +120,8 @@ h1, h2, h3, h4, h5, h6 {
 .nav-link.active { 
 	border-bottom: 2px solid var(--inno-sauge); 
 }
-.bg-white, .bg-light, .btn-primary { 
-	background-image: none !important; 
+.nav-item.dropdown:hover .dropdown-menu {
+    display: block;
 }
 section.bg-light { 
 	background-color: var(--inno-sauge) !important; 
@@ -151,4 +161,29 @@ table td img, table td .img, table td .centered {
 	display: block;
 	margin-left: auto;
 	margin-right: auto;
+}
+/* menu deroulant */
+.dropdown-menu {
+    background-color: #fff;
+    border: none;
+    border-radius: 0;                        
+    box-shadow: 0 8px 20px rgba(58, 69, 60, 0.12);
+    margin-top: 0;                        
+    padding: 0.5rem 0;
+    min-width: 12rem;
+}
+
+.dropdown-item {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    color: var(--inno-vert);
+    padding: 0.6rem 1.5rem;
+    transition: background-color 0.2s ease, padding-left 0.2s ease;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background-color: var(--inno-sauge);
+    color: var(--inno-creme);
+    padding-left: 1.9rem;                     
 }
