@@ -86,7 +86,7 @@ Le chiffrage est calculé à partir du coût employeur de chaque membre de l’�
 
 == G1A1 -- Evaluation des Sprints SAE - cf. LP
 
-(figurera ici le web chart des différents Sprints, rempli par L.P.)
+image::https://docs.google.com/spreadsheets/d/e/2PACX-1vTc3HJJ9iSI4aa2I9a567wX1AUEmgGrQsPl7tHGSAJ_Z-lzWXwYhlhcVIhh5vCJxoxHXYKjSLetP6NS/pubchart?oid=1850914734&format=image[]
 
 == Le déroulement du projet
 
