@@ -23,34 +23,17 @@ toc::[]
 
 == Introduction
 
-Ce document décrit le fonctionnement technique du site e-commerce développé pour InnoSens, une marque de cosmétiques biologiques. Il s'adresse à un développeur qui reprend le projet : il doit lui permettre d'installer le site, de comprendre son organisation et de retrouver le code de chaque fonctionnalité.
+Ce document s'adresse à un développeur qui reprend le site e-commerce d'InnoSens (soins, parfums et accessoires) : installation, organisation et code des fonctionnalités livrées. Ce qui manque est signalé dans la partie <<limites>>.
 
-Il décrit uniquement ce qui est livré dans la version indiquée en en-tête. Les fonctionnalités prévues mais pas encore réalisées sont signalées dans la partie <<limites>>.
-
-La documentation utilisateur de la console d'administration, demandée par le client, fait l'objet d'un document séparé.
+Les besoins sont détaillés dans le cahier des charges d'InnoSens et le link:../../Backlogs/Backlog_Produit_InnoSens.pdf[backlog produit]. La documentation utilisateur de la console d'administration, demandée par le client, est un document séparé.
 
 == Présentation du site
-
-=== Contexte
-
-InnoSens vend des soins du visage, du corps, des cheveux, des parfums et des accessoires. Le site doit permettre de présenter le catalogue, de vendre en ligne et de gérer le catalogue, les stocks et les commandes depuis une console d'administration.
-
-Les besoins détaillés sont dans le cahier des charges fonctionnel et technique d'InnoSens et dans le link:../../Backlogs/Backlog_Produit_InnoSens.pdf[backlog produit].
-
-=== Utilisateurs
-
-[cols="1,3",options="header"]
-|===
-| Utilisateur | Ce qu'il peut faire
-| Visiteur | Consulter les pages publiques (accueil, catalogue, fiches produit, philosophie) et remplir un panier
-| Client | Tout ce que fait le visiteur, plus : gérer son compte, ses adresses et ses favoris, commander, payer et laisser un avis sur un produit livré
-| Administrateur | Se connecter à une console séparée pour gérer les produits, les stocks, les catégories, les lots, les clients, les avis, les commandes et le contenu du site
-|===
 
 === Fonctionnalités livrées dans cette version
 
 * Charte graphique commune à toutes les pages (couleurs, polices, en-tête, menu, pied de page).
-* Pages publiques : accueil, catalogue, parfums, parfum personnalisé, philosophie.
+* Page d'accueil.
+* Catalogue, parfums, philosophie et parfum personnalisé : pages avec leur titre seul, contenu à venir. Le parfum personnalisé, prévu dans l'espace client, reste pour l'instant accessible sans connexion.
 * Connexion d'un client avec option "Se souvenir de moi" (US02.1). La vérification se fait pour l'instant sur un compte de test, en attendant la base de données.
 
 == Environnement technique et installation
@@ -135,22 +118,16 @@ Chaque page inclut les mêmes fichiers dans le même ordre. Elle n'écrit que so
 <?php require_once('./include/footer.php'); ?>
 ----
 
-Une modification de l'en-tête, du menu ou du pied de page se fait donc dans un seul fichier et s'applique à tout le site.
-
-`header.php` ouvre `<body class="d-flex flex-column min-vh-100">` et `<main>` a la classe `flex-grow-1` : le pied de page reste en bas de l'écran même quand la page est courte.
-
-Le script en fin de `menu.php` ajoute la classe `active` au lien du menu qui correspond à la page affichée, pour le mettre en évidence.
+Modifier l'en-tête, le menu ou le pied de page se fait donc dans un seul fichier. `menu.php` contient aussi un script qui met en évidence le lien de la page affichée.
 
 === Pages formulaire et pages de traitement
 
-Toute action de l'utilisateur suit le même découpage en deux fichiers :
+Chaque action de l'utilisateur est découpée en deux fichiers :
 
-* `formXxx.php` affiche le formulaire et, s'il y en a un, le message d'erreur reçu ;
-* `traitXxx.php` reçoit les données en `POST`, les vérifie, fait le traitement, puis redirige avec `header('Location: ...')`. Il n'affiche jamais de HTML.
+* `formXxx.php` affiche le formulaire et l'éventuel message d'erreur ;
+* `traitXxx.php` vérifie les données reçues en `POST`, fait le traitement puis redirige, sans jamais afficher de HTML.
 
-En cas d'erreur, la page de traitement renvoie vers le formulaire avec le message dans l'URL : `formXxx.php?msgErreur=...`. Le message est encodé avec `urlencode` à l'envoi et affiché avec `htmlentities` à la réception.
-
-Ce découpage évite qu'un rafraîchissement de la page renvoie le formulaire une deuxième fois, et sépare l'affichage du traitement.
+En cas d'erreur, le message revient au formulaire dans l'URL (`msgErreur`), encodé avec `urlencode` et affiché avec `htmlentities`. Ce découpage évite qu'un rafraîchissement renvoie le formulaire.
 
 === Schéma d'enchaînement des pages
 
@@ -159,16 +136,10 @@ Le schéma d'enchaînement des pages (SEP) est un diagramme d'états UML : chaqu
 .SEP de la partie publique et de l'espace client
 image::sep_innosens_client.png[SEP client,width=100%]
 
-* *Partie publique* : accessible sans compte. Le panier est disponible sans être connecté.
-* *Identification* : connexion et inscription, chacune avec une page formulaire et une page de traitement. Après la connexion, le client va sur son compte, ou sur la validation de commande s'il avait une commande en attente.
-* *Espace client* : accessible uniquement avec une session ouverte. Il regroupe le compte, les informations, les adresses, les favoris, le parfum personnalisé, la commande et le paiement, l'historique et les avis.
-
 .SEP de la console d'administration
 image::sep_innosens_admin.png[SEP admin,width=100%]
 
-La console d'administration a sa propre page de connexion. Une fois connecté, l'administrateur arrive sur le tableau de bord, qui donne accès à toutes les pages de gestion.
-
-Les sources des diagrammes (PlantUML) sont dans le dossier `images`.
+L'espace client n'est accessible qu'avec une session ouverte, et la console d'administration a sa propre page de connexion. Les sources PlantUML des diagrammes sont dans le dossier `images`.
 
 == Charte graphique
 
@@ -193,11 +164,9 @@ La charte reprend l'identité d'InnoSens décrite dans le cahier des charges : u
 
 === Mise en œuvre
 
-Le site s'appuie sur Bootstrap 5.3.3 pour la grille et les composants. Plutôt que d'écrire des classes à part, `css/style.css` redéfinit certaines classes de Bootstrap avec les couleurs d'InnoSens (`bg-light`, `btn-primary`, `nav-link`...). Une page écrite avec les classes Bootstrap habituelles prend donc automatiquement la charte.
+`css/style.css` redéfinit des classes de Bootstrap (`bg-light`, `btn-primary`, `nav-link`...) aux couleurs d'InnoSens, déclarées une seule fois en variables dans `:root`.
 
-Les couleurs sont déclarées une seule fois en variables CSS dans `:root`. Changer une couleur de la marque se fait en modifiant une seule ligne.
-
-Le dossier livré à la semaine 48 (SEP et charte graphique) contient les captures d'écran du résultat.
+_À compléter : captures d'écran du résultat._
 
 [[bd]]
 == Base de données
@@ -245,47 +214,18 @@ Le diagramme de classes, le dictionnaire de données et le schéma relationnel s
 
 ==== Déroulement
 
-. Le client clique sur l'icône compte de l'en-tête et arrive sur `formConnexion.php`.
-. Il saisit son e-mail et son mot de passe, coche éventuellement "Se souvenir de moi" et valide.
-. Le formulaire envoie les données en `POST` à `traitConnexion.php`.
-. Si les identifiants sont faux ou vides, `traitConnexion.php` renvoie vers `formConnexion.php?msgErreur=...` et le message s'affiche sous le formulaire.
-. S'ils sont corrects, l'e-mail est enregistré en session, le cookie est créé ou supprimé, puis le client est redirigé.
+. Depuis l'icône compte, le client saisit son e-mail et son mot de passe sur `formConnexion.php` (e-mail prérempli si le cookie `email` existe).
+. Le formulaire les envoie en `POST` à `traitConnexion.php`.
+. Si les identifiants sont faux ou vides, ou en cas d'accès direct à l'URL, retour au formulaire avec un message d'erreur.
+. Sinon, l'e-mail est enregistré en session, le cookie est créé (30 jours) ou supprimé selon la case, et le client est redirigé vers l'accueil. Cette redirection est temporaire : le SEP prévoit `compte.php` ou `validationCommande.php`.
 
-==== Page formulaire
+==== Points techniques
 
-* Formulaire en `method="post"` : le mot de passe n'apparaît ni dans l'URL ni dans l'historique du navigateur.
-* Validation HTML5 côté navigateur : `type="email"` et `required` sur les deux champs. Elle évite des allers-retours inutiles avec le serveur mais ne remplace pas la vérification en PHP, car elle peut être contournée.
-* Si le cookie `email` existe, il préremplit le champ e-mail.
-* Les valeurs venant du cookie et de l'URL sont affichées avec `htmlentities`, pour qu'un texte contenant du HTML ou du JavaScript soit affiché tel quel et non exécuté (protection contre le XSS).
-
-==== Page de traitement
-
-Points importants de `traitConnexion.php` :
-
-* `session_start()` doit être appelé avant tout affichage, car il envoie un en-tête HTTP.
-* `isset($_POST['Valider'])` vérifie qu'on arrive bien depuis le formulaire. Un accès direct à l'URL renvoie vers le formulaire avec un message d'erreur.
-* `trim` retire les espaces autour de l'e-mail. Il n'est pas appliqué au mot de passe, car un espace peut en faire partie.
-* Le mot de passe n'est jamais passé dans `htmlentities` : cette fonction sert à l'affichage, et le mot de passe n'est jamais affiché.
-* Le cookie ne contient que l'e-mail, jamais le mot de passe. Il est créé pour 30 jours si la case est cochée, et supprimé sinon (on lui donne une date d'expiration passée).
-* Chaque `header('Location: ...')` est suivi de `exit()` pour arrêter le script tout de suite.
-
-==== Évolutions prévues
-
-* Vérification dans la table `CLIENT` avec une requête préparée et `password_verify` sur le mot de passe haché (US02.2, au sprint 2, une fois la base installée).
-* Redirection vers `compte.php`, ou vers `validationCommande.php` si une commande était en attente, comme prévu dans le SEP. La redirection actuelle vers `accueil.php` est temporaire.
-
-==== Tests
-
-[cols="1,3,3",options="header"]
-|===
-| Cas | Étapes | Résultat attendu
-| Identifiants corrects | Saisir test@innosens.fr / Test1234 et valider | Redirection vers l'accueil, e-mail en session
-| Identifiants faux | Saisir un mauvais mot de passe | Retour sur le formulaire avec "Mauvais identifiants, veuillez recommencer."
-| Se souvenir de moi | Se connecter en cochant la case, puis revenir sur la page de connexion | Le champ e-mail est prérempli
-| Sans se souvenir | Se connecter sans cocher la case, puis revenir sur la page | Le champ e-mail est vide (cookie supprimé)
-| Accès direct | Ouvrir directement `traitConnexion.php` | Retour sur le formulaire avec un message d'erreur
-| Tentative XSS | Ouvrir `formConnexion.php?msgErreur=<script>alert(1)</script>` | Le texte s'affiche tel quel, aucune fenêtre ne s'ouvre
-|===
+* `type="email"` et `required` contrôlent la saisie dans le navigateur, mais sont contournables : PHP revérifie.
+* `session_start()` est appelé avant tout affichage, et chaque redirection est suivie de `exit()`.
+* `trim` ne s'applique qu'à l'e-mail, car un espace peut faire partie d'un mot de passe.
+* Le cookie ne contient que l'e-mail, jamais le mot de passe.
+* Les valeurs venant du cookie et de l'URL sont affichées avec `htmlentities` (protection XSS).
 
 === Page d'accueil et navigation
 
@@ -293,7 +233,7 @@ Points importants de `traitConnexion.php` :
 
 === Autres fonctionnalités
 
-Chaque nouvelle fonctionnalité ajoute une sous-partie sur le même modèle que <<us02-1>> : développeur, objectif, fichiers, déroulement, extraits de code expliqués, tests.
+Chaque nouvelle fonctionnalité ajoute une sous-partie sur le même modèle que <<us02-1>> : développeur, objectif, fichiers, déroulement, points techniques avec extraits de code.
 
 == Sécurité
 
@@ -310,38 +250,14 @@ Chaque nouvelle fonctionnalité ajoute une sous-partie sur le même modèle que 
 
 == Tests
 
-Les tests de chaque fonctionnalité sont décrits dans sa partie. Le cahier de recettes complet est dans link:../../cahier_de_recettes/V0/cahier-de-recettes.pdf[documents/cahier_de_recettes].
-
-== Répartition du travail
-
-Le développement est réparti en deux binômes : la base de données (Ewen et Sacha) et le PHP (Uriel et Malan). Chaque développeur documente et teste ce qu'il réalise : sa partie dans cette documentation, ses tests dans le cahier de recettes et, pour les pages de la console, sa partie dans la documentation utilisateur.
-
-=== Réalisé
-
-[cols="1,3",options="header"]
-|===
-| Membre | Réalisé
-| Uriel DEGRUGILLIER | Schéma d'enchaînement des pages, charte graphique (avec Malan), connexion client (US02.1), mise en place de la documentation technique, de la documentation utilisateur et du cahier de recettes
-| Zainal-Malan MLANAO | Charte graphique de base, page d'accueil, en-tête et menu de navigation
-| Ewen MENEZ | Conception de la base de données (avec Sacha) : diagramme de classes, dictionnaire de données, schéma relationnel
-| Sacha AYME | Conception de la base de données (avec Ewen)
-|===
-
-=== En cours (sprint 2)
-
-[cols="1,3",options="header"]
-|===
-| Membre | Fonctionnalités
-| Uriel DEGRUGILLIER | Inscription avec contrôles REGEX (US01), connexion client avec la base et mot de passe haché (US02), connexion administrateur (US35), mes informations (US04), adresses (US26), panier (US22, US23), gestion des stocks (US37)
-| Zainal-Malan MLANAO | Connexion PHP / base de données (TS04.1), bandeau de cookies (US05), catalogue : catégories, recherche, filtres, ruptures, fiche produit, variantes, lots, avis (US08 à US17)
-| Ewen MENEZ et Sacha AYME | Script de création de la base (TS02), jeu de données (TS03), procédures stockées et triggers (TS05), commande, livraison, paiement et historique (US24, US25, US27, US30), dépôt d'un avis (US31)
-|===
+Les tests de chaque fonctionnalité sont dans le link:../../cahier_de_recettes/V1/Cahier_de_recettes_InnoSens.adoc[cahier de recettes] (connexion client : CO-01 à CO-11).
 
 [[limites]]
 == Limites et suite du projet
 
-* La connexion client utilise un compte de test écrit dans le code, en attendant la base de données.
-* L'inscription (US01.1) et la connexion à la console d'administration (US35.1) sont prévues au sprint 2.
-* Les liens Femme / Homme / Mixte du menu "Nos parfums" ne mènent encore nulle part.
-* Les pages `page2.php` à `page4.php` sont des pages d'exemple de la charte, à supprimer quand les vraies pages seront faites.
+* La connexion client utilise un compte de test écrit dans le code, en attendant la base de données. La déconnexion n'existe pas encore (`deconnexion.php`).
+* L'inscription (US01.1) et la connexion à la console d'administration (US35.1) sont prévues au sprint 2. Le lien "Créer un compte" est donc cassé (`formInscription.php` absent).
+* En-tête et menu : icônes recherche et favoris inactives, icône panier prévue au SEP absente, liens Femme / Homme / Mixte sans destination.
+* `page2.php` à `page4.php` sont des pages d'exemple de la charte, qu'aucun lien du site ne permet d'atteindre.
+* Images manquantes : image principale de l'accueil et `images/produit.svg` (utilisée par `page4.php`).
 * Bootstrap et les polices dépendent d'un CDN : le site s'affiche sans mise en forme hors connexion.
