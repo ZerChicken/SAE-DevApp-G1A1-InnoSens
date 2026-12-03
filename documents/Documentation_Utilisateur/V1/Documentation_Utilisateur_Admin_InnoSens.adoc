@@ -1,0 +1,218 @@
+= Documentation utilisateur - Console d'administration InnoSens
+:toc: macro
+:toc-title: Sommaire
+:toclevels: 2
+:sectnums:
+:icons: font
+:imagesdir: images
+
+*Groupe G1A1* - IUT de Blagnac, BUT Informatique 2e année - SAE S3.A.01
+
+*Équipe* : DEGRUGILLIER ELISE Uriel, MLANAO Zainal-Malan, MENEZ Ewen, AYME Sacha
+
+*Destinataires* : équipe InnoSens chargée du site (client, groupe 1B)
+
+[cols="1,1,3",options="header"]
+|===
+| Version | Date | Modifications
+| V1 | 03/12/2026 | Création : prise en main, connexion et déconnexion, plan des fonctionnalités de la console
+|===
+
+toc::[]
+
+== Introduction
+
+Ce guide s'adresse aux collaborateurs d'InnoSens qui gèrent le site au quotidien. Il explique, étape par étape, comment utiliser la console d'administration pour :
+
+* mettre à jour le catalogue (produits, catégories, lots) et les stocks ;
+* suivre les clients et les commandes ;
+* modérer les avis ;
+* modifier les textes et les images du site, et créer de nouvelles pages.
+
+Aucune connaissance en informatique n'est nécessaire : toutes les actions se font depuis un navigateur web, avec des formulaires.
+
+Ce guide suit les versions du site. Une fonctionnalité qui n'est pas encore livrée est signalée par un encadré "Fonctionnalité prévue".
+
+=== Ce qu'il faut avoir
+
+* Un ordinateur avec un navigateur récent (Firefox, Chrome, Edge ou Safari).
+* L'adresse de la console d'administration et un compte administrateur (adresse e-mail et mot de passe), remis par l'équipe G1A1 à la livraison du site.
+
+=== Règles de sécurité
+
+* Ne communiquez jamais votre mot de passe, même à un collègue : chaque administrateur a son propre compte.
+* Chaque action faite dans la console est enregistrée avec le nom de son auteur (voir <<journal>>).
+* Déconnectez-vous toujours à la fin de votre travail, surtout sur un ordinateur partagé.
+
+== Se connecter et se déconnecter
+
+La console d'administration a sa propre page de connexion, différente de celle des clients. Un compte client ne permet pas d'y entrer.
+
+=== Se connecter
+
+. Ouvrez l'adresse de la console d'administration dans votre navigateur. La page de connexion s'affiche.
++
+// image::admin-connexion.png[Page de connexion de la console]
+_[Capture de la page de connexion à ajouter]_
+. Saisissez votre adresse e-mail et votre mot de passe.
+. Si vous travaillez sur votre propre ordinateur, vous pouvez cocher *Se souvenir de moi* : votre adresse e-mail sera déjà remplie la prochaine fois. Votre mot de passe, lui, n'est jamais retenu.
+. Cliquez sur *Se connecter*. Le tableau de bord de la console s'affiche.
+
+=== En cas d'erreur
+
+[cols="2,3",options="header"]
+|===
+| Ce qui s'affiche | Que faire
+| Un message rouge indique que l'identification est incorrecte | Vérifiez l'adresse e-mail et le mot de passe (attention aux majuscules), puis recommencez
+| La page de connexion s'affiche à la place de la page demandée | Votre session a expiré ou vous n'étiez pas connecté : reconnectez-vous
+| Vous avez oublié votre mot de passe | Contactez l'administrateur principal du site, qui vous en attribuera un nouveau
+|===
+
+=== Se déconnecter
+
+Cliquez sur *Se déconnecter* depuis le tableau de bord. Vous revenez sur la page de connexion. Toute page de la console ouverte ensuite demandera de se reconnecter.
+
+[NOTE]
+.Fonctionnalité prévue (sprint 2)
+====
+La connexion à la console est en cours de développement. Les captures d'écran seront ajoutées dès sa livraison.
+====
+
+== Le tableau de bord
+
+Le tableau de bord est la page d'accueil de la console. Il donne accès à toutes les rubriques :
+
+[cols="1,3",options="header"]
+|===
+| Rubrique | À quoi elle sert
+| Produits | Ajouter, modifier ou retirer un produit et ses variantes
+| Stocks | Suivre les quantités et les réapprovisionner
+| Catégories | Organiser le catalogue en catégories et sous-catégories
+| Lots | Composer des ensembles de produits vendus ensemble
+| Clients | Consulter les comptes clients et les désactiver si besoin
+| Avis | Masquer, supprimer ou répondre aux avis des clients
+| Commandes | Suivre les commandes et mettre à jour leur statut
+| Contenu du site | Modifier les textes et les images des pages, créer des pages
+| Journal | Voir l'historique des actions faites dans la console
+|===
+
+_[Capture du tableau de bord à ajouter]_
+
+[NOTE]
+.Fonctionnalité prévue (sprint 3)
+====
+À compléter avec la capture et la description des indicateurs affichés, s'il y en a (alertes de stock, commandes à traiter...).
+====
+
+== Gérer les produits
+
+[NOTE]
+.Fonctionnalité prévue (sprint 3) - à compléter par le développeur de la page
+====
+Pour chaque action ci-dessous : étapes numérotées avec le nom exact des boutons, une capture, et ce qui se passe en cas d'erreur.
+====
+
+=== Ajouter un produit
+
+Un produit (par exemple une crème) peut exister en plusieurs variantes (contenance, teinte). Le produit regroupe les informations communes (description, composition, conseils d'utilisation), et chaque variante a son prix et son stock.
+
+À compléter : étapes pour créer le produit, puis ses variantes, et ajouter ses photos.
+
+=== Modifier un produit
+
+À compléter : retrouver un produit, modifier ses informations ou une variante, appliquer une remise.
+
+=== Retirer un produit
+
+À compléter : différence entre retirer un produit de la vente et le supprimer, et ce que deviennent les commandes passées qui le contiennent.
+
+== Gérer les stocks
+
+[NOTE]
+.Fonctionnalité prévue (sprint 2) - à compléter par le développeur de la page
+====
+À compléter : où voir la quantité en stock de chaque variante, comment la mettre à jour après une livraison, et comment fonctionne le seuil d'alerte de réapprovisionnement.
+====
+
+Le stock baisse automatiquement à chaque commande : il n'y a rien à faire dans la console pour une vente. On intervient seulement pour ajouter du stock reçu ou corriger une erreur.
+
+== Gérer les catégories
+
+[NOTE]
+.Fonctionnalité prévue (sprint 3) - à compléter par le développeur de la page
+====
+À compléter : créer, renommer et supprimer une catégorie, créer une sous-catégorie, ranger un produit dans une catégorie.
+====
+
+Le catalogue accepte au maximum 4 niveaux de catégories (par exemple Soins > Visage > Crèmes > Crèmes de nuit).
+
+== Gérer les lots
+
+[NOTE]
+.Fonctionnalité prévue (sprint 3) - à compléter par le développeur de la page
+====
+À compléter : créer un lot, choisir les produits et leurs quantités, fixer le prix du lot et son prix soldé.
+====
+
+== Gérer les clients
+
+[NOTE]
+.Fonctionnalité prévue (sprint 3) - à compléter par le développeur de la page
+====
+À compléter : afficher la liste des clients, rechercher un client, consulter son profil et son historique de commandes, désactiver ou réactiver son compte.
+====
+
+Un compte désactivé ne peut plus se connecter, mais ses commandes passées sont conservées.
+
+== Modérer les avis
+
+[NOTE]
+.Fonctionnalité prévue (sprint 3) - à compléter par le développeur de la page
+====
+À compléter : afficher les avis, masquer un avis, supprimer un avis, publier une réponse officielle de la boutique.
+====
+
+Un avis masqué n'apparaît plus sur le site, mais reste visible dans la console et peut être réaffiché. Un avis supprimé est définitif.
+
+== Gérer les commandes
+
+[NOTE]
+.Fonctionnalité prévue (sprint 3) - à compléter par le développeur de la page
+====
+À compléter : afficher les commandes, les filtrer par statut, consulter le détail d'une commande, changer son statut.
+====
+
+Une commande passe par les statuts suivants : *devis*, puis *réglée*, puis *expédiée*, puis *livrée*. Un client ne peut laisser un avis sur un produit qu'une fois la commande livrée.
+
+== Modifier le contenu du site
+
+[NOTE]
+.Fonctionnalité prévue (sprint 3) - à compléter par le développeur de la page
+====
+À compléter : choisir une page, modifier un texte, remplacer une image (formats et taille conseillés), créer une nouvelle page et l'ajouter au menu, prévisualiser avant de publier.
+====
+
+[[journal]]
+== Consulter le journal des actions
+
+[NOTE]
+.Fonctionnalité prévue (sprint 3) - à compléter par le développeur de la page
+====
+À compléter : afficher le journal, le filtrer par date ou par administrateur.
+====
+
+Chaque ligne du journal indique la date et l'heure, l'administrateur qui a fait l'action, et l'action réalisée (par exemple "Modification du stock de la variante Crème de jour 50 ml").
+
+== Questions fréquentes
+
+[qanda]
+Je ne trouve plus une page de la console, que faire ?::
+  Revenez au tableau de bord : toutes les rubriques y sont accessibles.
+J'ai fait une erreur dans une fiche produit, puis-je revenir en arrière ?::
+  Modifiez à nouveau la fiche. Le journal des actions permet de retrouver ce qui a été changé, et par qui.
+La console me renvoie sans cesse sur la page de connexion, que faire ?::
+  Vérifiez que votre navigateur accepte les cookies pour le site, puis reconnectez-vous.
+
+== Contact
+
+Pour toute question ou anomalie, contactez l'équipe G1A1 en indiquant la page concernée, l'action réalisée et le message affiché (une capture d'écran aide beaucoup).
