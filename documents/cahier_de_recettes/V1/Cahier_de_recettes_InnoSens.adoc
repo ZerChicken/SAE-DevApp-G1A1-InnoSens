@@ -62,10 +62,12 @@ Avant chaque série de tests, supprimer les cookies du site (outils de développ
 [cols="2,1,1,1,1,1",options="header"]
 |===
 | Fonctionnalité | Responsable | Nb tests | OK | KO | NT
-| Connexion client (US02.1) et mémorisation de l'identifiant | Uriel | 11 | | |
+| Connexion client (US02.1) et mémorisation de l'identifiant | Uriel | 11 | 11 | 0 | 0
 | Inscription (US01.1) | Uriel | à venir | | |
 | Navigation et pages publiques | Malan | à venir | | |
 |===
+
+Exécution de CO-01 à CO-11 le 03/12/2026 : tests automatisés avec Playwright, lancés par Claude (assistant IA), avec PHP 8.3.6 et Chrome 158 sans interface graphique. Sans accès Internet, Bootstrap et les polices n'étaient pas chargés. Restent à faire : rejouer les tests avec XAMPP (PHP 8.2) sur Firefox et Chrome, et ajouter les captures d'écran.
 
 == Connexion client (US02.1)
 
@@ -84,64 +86,64 @@ Avant chaque série de tests, supprimer les cookies du site (outils de développ
 | Cliquer sur l'icône compte de l'en-tête
 | -
 | La page de connexion s'affiche avec les champs e-mail et mot de passe, la case "Se souvenir de moi", le bouton "Se connecter" et le lien "Créer un compte"
-|
-|
+| Page de connexion affichée avec les deux champs, la case, le bouton et le lien
+| OK
 
 | CO-02
 | Page de connexion ouverte
 | Saisir les identifiants et cliquer sur "Se connecter"
 | test@innosens.fr / Test1234
 | Redirection vers la page d'accueil
-|
-|
+| Redirection vers la page d'accueil
+| OK
 
 | CO-03
 | Page de connexion ouverte
 | Saisir l'e-mail avec des espaces avant et après, puis se connecter
 | "  test@innosens.fr  " / Test1234
 | Connexion réussie : les espaces sont ignorés
-|
-|
+| Redirection vers la page d'accueil. Le champ e-mail du navigateur retire déjà les espaces ; PHP les retire aussi (vérifié par un envoi direct au serveur)
+| OK
 
 | CO-04
 | Page de connexion ouverte
 | Saisir un mauvais mot de passe et se connecter
 | test@innosens.fr / test1234 (minuscule)
 | Retour sur la page de connexion avec le message rouge "Mauvais identifiants, veuillez recommencer."
-|
-|
+| Retour sur la page de connexion avec "Mauvais identifiants, veuillez recommencer." Couleur non vérifiée (Bootstrap non chargé)
+| OK
 
 | CO-05
 | Page de connexion ouverte
 | Saisir un e-mail inconnu et se connecter
 | inconnu@innosens.fr / Test1234
 | Même message d'erreur que CO-04. Le message ne précise pas si c'est l'e-mail ou le mot de passe qui est faux
-|
-|
+| Même message que CO-04
+| OK
 
 | CO-06
 | Page de connexion ouverte
 | Laisser un champ vide et cliquer sur "Se connecter"
 | e-mail vide
 | Le navigateur bloque l'envoi et indique que le champ est obligatoire
-|
-|
+| Envoi bloqué, champ signalé obligatoire (essayé avec l'e-mail vide puis le mot de passe vide)
+| OK
 
 | CO-07
 | Page de connexion ouverte
 | Saisir un e-mail sans @ et se connecter
 | test.innosens.fr / Test1234
 | Le navigateur bloque l'envoi et indique que l'adresse e-mail n'est pas valide
-|
-|
+| Envoi bloqué, adresse signalée non valide ("@" manquant)
+| OK
 
 | CO-08
 | Aucun
 | Ouvrir directement l'adresse de la page de traitement
 | localhost:8000/traitConnexion.php
 | Retour sur la page de connexion avec le message "Erreur d'identification... Recommencez"
-|
-|
+| Retour sur la page de connexion avec "Erreur d'identification... Recommencez"
+| OK
 |===
 
 === Mémorisation de l'identifiant
@@ -155,16 +157,16 @@ Avant chaque série de tests, supprimer les cookies du site (outils de développ
 | Se connecter en cochant "Se souvenir de moi", puis revenir sur la page de connexion
 | test@innosens.fr / Test1234
 | Le champ e-mail est prérempli. Dans les outils de développement, le cookie `email` existe, expire dans 30 jours et ne contient que l'adresse e-mail
-|
-|
+| E-mail prérempli. Le cookie `email` contient seulement l'adresse et expire dans 30 jours
+| OK
 
 | CO-10
 | Avoir fait CO-09
 | Se connecter sans cocher "Se souvenir de moi", puis revenir sur la page de connexion
 | test@innosens.fr / Test1234
 | Le champ e-mail est vide et le cookie `email` a disparu
-|
-|
+| Champ e-mail vide, cookie `email` supprimé
+| OK
 |===
 
 === Sécurité
@@ -178,8 +180,8 @@ Avant chaque série de tests, supprimer les cookies du site (outils de développ
 | Ouvrir la page de connexion avec un script dans le message d'erreur de l'URL
 | formConnexion.php?msgErreur=<script>alert(1)</script>
 | Le texte `<script>alert(1)</script>` s'affiche dans l'encadré rouge. Aucune fenêtre d'alerte ne s'ouvre
-|
-|
+| Texte du script affiché tel quel, aucune alerte. Couleur de l'encadré non vérifiée (Bootstrap non chargé)
+| OK
 |===
 
 == Inscription (US01.1)
