@@ -1,0 +1,197 @@
+= Cahier de recettes - Site e-commerce InnoSens
+:toc: macro
+:toc-title: Sommaire
+:toclevels: 2
+:sectnums:
+:icons: font
+
+*Groupe G1A1* - IUT de Blagnac, BUT Informatique 2e année - SAE S3.A.01
+
+*Équipe* : DEGRUGILLIER ELISE Uriel, MLANAO Zainal-Malan, MENEZ Ewen, AYME Sacha
+
+*Client (MOA)* : InnoSens, groupe 1B
+
+[cols="1,1,3",options="header"]
+|===
+| Version | Date | Modifications
+| V1 | 03/12/2026 | Création : méthode, environnement, recette de la connexion client (US02.1 et mémorisation de l'identifiant)
+|===
+
+toc::[]
+
+== Introduction
+
+Ce cahier de recettes liste les tests à dérouler pour vérifier que le site répond aux critères d'acceptation du backlog produit. Il sert à l'équipe pendant le développement, puis à la recette finale du site avec l'enseignant et le client.
+
+Chaque fonctionnalité livrée ajoute sa partie. Une fonctionnalité n'est considérée comme terminée que lorsque tous ses tests ont le statut OK.
+
+== Méthode
+
+=== Déroulement d'un test
+
+. Se placer dans la situation décrite dans *Prérequis*.
+. Faire l'*Action* avec les *Données* indiquées.
+. Comparer ce qui se passe avec le *Résultat attendu*.
+. Noter le *Résultat obtenu* si différent, le *Statut*, la date et le testeur, puis faire une capture d'écran (trace d'exécution).
+
+=== Statuts
+
+[cols="1,4",options="header"]
+|===
+| Statut | Signification
+| OK | Le résultat obtenu est identique au résultat attendu
+| KO | Le résultat obtenu est différent : ouvrir une issue GitHub de type bug et noter son numéro
+| NT | Non testé (fonctionnalité pas encore livrée ou test impossible)
+|===
+
+=== Environnement de test
+
+[cols="1,3",options="header"]
+|===
+| Élément | Valeur
+| Serveur | PHP 8.2 (XAMPP), lancé avec `php -S localhost:8000` depuis `ChartePHP_InnoSens`
+| Base de données | MariaDB locale (à partir du sprint 2)
+| Navigateurs | Firefox et Chrome, dernière version
+| Données | Compte client de test : test@innosens.fr / Test1234 (temporaire, avant la base de données)
+|===
+
+Avant chaque série de tests, supprimer les cookies du site (outils de développement du navigateur, onglet Stockage ou Application) pour partir d'un état connu.
+
+== Récapitulatif
+
+[cols="2,1,1,1,1,1",options="header"]
+|===
+| Fonctionnalité | Responsable | Nb tests | OK | KO | NT
+| Connexion client (US02.1) et mémorisation de l'identifiant | Uriel | 11 | | |
+| Inscription (US01.1) | Uriel | à venir | | |
+| Navigation et pages publiques | Malan | à venir | | |
+|===
+
+== Connexion client (US02.1)
+
+*Critères d'acceptation (backlog)* : connexion par identifiant et mot de passe ; message si identifiants incorrects ; session ouverte à la connexion ; case "se souvenir de moi" ; identifiant stocké dans un cookie ; aucun mot de passe stocké dans le cookie.
+
+*Responsable* : Uriel DEGRUGILLIER
+
+=== Connexion
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| CO-01
+| Être sur une page du site
+| Cliquer sur l'icône compte de l'en-tête
+| -
+| La page de connexion s'affiche avec les champs e-mail et mot de passe, la case "Se souvenir de moi", le bouton "Se connecter" et le lien "Créer un compte"
+|
+|
+
+| CO-02
+| Page de connexion ouverte
+| Saisir les identifiants et cliquer sur "Se connecter"
+| test@innosens.fr / Test1234
+| Redirection vers la page d'accueil
+|
+|
+
+| CO-03
+| Page de connexion ouverte
+| Saisir l'e-mail avec des espaces avant et après, puis se connecter
+| "  test@innosens.fr  " / Test1234
+| Connexion réussie : les espaces sont ignorés
+|
+|
+
+| CO-04
+| Page de connexion ouverte
+| Saisir un mauvais mot de passe et se connecter
+| test@innosens.fr / test1234 (minuscule)
+| Retour sur la page de connexion avec le message rouge "Mauvais identifiants, veuillez recommencer."
+|
+|
+
+| CO-05
+| Page de connexion ouverte
+| Saisir un e-mail inconnu et se connecter
+| inconnu@innosens.fr / Test1234
+| Même message d'erreur que CO-04. Le message ne précise pas si c'est l'e-mail ou le mot de passe qui est faux
+|
+|
+
+| CO-06
+| Page de connexion ouverte
+| Laisser un champ vide et cliquer sur "Se connecter"
+| e-mail vide
+| Le navigateur bloque l'envoi et indique que le champ est obligatoire
+|
+|
+
+| CO-07
+| Page de connexion ouverte
+| Saisir un e-mail sans @ et se connecter
+| test.innosens.fr / Test1234
+| Le navigateur bloque l'envoi et indique que l'adresse e-mail n'est pas valide
+|
+|
+
+| CO-08
+| Aucun
+| Ouvrir directement l'adresse de la page de traitement
+| localhost:8000/traitConnexion.php
+| Retour sur la page de connexion avec le message "Erreur d'identification... Recommencez"
+|
+|
+|===
+
+=== Mémorisation de l'identifiant
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| CO-09
+| Cookies du site supprimés
+| Se connecter en cochant "Se souvenir de moi", puis revenir sur la page de connexion
+| test@innosens.fr / Test1234
+| Le champ e-mail est prérempli. Dans les outils de développement, le cookie `email` existe, expire dans 30 jours et ne contient que l'adresse e-mail
+|
+|
+
+| CO-10
+| Avoir fait CO-09
+| Se connecter sans cocher "Se souvenir de moi", puis revenir sur la page de connexion
+| test@innosens.fr / Test1234
+| Le champ e-mail est vide et le cookie `email` a disparu
+|
+|
+|===
+
+=== Sécurité
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| CO-11
+| Aucun
+| Ouvrir la page de connexion avec un script dans le message d'erreur de l'URL
+| formConnexion.php?msgErreur=<script>alert(1)</script>
+| Le texte `<script>alert(1)</script>` s'affiche dans l'encadré rouge. Aucune fenêtre d'alerte ne s'ouvre
+|
+|
+|===
+
+== Inscription (US01.1)
+
+[NOTE]
+====
+À compléter par Uriel au sprint 2 : création de compte valide, e-mail déjà utilisé, format de chaque champ (REGEX), mot de passe haché en base.
+====
+
+== Navigation et pages publiques
+
+[NOTE]
+====
+À compléter par Malan : liens du menu, menu déroulant "Nos parfums", page active mise en évidence dans le menu, affichage sur mobile (menu repliable), pied de page.
+====

@@ -16,6 +16,7 @@
 |===
 | Version | Date | Modifications
 | V1 | 03/12/2026 | Création : présentation, installation, architecture PHP, SEP, charte graphique, connexion client (US02.1)
+| V1.1 | 03/12/2026 | Ajout de la répartition du travail
 |===
 
 toc::[]
@@ -74,7 +75,7 @@ Bootstrap et les polices sont chargés depuis Internet (CDN) : une connexion est
 +
 [source,bash]
 ----
-git clone https://github.com/urieldegrugillier-sketch/SAE-DevApp-G1A1-InnoSens.git
+git clone https://github.com/ZerChicken/SAE-DevApp-G1A1-InnoSens.git
 ----
 . Créer la base de données (voir <<bd-script>>).
 . Lancer le serveur depuis le dossier du site :
@@ -257,40 +258,9 @@ Le diagramme de classes, le dictionnaire de données et le schéma relationnel s
 * Si le cookie `email` existe, il préremplit le champ e-mail.
 * Les valeurs venant du cookie et de l'URL sont affichées avec `htmlentities`, pour qu'un texte contenant du HTML ou du JavaScript soit affiché tel quel et non exécuté (protection contre le XSS).
 
-[source,php]
-----
-<input type="email" class="form-control" id="email" name="email" required
-    value="<?php if (isset($_COOKIE['email'])) { echo htmlentities($_COOKIE['email']); } ?>">
-...
-<?php
-    if (isset($_GET['msgErreur'])) {
-        echo '<div class="alert alert-danger mt-3 mb-0">' . htmlentities($_GET['msgErreur']) . "</div>";
-    }
-?>
-----
-
 ==== Page de traitement
 
-[source,php]
-----
-session_start();
-if (isset($_POST['Valider'])) {
-    $mail = trim($_POST['email']);
-    $mdp  = $_POST['mdp'];
-    if (empty($mail) || empty($mdp) || $mail != "test@innosens.fr" || $mdp != "Test1234") {
-        header('Location: formConnexion.php?msgErreur=' . urlencode("Mauvais identifiants, veuillez recommencer."));
-        exit();
-    }
-    $_SESSION['email'] = $mail;
-    if (isset($_POST['SeSouvenir'])) {
-        setcookie("email", $mail, time() + 30*24*3600);   // valide 30 jours
-    } else {
-        setcookie("email", "", time() - 3600);            // date passée : le cookie est supprimé
-    }
-    header('Location: accueil.php');
-    exit();
-}
-----
+Points importants de `traitConnexion.php` :
 
 * `session_start()` doit être appelé avant tout affichage, car il envoie un en-tête HTTP.
 * `isset($_POST['Valider'])` vérifie qu'on arrive bien depuis le formulaire. Un accès direct à l'URL renvoie vers le formulaire avec un message d'erreur.
@@ -341,6 +311,31 @@ Chaque nouvelle fonctionnalité ajoute une sous-partie sur le même modèle que 
 == Tests
 
 Les tests de chaque fonctionnalité sont décrits dans sa partie. Le cahier de recettes complet est dans link:../../cahier_de_recettes/V0/cahier-de-recettes.pdf[documents/cahier_de_recettes].
+
+== Répartition du travail
+
+Le développement est réparti en deux binômes : la base de données (Ewen et Sacha) et le PHP (Uriel et Malan). Chaque développeur documente et teste ce qu'il réalise : sa partie dans cette documentation, ses tests dans le cahier de recettes et, pour les pages de la console, sa partie dans la documentation utilisateur.
+
+=== Réalisé
+
+[cols="1,3",options="header"]
+|===
+| Membre | Réalisé
+| Uriel DEGRUGILLIER | Schéma d'enchaînement des pages, charte graphique (avec Malan), connexion client (US02.1), mise en place de la documentation technique, de la documentation utilisateur et du cahier de recettes
+| Zainal-Malan MLANAO | Charte graphique de base, page d'accueil, en-tête et menu de navigation
+| Ewen MENEZ | Conception de la base de données (avec Sacha) : diagramme de classes, dictionnaire de données, schéma relationnel
+| Sacha AYME | Conception de la base de données (avec Ewen)
+|===
+
+=== En cours (sprint 2)
+
+[cols="1,3",options="header"]
+|===
+| Membre | Fonctionnalités
+| Uriel DEGRUGILLIER | Inscription avec contrôles REGEX (US01), connexion client avec la base et mot de passe haché (US02), connexion administrateur (US35), mes informations (US04), adresses (US26), panier (US22, US23), gestion des stocks (US37)
+| Zainal-Malan MLANAO | Connexion PHP / base de données (TS04.1), bandeau de cookies (US05), catalogue : catégories, recherche, filtres, ruptures, fiche produit, variantes, lots, avis (US08 à US17)
+| Ewen MENEZ et Sacha AYME | Script de création de la base (TS02), jeu de données (TS03), procédures stockées et triggers (TS05), commande, livraison, paiement et historique (US24, US25, US27, US30), dépôt d'un avis (US31)
+|===
 
 [[limites]]
 == Limites et suite du projet
