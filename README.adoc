@@ -124,7 +124,7 @@ Note : les livrables ont pour date le vendredi quand le rendu est demandé le we
 | 2/12/2026 23h | PHP : SEP, charte graphique | link:documents/Livrables_PHP/G1A1_InnoSens_SEP_Charte_S48.pdf[SEP et charte graphique]
 | 06/12/2026 | Python : code respectant la structure imposée + fichiers de tests + fichiers des tests réalisés + readme (une note /20 commune) |
 | 06/12/26 23h | PHP : code et trace d'exécution pour authentification, session/cookie, stockage crypté mot de passe en BD, plusieurs utilisateurs du site |
-| 06/12/26 23h | BD : Script et trace exécution création BD avec contraintes et insertions demandées (insert et select) |
+| 06/12/26 23h | BD : Script et trace exécution création BD avec contraintes et insertions demandées (insert et select) | link:documents/Livrables_BD/script.SQL.sql
 | 07/12/2026 | Java : structuration code/doc. technique ET javadoc |
 | 08-09/12/2026 | Java : Oral (une note /20, prise en compte de la taille effective du groupe) |
 | 08-09/12/2026 | BD : ORAL individuel et groupe sur code SQL déjà fourni |
