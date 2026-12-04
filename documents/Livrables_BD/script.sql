@@ -16,6 +16,11 @@ CREATE TABLE Client (
     ca_cumule DECIMAL(10, 2) NOT NULL DEFAULT 0.00 CHECK (ca_cumule >= 0),
     points_fidelite INT NOT NULL DEFAULT 0 CHECK (points_fidelite >= 0),
     compte_actif BOOLEAN NOT NULL DEFAULT TRUE
+    date_inscription DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    consentement_donnees BOOLEAN NOT NULL DEFAULT FALSE,
+    date_consentement DATETIME NULL,
+    CONSTRAINT chk_client_consentement
+        CHECK (consentement_donnees = FALSE OR date_consentement IS NOT NULL)
 );
 
 CREATE TABLE Adresse (
@@ -129,13 +134,13 @@ CREATE TABLE Lot_Produits (
 
 CREATE TABLE Composition_Lot (
     id_lot INT NOT NULL,
-    id_type_produit INT NOT NULL,
+    id_variante INT NOT NULL,
     quantite INT NOT NULL DEFAULT 1 CHECK (quantite > 0),
-    PRIMARY KEY (id_lot, id_type_produit),
+    PRIMARY KEY (id_lot, id_variante),
     CONSTRAINT fk_compo_lot
         FOREIGN KEY (id_lot) REFERENCES Lot_Produits(id_article),
-    CONSTRAINT fk_compo_type_produit
-        FOREIGN KEY (id_type_produit) REFERENCES Type_Produit(id_type_produit)
+    CONSTRAINT fk_compo_variante
+        FOREIGN KEY (id_variante) REFERENCES Variante_Produit(id_article)
 );
 
 CREATE TABLE Categorie (
