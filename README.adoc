@@ -121,7 +121,7 @@ Note : les livrables ont pour date le vendredi quand le rendu est demandé le we
 | 27/11/2026 | Gestion de projet : Suivi de projet, évaluation des dépôts Github/backlog/documentation/tests/release | link:documents/Documentation_Technique/V1/Documentation_Technique_InnoSens.adoc[Documentation technique], link:documents/Documentation_Utilisateur/V1/Documentation_Utilisateur_Admin_InnoSens.adoc[Documentation utilisateur (admin)], link:documents/cahier_de_recettes/V1/Cahier_de_recettes_InnoSens.adoc[Cahier de recettes], link:https://github.com/ZerChicken/SAE-DevApp-G1A1-InnoSens/releases/tag/Sprint1[Release v0.1.0]
 | 29/11/2026 23h | BD : Conception de la BD (DC et SR) | link:documents/ConceptionBD/CompteRendu_Semaine48-G1A1_InnoSens.pdf[Diagramme des classes, Schéma Relationnel, Dictionnaire des données ]
 | 30/11/2026 | Soutenance de projet partielle n°2 | link:documents/Diaporama_Soutenance/G1A1_Soutenance2_InnoSens.pdf[Soutenance Partielle 2]
-| 2/12/2026 23h | PHP : SEP, charte graphique | link:documents/Livrables_PHP/G1A1 InnoSens - SEP et charte graphique (livrable PHP S48).pdf[SEP et charte graphique]
+| 2/12/2026 23h | PHP : SEP, charte graphique | link:documents/Livrables_PHP/G1A1_InnoSens_SEP&charte graphique_(livrable PHP S48).pdf[SEP et charte graphique]
 | 06/12/2026 | Python : code respectant la structure imposée + fichiers de tests + fichiers des tests réalisés + readme (une note /20 commune) |
 | 06/12/26 23h | PHP : code et trace d'exécution pour authentification, session/cookie, stockage crypté mot de passe en BD, plusieurs utilisateurs du site |
 | 06/12/26 23h | BD : Script et trace exécution création BD avec contraintes et insertions demandées (insert et select) |
