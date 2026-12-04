@@ -178,7 +178,7 @@ _À compléter : captures d'écran du résultat._
 
 === Conception
 
-Le diagramme de classes, le dictionnaire de données et le schéma relationnel sont dans le link:../../ConceptionBD/CompteRendu_Semaine48-G1A1_InnoSens.pdf[compte rendu de conception].
+Le diagramme de classes, le dictionnaire de données et le schéma relationnel sont dans le link:../../Livrables_BD/CompteRendu_Semaine48-G1A1_InnoSens.pdf[compte rendu de conception].
 
 À compléter : résumé des tables principales et de leur rôle (client, adresses, administrateur, produits et variantes, lots, catégories, commandes, avis...), et choix de conception importants (héritage `ARTICLE` avec l'attribut `type_article`, catégories sur 4 niveaux...).
 
