@@ -2421,13 +2421,3 @@ JOIN (SELECT id_client, SUM(montant_total) AS total
 SET c.ca_cumule = t.total;
 UPDATE Client SET points_fidelite = FLOOR(ca_cumule / 10);
 
-
--- TRACES : clients, commandes et règlements
-SELECT COUNT(*) AS clients FROM Client;
-SELECT COUNT(DISTINCT code_postal AS departements_distincts FROM Adresse;
-SELECT COUNT(*) AS commandes FROM Commande;
-SELECT COUNT(*) AS reglements FROM Reglement;
-SELECT COUNT(*) AS cartes_bancaires FROM Carte_Bancaire;
-
-
-SELECT id_client, nom, prenom, ca_cumule, points_fidelite FROM Client ORDER BY ca_cumule DESC LIMIT 5;
