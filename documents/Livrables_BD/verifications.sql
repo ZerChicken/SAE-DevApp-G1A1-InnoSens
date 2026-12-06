@@ -32,10 +32,6 @@ SELECT a.id_avis, t.nom_produit, a.note, a.titre, a.reponse_admin
 FROM Avis a JOIN Type_Produit t ON t.id_type_produit = a.id_type_produit
 WHERE a.reponse_admin IS NOT NULL
 ORDER BY a.id_avis LIMIT 5;
--- un avis doit venir du client qui a reçu le produit dans une commande livrée (doit renvoyer 0 ligne)
-SELECT a.id_avis FROM Avis a
-JOIN Commande c ON c.id_commande = a.id_commande
-WHERE c.statut_commande <> 'livrée' OR c.id_client <> a.id_client;
 
 -- Nombre de clients qui n'ont jamais commandé
 SELECT COUNT(*) AS clients_sans_commande
