@@ -15,7 +15,7 @@ CREATE TABLE Client (
     telephone VARCHAR(15) NULL,
     ca_cumule DECIMAL(10, 2) NOT NULL DEFAULT 0.00 CHECK (ca_cumule >= 0),
     points_fidelite INT NOT NULL DEFAULT 0 CHECK (points_fidelite >= 0),
-    compte_actif BOOLEAN NOT NULL DEFAULT TRUE
+    compte_actif BOOLEAN NOT NULL DEFAULT TRUE,
     date_inscription DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     consentement_donnees BOOLEAN NOT NULL DEFAULT FALSE,
     date_consentement DATETIME NULL,
