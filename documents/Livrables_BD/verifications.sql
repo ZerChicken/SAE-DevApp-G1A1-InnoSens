@@ -29,7 +29,7 @@ GROUP BY departement;
 -- Requêtes en plus
 -- Les avis avec leur réponse
 SELECT a.id_avis, t.nom_produit, a.note, a.titre, a.reponse_admin
-FROM Avis a JOIN Type_Produit t ON t.id_type_produit = a.id_type_produit
+FROM Avis a INNER JOIN Type_Produit t ON t.id_type_produit = a.id_type_produit
 WHERE a.reponse_admin IS NOT NULL
 ORDER BY a.id_avis LIMIT 5;
 
