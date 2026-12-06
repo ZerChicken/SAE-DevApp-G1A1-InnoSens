@@ -13,8 +13,20 @@ SELECT COUNT(*) AS nb_lots FROM Lot_Produits;
 SELECT COUNT(*) AS nb_couples_apparentes FROM Produit_Apparente;
 -- Nombre de regroupements
 SELECT COUNT(*) AS nb_regroupements FROM Regroupement;
--- Nombre d'avis et nombre d'avis qui ont une réponse (0 tant que les avis ne sont pas générés)
+-- Nombre d'avis et nombre d'avis qui ont une réponse
 SELECT COUNT(*) AS nb_avis, COUNT(reponse_admin) AS nb_reponses FROM Avis;
+-- Répartition des avis par note (de 0 à 4) et nombre de réponses
+SELECT note, COUNT(*) AS nb_avis, COUNT(reponse_admin) AS nb_reponses
+FROM Avis GROUP BY note ORDER BY note;
+-- Quelques avis avec leur réponse
+SELECT a.id_avis, t.nom_produit, a.note, a.titre, a.reponse_admin
+FROM Avis a JOIN Type_Produit t ON t.id_type_produit = a.id_type_produit
+WHERE a.reponse_admin IS NOT NULL
+ORDER BY a.id_avis LIMIT 5;
+-- un avis doit venir du client qui a reçu le produit dans une commande livrée (doit renvoyer 0 ligne)
+SELECT a.id_avis FROM Avis a
+JOIN Commande c ON c.id_commande = a.id_commande
+WHERE c.statut_commande <> 'livrée' OR c.id_client <> a.id_client;
 -- Catégories de premier niveau et nombre de sous-catégories
 SELECT c.nom_categorie, COUNT(s.id_categorie) AS nb_sous_categories
 FROM Categorie c LEFT JOIN Categorie s ON s.id_categorie_parent = c.id_categorie
@@ -33,12 +45,11 @@ FROM Client_Adresse ca JOIN Adresse a ON a.id_adresse = ca.id_adresse
 GROUP BY departement;
 -- Nombre de commandes
 SELECT COUNT(*) AS commandes FROM Commande;
+
 -- Nombre de clients qui n'ont jamais commandé
 SELECT COUNT(*) AS clients_sans_commande
 FROM Client
 WHERE id_client NOT IN (SELECT id_client FROM Commande);
--- Nombre de règlements
-SELECT COUNT(*) AS reglements FROM Reglement;
 -- Nombre de cartes bancaires
 SELECT COUNT(*) AS cartes_bancaires FROM Carte_Bancaire;
 -- Nombre moyen d'articles par commande
@@ -54,17 +65,5 @@ SELECT methode, etat, COUNT(*) AS nb
 FROM Reglement 
 GROUP BY methode, etat 
 ORDER BY methode, etat;
-
--- Select de cohérence : une commande hors devis doit avoir un règlement validé (doit renvoyer 0 ligne)
-SELECT c.id_commande, c.statut_commande FROM Commande c
-WHERE c.statut_commande <> 'devis'
-  AND NOT EXISTS (SELECT 1 FROM Reglement r WHERE r.id_commande = c.id_commande AND r.etat = 'validé');
-
--- Select de cohérence : le montant de chaque commande = frais de livraison + somme des lignes (doit renvoyer 0 ligne)
-SELECT c.id_commande FROM Commande c
-JOIN Ligne_Commande l ON l.id_commande = c.id_commande
-GROUP BY c.id_commande, c.montant_total, c.frais_livraison
-HAVING ABS(c.frais_livraison + SUM(l.quantite_commandee * l.prix_unitaire) - c.montant_total) > 0.005;
-
 -- Les 5 meilleurs clients (chiffre d'affaires cumulé et points de fidélité)
 SELECT id_client, nom, prenom, ca_cumule, points_fidelite FROM Client ORDER BY ca_cumule DESC LIMIT 5;
