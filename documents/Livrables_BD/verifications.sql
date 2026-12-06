@@ -1,5 +1,6 @@
 -- ============================================================
 -- TS03.1 et TS03.2 - Requêtes de vérification (traces) : catalogue, clients, commandes et règlements
+-- TS03.2 - Requêtes de vérification (traces) : clients, commandes et règlements
 -- Les résultats de ces requêtes servent de preuves dans le livrable.
 -- ============================================================
 USE innosens;
@@ -31,6 +32,11 @@ FROM Adresse;
 SELECT LEFT(a.code_postal, 2) AS departement, COUNT(*) AS nb_clients
 FROM Client_Adresse ca JOIN Adresse a ON a.id_adresse = ca.id_adresse
 GROUP BY departement;
+-- Nombre de clients
+SELECT COUNT(*) AS clients FROM Client;
+-- Nombre de départements différents (les 2 premiers chiffres du code postal)
+SELECT COUNT(DISTINCT LEFT(code_postal, 2)) AS departements_differents 
+FROM Adresse;
 -- Nombre de commandes
 SELECT COUNT(*) AS commandes FROM Commande;
 -- Nombre de clients qui n'ont jamais commandé
