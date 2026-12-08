@@ -1,5 +1,5 @@
-<?php require_once('../include/head.php'); ?>
-<?php require_once('../include/header.php'); ?>
+<?php require_once(__DIR__ . '/../include/head.php'); ?>
+<?php require_once(__DIR__ . '/../include/header.php'); ?>
 
 <main role="main" class="flex-grow-1">
     <section id="hero" class="container-fluid p-0">
@@ -34,4 +34,4 @@
 
 </main>
 
-<?php require_once('../include/footer.php'); ?>
+<?php require_once(__DIR__ . '/../include/footer.php'); ?>

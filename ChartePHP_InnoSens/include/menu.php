@@ -3,10 +3,10 @@
             <div class="collapse navbar-collapse" id="menuCentral">
                 <ul class="navbar-nav mx-auto gap-3">
                     <li class="nav-item">
-                        <a class="nav-link text-dark" href="catalogue.php">Nos produits</a>
+                        <a class="nav-link text-dark" href="<?= $racineSite ?>visiteur/catalogue.php">Nos produits</a>
                     </li>
                     <li class="nav-item dropdown">
-                        <a class="nav-link text-dark" href="parfums.php">Nos parfums</a>
+                        <a class="nav-link text-dark" href="<?= $racineSite ?>visiteur/parfums.php">Nos parfums</a>
                         <div class="dropdown-menu">
                             <a class="dropdown-item" href="#">Femme</a>
                             <a class="dropdown-item" href="#">Homme</a>
@@ -14,10 +14,10 @@
                         </div>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-dark" href="parfumPerso.php">Parfum personnalisé</a>
+                        <a class="nav-link text-dark" href="<?= $racineSite ?>client/parfumPerso.php">Parfum personnalisé</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-dark" href="philosophie.php">Notre philosophie</a>
+                        <a class="nav-link text-dark" href="<?= $racineSite ?>visiteur/philosophie.php">Notre philosophie</a>
                     </li>
                 </ul>
             </div>
@@ -33,7 +33,7 @@
 
   // Parcourt les liens et compare leur attribut 'href' avec l'URL actuelle
   navLinks.forEach(link => {
-    if (link.getAttribute('href') === currentPage.split("/").pop()) {
+    if (link.getAttribute('href').split("/").pop() === currentPage.split("/").pop()) {
       link.classList.add('active');
     }
   });
