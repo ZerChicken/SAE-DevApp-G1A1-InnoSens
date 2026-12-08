@@ -5,29 +5,12 @@
  *  Jeu de données de démonstration InnoSens, produit avec la bibliothèque PHP Faker
  * ============================================================================
  *
- * CE QUE FAIT CE SCRIPT
- *   Il se connecte à la base MariaDB « innosens » et y INSÈRE directement :
+ * Ce script permet de se connecter à la base MariaDB et y insère directement :
  *     1. 50 clients et leurs adresses (France, plusieurs départements)
  *     2. 104 commandes avec leurs lignes (environ 5 articles par commande)
  *     3. les règlements des commandes (validés, refusés, en attente)
  *     4. 10 cartes bancaires (numéros masqués)
- *   Il calcule aussi le chiffre d'affaires et les points de fidélité de chaque client.
  *
- * AVANT DE LE LANCER
- *   1. Avoir exécuté script.sql (création des tables) puis inséré le catalogue (TS03.1) :
- *      les lignes de commande utilisent les articles et les prix du catalogue.
- *   2. Avoir activé l'extension « pdo_mysql » dans php.ini (ligne extension=pdo_mysql).
- *
- * UTILISATION (PowerShell, dans le dossier Livrables_BD)
- *   $env:DB_PASS = "mot_de_passe_mariadb"     # seulement si l'utilisateur root a un mot de passe
- *   php generer_donnees.php
- *
- * LIVRABLE
- *   Pour obtenir un fichier insertions.sql à rendre, on exporte ensuite la base avec mysqldump.
- *
- * REPRODUCTIBILITÉ
- *   Le générateur utilise une graine fixe (seed) : on obtient toujours les mêmes données.
- *   Seule exception : les hash bcrypt des mots de passe, dont le « sel » est aléatoire.
  */
 
 //  Initialisation de Faker, connexion à la base, fonction d'insertion
