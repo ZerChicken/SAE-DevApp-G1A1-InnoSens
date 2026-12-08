@@ -1,10 +1,12 @@
+DROP DATABASE IF EXISTS innosens;
+
 CREATE DATABASE IF NOT EXISTS innosens
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
 USE innosens;
 
-CREATE TABLE Clients (
+CREATE TABLE Client (
     id_client INT PRIMARY KEY AUTO_INCREMENT,
     nom VARCHAR(50) NOT NULL,
     prenom VARCHAR(50) NOT NULL,
@@ -14,6 +16,11 @@ CREATE TABLE Clients (
     ca_cumule DECIMAL(10, 2) NOT NULL DEFAULT 0.00 CHECK (ca_cumule >= 0),
     points_fidelite INT NOT NULL DEFAULT 0 CHECK (points_fidelite >= 0),
     compte_actif BOOLEAN NOT NULL DEFAULT TRUE
+    date_inscription DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    consentement_donnees BOOLEAN NOT NULL DEFAULT FALSE,
+    date_consentement DATETIME NULL,
+    CONSTRAINT chk_client_consentement
+        CHECK (consentement_donnees = FALSE OR date_consentement IS NOT NULL)
 );
 
 CREATE TABLE Adresse (
@@ -30,7 +37,7 @@ CREATE TABLE Client_Adresse (
     id_adresse INT NOT NULL,
     PRIMARY KEY (id_client, id_adresse),
     CONSTRAINT fk_client_adresse_client
-        FOREIGN KEY (id_client) REFERENCES Clients(id_client),
+        FOREIGN KEY (id_client) REFERENCES Client(id_client),
     CONSTRAINT fk_client_adresse_adresse
         FOREIGN KEY (id_adresse) REFERENCES Adresse(id_adresse)
 );
@@ -42,7 +49,7 @@ CREATE TABLE Carte_Bancaire (
     titulaire VARCHAR(100) NOT NULL,
     id_client INT NOT NULL UNIQUE,
     CONSTRAINT fk_carte_bancaire_client
-        FOREIGN KEY (id_client) REFERENCES Clients(id_client)
+        FOREIGN KEY (id_client) REFERENCES Client(id_client)
 );
 
 CREATE TABLE Admin (
@@ -115,7 +122,7 @@ CREATE TABLE Variante_Produit (
         FOREIGN KEY (id_type_produit) REFERENCES Type_Produit(id_type_produit)
 );
 
-CREATE TABLE Lot_Produit (
+CREATE TABLE Lot_Produits (
     id_article INT PRIMARY KEY,
     nom_lot VARCHAR(100) NOT NULL,
     description TEXT NULL,
@@ -127,13 +134,13 @@ CREATE TABLE Lot_Produit (
 
 CREATE TABLE Composition_Lot (
     id_lot INT NOT NULL,
-    id_type_produit INT NOT NULL,
+    id_variante INT NOT NULL,
     quantite INT NOT NULL DEFAULT 1 CHECK (quantite > 0),
-    PRIMARY KEY (id_lot, id_type_produit),
+    PRIMARY KEY (id_lot, id_variante),
     CONSTRAINT fk_compo_lot
-        FOREIGN KEY (id_lot) REFERENCES Lot_Produit(id_article),
-    CONSTRAINT fk_compo_type_produit
-        FOREIGN KEY (id_type_produit) REFERENCES Type_Produit(id_type_produit)
+        FOREIGN KEY (id_lot) REFERENCES Lot_Produits(id_article),
+    CONSTRAINT fk_compo_variante
+        FOREIGN KEY (id_variante) REFERENCES Variante_Produit(id_article)
 );
 
 CREATE TABLE Categorie (
@@ -164,7 +171,7 @@ CREATE TABLE Categorie_Lot (
     CONSTRAINT fk_cat_lot_categorie
         FOREIGN KEY (id_categorie) REFERENCES Categorie(id_categorie),
     CONSTRAINT fk_cat_lot_lot
-        FOREIGN KEY (id_lot) REFERENCES Lot_Produit(id_article)
+        FOREIGN KEY (id_lot) REFERENCES Lot_Produits(id_article)
 );
 
 CREATE TABLE Regroupement (
@@ -187,7 +194,7 @@ CREATE TABLE Lot_Regroupement (
     id_regroupement INT NOT NULL,
     PRIMARY KEY (id_lot, id_regroupement),
     CONSTRAINT fk_lot_reg_lot
-        FOREIGN KEY (id_lot) REFERENCES Lot_Produit(id_article),
+        FOREIGN KEY (id_lot) REFERENCES Lot_Produits(id_article),
     CONSTRAINT fk_lot_reg_regroupement
         FOREIGN KEY (id_regroupement) REFERENCES Regroupement(id_regroupement)
 );
@@ -198,7 +205,7 @@ CREATE TABLE Favoris (
     date_ajout DATE NOT NULL DEFAULT (CURRENT_DATE),
     PRIMARY KEY (id_client, id_type_produit),
     CONSTRAINT fk_favoris_client
-        FOREIGN KEY (id_client) REFERENCES Clients(id_client),
+        FOREIGN KEY (id_client) REFERENCES Client(id_client),
     CONSTRAINT fk_favoris_type_produit
         FOREIGN KEY (id_type_produit) REFERENCES Type_Produit(id_type_produit)
 );
@@ -217,7 +224,7 @@ CREATE TABLE Personnalisation (
     CONSTRAINT fk_perso_article
         FOREIGN KEY (id_article) REFERENCES Article(id_article),
     CONSTRAINT fk_perso_client
-        FOREIGN KEY (id_client) REFERENCES Clients(id_client)
+        FOREIGN KEY (id_client) REFERENCES Client(id_client)
 );
 
 CREATE TABLE Arome (
@@ -248,7 +255,7 @@ CREATE TABLE Commande (
     id_adresse_livraison INT NOT NULL,
     id_adresse_facturation INT NOT NULL,
     CONSTRAINT fk_commande_client
-        FOREIGN KEY (id_client) REFERENCES Clients(id_client),
+        FOREIGN KEY (id_client) REFERENCES Client(id_client),
     CONSTRAINT fk_commande_adresse_livraison
         FOREIGN KEY (id_adresse_livraison) REFERENCES Adresse(id_adresse),
     CONSTRAINT fk_commande_adresse_facturation
@@ -305,7 +312,7 @@ CREATE TABLE Avis (
     CONSTRAINT chk_avis_date_reponse
         CHECK (date_reponse IS NULL OR date_reponse >= date_avis),
     CONSTRAINT fk_avis_client
-        FOREIGN KEY (id_client) REFERENCES Clients(id_client),
+        FOREIGN KEY (id_client) REFERENCES Client(id_client),
     CONSTRAINT fk_avis_type_produit
         FOREIGN KEY (id_type_produit) REFERENCES Type_Produit(id_type_produit),
     CONSTRAINT fk_avis_commande
@@ -320,8 +327,8 @@ CREATE TABLE Photos (
     alt_photo VARCHAR(150) NULL,
     photo_principale BOOLEAN NOT NULL DEFAULT FALSE,
     texture BOOLEAN NOT NULL DEFAULT FALSE,
-    id_variante INT NULL UNIQUE,
-    id_lot INT NULL UNIQUE,
+    id_variante INT NULL,
+    id_lot INT NULL,
     id_avis INT NULL,
     CONSTRAINT chk_photos_cible_unique
         CHECK (
@@ -334,7 +341,7 @@ CREATE TABLE Photos (
     CONSTRAINT fk_photos_variante
         FOREIGN KEY (id_variante) REFERENCES Variante_Produit(id_article),
     CONSTRAINT fk_photos_lot
-        FOREIGN KEY (id_lot) REFERENCES Lot_Produit(id_article),
+        FOREIGN KEY (id_lot) REFERENCES Lot_Produits(id_article),
     CONSTRAINT fk_photos_avis
         FOREIGN KEY (id_avis) REFERENCES Avis(id_avis)
 );
