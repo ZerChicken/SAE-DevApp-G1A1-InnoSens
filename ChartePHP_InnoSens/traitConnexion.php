@@ -15,7 +15,7 @@ session_start();
             } else {
                 setcookie("email", "", time() - 3600);
             }
-            header('Location: accueil.php');
+            header('Location: ./visiteur/accueil.php');
             exit();
         }
     } else {
