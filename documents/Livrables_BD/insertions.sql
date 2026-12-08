@@ -1,14 +1,7 @@
--- ============================================================
--- Jeu de données de la base innosens (TS03.1, TS03.2 et TS03.3)
--- Fichier obtenu avec mysqldump après exécution de generer_catalogue.php,
--- generer_donnees.php puis generer_avis.php (voir le dossier Livrables_BD).
--- ============================================================
 USE innosens;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
-INSERT INTO Admin (`id_admin`, `nom`, `prenom`, `email`, `mdp_hashe`) VALUES (1,'Ouqua','Anas','admin1@innosens.fr','$2y$12$OcQXYgXkv/ZjDQAY8UKym.ncNi5Hp.asHOEeb97ayDNbowycBAmGO');
-INSERT INTO Admin (`id_admin`, `nom`, `prenom`, `email`, `mdp_hashe`) VALUES (2,'Morel','Michelle','admin2@innosens.fr','$2y$12$SSeCa9w5z41Lizp8jFQtXOkNK.vnTUQZi4I487SnY3iYFc2VKzwqW');
 INSERT INTO Adresse (`id_adresse`, `rue`, `complement`, `code_postal`, `ville`, `pays`) VALUES (44,'rue Franck Guillot',NULL,'13001','Marseille','France');
 INSERT INTO Adresse (`id_adresse`, `rue`, `complement`, `code_postal`, `ville`, `pays`) VALUES (45,'9, impasse de Remy',NULL,'06000','Nice','France');
 INSERT INTO Adresse (`id_adresse`, `rue`, `complement`, `code_postal`, `ville`, `pays`) VALUES (46,'123, place Timothée Auger','Bâtiment B','37000','Tours','France');

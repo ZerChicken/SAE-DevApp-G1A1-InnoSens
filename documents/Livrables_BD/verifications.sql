@@ -24,15 +24,8 @@ GROUP BY c.id_categorie, c.nom_categorie;
 SELECT LEFT(a.code_postal, 2) AS departement, COUNT(*) AS nb_clients
 FROM Client_Adresse ca JOIN Adresse a ON a.id_adresse = ca.id_adresse
 GROUP BY departement;
-
-
--- Requêtes en plus
--- Les avis avec leur réponse
-SELECT a.id_avis, t.nom_produit, a.note, a.titre, a.reponse_admin
-FROM Avis a INNER JOIN Type_Produit t ON t.id_type_produit = a.id_type_produit
-WHERE a.reponse_admin IS NOT NULL
-ORDER BY a.id_avis LIMIT 5;
-
+-- Nombre de commandes
+SELECT COUNT(*) AS commandes FROM Commande;
 -- Nombre de clients qui n'ont jamais commandé
 SELECT COUNT(*) AS clients_sans_commande
 FROM Client
