@@ -1,6 +1,6 @@
 <?php
-    require_once('./include/head.php');
-    require_once('./include/header.php');
+    require_once(__DIR__ . '/include/head.php');
+    require_once(__DIR__ . '/include/header.php');
 ?>
 <main class="flex-grow-1 bg-light py-5">
     <div class="container">                                 <!-- largeur max + marges -->
@@ -36,4 +36,4 @@
     </div>
 </main>
 
-<?php require_once('./include/footer.php'); ?>
+<?php require_once(__DIR__ . '/include/footer.php'); ?>
