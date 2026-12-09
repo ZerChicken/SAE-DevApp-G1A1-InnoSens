@@ -1,0 +1,26 @@
+<?php require_once(__DIR__ . '/../include/head.php'); ?>
+<?php require_once(__DIR__ . '/../include/header.php'); ?>
+<?php session_start();?>
+
+<main role="main" class="flex-grow-1">
+    <section id="hero" class="container-fluid p-0">
+        <div class="row g-0 hero">
+            <div class="col-lg-6 hero-texte d-flex flex-column justify-content-center">
+                <span class="hero-eyebrow">Mon Compte</span>
+                <?php echo "<h1>Bienvenue, ".$_SESSION['email']." !</h1>";?>
+                <p class="hero-desc">Envie de se ressourcer ? Trouvez le naturel qui vous correspond : <a href="../visiteur/catalogue.php">Nos Produits</a></p>>
+            </div>
+        </div>
+
+        <div class="row g-0 hero">
+            <div class="col-lg-6 hero-texte d-flex flex-column justify-content-center">
+                <span class="hero-eyebrow">Déconnexion</span>
+                <?php echo "<h1>On se reverra ".$_SESSION['email']." ?</h1>";?>
+                <a href="deconnexion.php">Déconnexion</a>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<?php require_once(__DIR__ . '/../include/footer.php'); ?>
