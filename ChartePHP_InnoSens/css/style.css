@@ -196,3 +196,7 @@ table td img, table td .img, table td .centered {
     background-color: #fff;
     border: 1px solid var(--inno-sauge);
 }
+
+.etoilerouge {
+    color: #e04b5a;
+}
