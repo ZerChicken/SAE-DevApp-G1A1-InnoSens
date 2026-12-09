@@ -20,9 +20,11 @@ session_start();
             $reqMail->execute([':email' => $mail]);
             $res = $reqMail->fetch();
             if (!empty($res['email'])) {
-                header('Location: traitConnexion.php?msgErreur=' . urlencode("Email déjà utilisé par un compte ; veuillez vous connecter."));
+                header('Location: traitConnexion.php?msgErreur=' . urlencode(`L'Email : "`.$email.`"déjà utilisé par un compte ; veuillez vous connecter.`));
                 exit();
             } else {
+
+                // --- ENREGISTREMENT DU CLIENT DANS Client DANS LA BASE ---
                 $reqClient = $conn->prepare('INSERT INTO Client (id_client, nom, prenom, email, mdp_hashe, telephone) 
                                          VALUES (:id_client, :nom, :prenom, :email, :mdp_hashe, :telephone)');
                 $reqClient->execute([
@@ -35,6 +37,7 @@ session_start();
                 ]);
                 $idClient = $conn->lastInsertId();
 
+                // --- ENREGISTREMENT DE L'ADRESSE DU CLIENT DANS Adresse ---
                 $reqAdr = $conn->prepare('INSERT INTO Adresse (rue, complement, code_postal, ville, pays) 
                                           VALUES (:rue, :complement, :code_postal, :ville, :pays)');
                 $reqAdr->execute([
@@ -46,6 +49,7 @@ session_start();
                 ]);
                 $idAdr = $conn->lastInsertId();
 
+                // --- ON RELIE LE CLIENT ET SON ADRESSE DANS ClientAdresse ---
                 $reqClientAdr = $conn->prepare('INSERT INTO ClientAdresse (id_client, id_adresse) 
                                                 VALUES (:id_client, :id_adresse)');
                 $reqClientAdr->execute([
