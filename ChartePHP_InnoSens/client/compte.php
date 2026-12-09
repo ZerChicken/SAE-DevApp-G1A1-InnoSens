@@ -16,7 +16,7 @@
         <div class="row g-0 hero">
             <div class="col-lg-6 hero-texte d-flex flex-column justify-content-center">
                 <span class="hero-eyebrow">Déconnexion</span>
-                <?php echo "<h1>On se reverra ".$_SESSION['prenom']." ?</h1>";?>
+                <?php echo "<h2>A bientôt, ".$_SESSION['prenom']." !</h2>";?>
                 <a href="deconnexion.php">Déconnexion</a>
             </div>
         </div>
