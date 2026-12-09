@@ -63,10 +63,9 @@
     $conn -> beginTransaction();
 
     // --- ENREGISTREMENT DU CLIENT DANS Client DANS LA BASE ---
-    $reqClient = $conn->prepare('INSERT INTO Client (id_client, nom, prenom, email, mdp_hashe, telephone) 
-                             VALUES (:id_client, :nom, :prenom, :email, :mdp_hashe, :telephone)');
+    $reqClient = $conn->prepare('INSERT INTO Client (nom, prenom, email, mdp_hashe, telephone) 
+                             VALUES (:nom, :prenom, :email, :mdp_hashe, :telephone)');
     $reqClient->execute([
-        ':id_client' => $conn->lastInsertId(),
         ':nom' => $nom,
         ':prenom' => $prenom,
         ':email' => $mail,

@@ -7,7 +7,7 @@
         <div class="row g-0 hero">
             <div class="col-lg-6 hero-texte d-flex flex-column justify-content-center">
                 <span class="hero-eyebrow">Mon Compte</span>
-                <?php echo "<h1>Bienvenue, ".$_SESSION['prenom']." !</h1>";?>
+                <?php echo "<h1>Bienvenue, ".htmlentities($_SESSION['prenom'])." !</h1>";?>
                 <p class="hero-desc">Envie de se ressourcer ? Trouvez le naturel qui vous correspond : <a href="../visiteur/catalogue.php">Nos Produits</a></p>>
             </div>
         </div>
@@ -15,7 +15,7 @@
         <div class="row g-0 hero">
             <div class="col-lg-6 hero-texte d-flex flex-column justify-content-center">
                 <span class="hero-eyebrow">Déconnexion</span>
-                <?php echo "<h2>A bientôt, ".$_SESSION['prenom']." !</h2>";?>
+                <?php echo "<h2>A bientôt, ".htmlentities($_SESSION['prenom'])." !</h2>";?>
                 <a href="deconnexion.php">Déconnexion</a>
             </div>
         </div>
