@@ -52,7 +52,7 @@
         if (!preg_match("#^.{0,150}$#iu", $complement)){revenirFormulaire("Le complément d'adresse doit contenir au maximum 150 caractères.");}
     }
 
-    // --- Vérification que l'email n'existe pas déjà (unicité de email dans Client)
+    // --- Vérification que l'email n'est pas déjà utilisé par un autre compte (unicité de email dans Client)
     $reqMail = $conn->prepare('SELECT email FROM Client WHERE email = :email');
     $reqMail->execute([':email' => $mail]);
     $res = $reqMail->fetch();
