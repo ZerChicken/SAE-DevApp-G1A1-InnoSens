@@ -18,16 +18,16 @@
     }
 
     // --- Récupération des valeurs des champs ---
-    $nom  = $_POST['nom'];
-    $prenom  = $_POST['prenom'];
+    $nom  = trim($_POST['nom']);
+    $prenom  = trim($_POST['prenom']);
     $mail = trim($_POST['email']);
     $mdp  = $_POST['mdp'];
-    $tel  = $_POST['tel'];
-    $rue = $_POST['rue'];
-    $complement = $_POST['complement'];
-    $code_postal = $_POST['cp'];
-    $ville = $_POST['ville'];
-    $pays = $_POST['pays'];
+    $tel  = trim($_POST['tel']);
+    $rue = trim($_POST['rue']);
+    $complement = trim($_POST['complement']);
+    $code_postal = trim($_POST['cp']);
+    $ville = trim($_POST['ville']);
+    $pays = trim($_POST['pays']);
 
     if (empty($nom) || empty($prenom) || empty($mail) || empty($mdp) || empty($rue) || empty($code_postal) || empty($ville) || empty($pays)) {
         revenirFormulaire("Veuillez saisir tous les champs obligatoires.");
