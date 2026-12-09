@@ -1,6 +1,6 @@
 <?php
 session_start();
-    require_once('./connectBd.php');
+    require_once('./include/connectBd.php');
 
 
 if (isset($_POST['Valider'])) {
