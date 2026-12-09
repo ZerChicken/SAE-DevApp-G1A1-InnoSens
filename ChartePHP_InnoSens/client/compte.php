@@ -8,7 +8,7 @@
             <div class="col-lg-6 hero-texte d-flex flex-column justify-content-center">
                 <span class="hero-eyebrow">Mon Compte</span>
                 <?php echo "<h1>Bienvenue, ".htmlentities($_SESSION['prenom'])." !</h1>";?>
-                <p class="hero-desc">Envie de se ressourcer ? Trouvez le naturel qui vous correspond : <a href="../visiteur/catalogue.php">Nos Produits</a></p>>
+                <p class="hero-desc">Envie de se ressourcer ? Trouvez le naturel qui vous correspond : <a href="../visiteur/catalogue.php">Nos Produits</a></p>
             </div>
         </div>
 
