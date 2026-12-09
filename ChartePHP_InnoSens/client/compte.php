@@ -1,5 +1,6 @@
-<?php require_once(__DIR__ . '/../include/head.php'); ?>
-<?php require_once(__DIR__ . '/../include/header.php'); ?>
+<?php require_once(__DIR__ . '/../include/verifconnexion.php'); 
+      require_once(__DIR__ . '/../include/head.php'); 
+      require_once(__DIR__ . '/../include/header.php'); ?>
 <?php session_start();?>
 
 <main role="main" class="flex-grow-1">
