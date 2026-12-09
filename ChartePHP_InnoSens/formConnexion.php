@@ -27,7 +27,7 @@
                 echo '<div class="alert alert-danger mt-3 mb-0">' . htmlentities($_GET['msgErreur']) . "</div>";
             }
             if (isset($_GET['msgSucces'])) {            // en cas de succes on affiche une petite ligne
-                echo '<h1">' . htmlentities($_GET['msgSucces']) . "</h1>";
+                echo '<div class="alert alert-success">' . htmlentities($_GET['msgSucces']) . "</div>";
             }
         ?>
     </div>
