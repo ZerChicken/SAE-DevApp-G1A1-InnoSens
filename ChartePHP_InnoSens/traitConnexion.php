@@ -22,6 +22,7 @@ if (isset($_POST['Valider'])) {
         $req->execute([':email' => $mail]);
         $client = $req->fetch();
         if (!empty($client['email']) && password_verify($mdp, $client['mdp_hashe'])) {
+            session_regenerate_id(true);
             stocker_infos_clients_dans_session($conn, $mail);
             if (isset($_POST['SeSouvenir'])) {
                 setcookie("email", $mail, time() + 30*24*3600);    // valide 30j
@@ -31,11 +32,11 @@ if (isset($_POST['Valider'])) {
             header('Location: ./client/compte.php');
             exit();
         } else {
-            header('Location: formConnexion.php?msgErreur=' . urlencode("Mauvais identifiants, veuillez recommencer."));
+            header('Location: formConnexion.php?msgErreur=' . urlencode("Le mot de passe ou l'email est incorrect."));
             exit();
         }
     } else {
-        header('Location: formConnexion.php?msgErreur=' . urlencode("Mauvais identifiants, veuillez recommencer."));
+        header('Location: formConnexion.php?msgErreur=' . urlencode("Veuillez saisir votre email et votre mot de passe."));
         exit();
     }
 } else {
