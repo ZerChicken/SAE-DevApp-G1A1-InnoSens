@@ -20,9 +20,12 @@ session_start();
             $reqMail->execute([':email' => $mail]);
             $res = $reqMail->fetch();
             if (!empty($res['email'])) {
-                header('Location: traitConnexion.php?msgErreur=' . urlencode(`L'Email : "`.$email.`"déjà utilisé par un compte ; veuillez vous connecter.`));
+                header('Location: formInscription.php?msgErreur=' . urlencode("L'Email : \"".$mail."\" est déjà utilisé par un compte ; veuillez vous connecter."));
                 exit();
             } else {
+
+                // pour que les données soient commitées uniquement en cas de réussite COMPLETE
+                $conn -> beginTransaction();
 
                 // --- ENREGISTREMENT DU CLIENT DANS Client DANS LA BASE ---
                 $reqClient = $conn->prepare('INSERT INTO Client (id_client, nom, prenom, email, mdp_hashe, telephone) 
@@ -49,17 +52,18 @@ session_start();
                 ]);
                 $idAdr = $conn->lastInsertId();
 
-                // --- ON RELIE LE CLIENT ET SON ADRESSE DANS ClientAdresse ---
-                $reqClientAdr = $conn->prepare('INSERT INTO ClientAdresse (id_client, id_adresse) 
+                // --- ON RELIE LE CLIENT ET SON ADRESSE DANS Client_Adresse ---
+                $reqClientAdr = $conn->prepare('INSERT INTO Client_Adresse (id_client, id_adresse) 
                                                 VALUES (:id_client, :id_adresse)');
                 $reqClientAdr->execute([
                     ':id_client' => $idClient,
                     ':id_adresse' => $idAdr
                 ]);
 
+                // là c'est bon, tout s'est déroulé sans erreur alors commit
                 $conn->commit();
                 
-                header('Location: formInscription.php?msgSucces=' . urlencode("Inscription réussie ! Veuillez vous connecter."));
+                header('Location: formConnexion.php?msgSucces=' . urlencode("Inscription réussie ! Veuillez vous connecter."));
                 exit();
             }
 
