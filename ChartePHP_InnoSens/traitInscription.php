@@ -15,12 +15,12 @@ session_start();
         $ville = $_POST['ville'];
         $pays = $_POST['pays'];
 
-        if (!empty($nom) && !empty($prenom) && !empty($mail) && !empty($mdp) && !empty($tel) && !empty($rue) && !empty($code_postal) && !empty($ville) && !empty($pays)) {
+        if (!empty($nom) && !empty($prenom) && !empty($mail) && !empty($mdp) && !empty($rue) && !empty($code_postal) && !empty($ville) && !empty($pays)) {
             $reqMail = $conn->prepare('SELECT email FROM Client WHERE email = :email');
             $reqMail->execute([':email' => $mail]);
             $res = $reqMail->fetch();
             if (!empty($res['email'])) {
-                header('Location: traitInscription.php?msgErreur=' . urlencode("Email déjà utiliser, veuillez recommencer."));
+                header('Location: traitConnexion.php?msgErreur=' . urlencode("Email déjà utilisé par un compte ; veuillez vous connecter."));
                 exit();
             } else {
                 $reqClient = $conn->prepare('INSERT INTO Client (id_client, nom, prenom, email, mdp_hashe, telephone) 
@@ -55,16 +55,16 @@ session_start();
 
                 $conn->commit();
                 
-                header('Location: formConnexion.php?msgSucces=' . urlencode("Inscription réussie ! Veuillez vous connecter."));
+                header('Location: formInscription.php?msgSucces=' . urlencode("Inscription réussie ! Veuillez vous connecter."));
                 exit();
             }
 
         } else {
-            header('Location: formConnexion.php?msgErreur=' . urlencode("Mauvais identifiants, veuillez recommencer."));
+            header('Location: formInscription.php?msgErreur=' . urlencode("Tous les champs ne sont pas remplis..."));
             exit();
         }
     } else {
-        header('Location: formConnexion.php?msgErreur=' . urlencode("Erreur d'identification... Recommencez"));
+        header('Location: formInscription.php?msgErreur=' . urlencode("Erreur d'identification... Recommencez"));
         exit();
     }
 ?>
