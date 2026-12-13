@@ -64,8 +64,6 @@ CREATE TABLE Ligne_Journal_Action (
         FOREIGN KEY (id_admin) REFERENCES Admin(id_admin) 
 ); 
   
-23 
- 
 CREATE TABLE Type_Produit ( 
     id_type_produit INT PRIMARY KEY AUTO_INCREMENT, 
     nom_produit VARCHAR(100) NOT NULL UNIQUE, 
@@ -140,8 +138,6 @@ CREATE TABLE Composition_Lot (
     CONSTRAINT fk_compo_type_produit 
         FOREIGN KEY (id_type_produit) REFERENCES Type_Produit(id_type_produit) 
 ); 
-  
-24 
  
 CREATE TABLE Categorie ( 
     id_categorie INT PRIMARY KEY AUTO_INCREMENT, 
@@ -210,16 +206,6 @@ CREATE TABLE Favoris (
         FOREIGN KEY (id_type_produit) REFERENCES Type_Produit(id_type_produit) 
 ); 
   
- 
- 
- 
- 
- 
- 
- 
- 
-25 
- 
 CREATE TABLE Personnalisation ( 
     id_article INT PRIMARY KEY, 
     nom_creation VARCHAR(100) NOT NULL, 
@@ -295,8 +281,6 @@ CREATE TABLE Reglement (
     id_commande INT NOT NULL, 
     CONSTRAINT chk_reglement_valide 
         CHECK (etat <> 'validé' OR (date_reglement IS NOT NULL AND reference_transaction IS NOT NULL)), 
-26 
- 
     CONSTRAINT fk_reglement_commande 
         FOREIGN KEY (id_commande) REFERENCES Commande(id_commande) 
 ); 
