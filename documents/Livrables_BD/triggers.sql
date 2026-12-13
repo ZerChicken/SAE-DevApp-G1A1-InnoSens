@@ -1,0 +1,76 @@
+DROP TRIGGER IF EXISTS trg_maj_ca_client;
+DROP TRIGGER IF EXISTS trg_maj_stock;
+DROP TRIGGER IF EXISTS trg_verif_rupture;
+
+DELIMITER //
+
+-- Ajoute le montant de la commande au CA du client quand elle est réglée
+CREATE TRIGGER trg_maj_ca_client
+AFTER UPDATE ON Commande
+FOR EACH ROW
+BEGIN
+    IF OLD.statut_commande = 'devis' AND NEW.statut_commande = 'réglée' THEN
+        UPDATE  Client
+        SET     ca_cumule = ca_cumule + NEW.montant_total
+        WHERE   id_client = NEW.id_client;
+    END IF;
+END//
+
+
+-- Retire du stock les variantes achetees (seules ou dans un lot) quand la commande est réglée
+CREATE TRIGGER trg_maj_stock
+AFTER UPDATE ON Commande
+FOR EACH ROW
+BEGIN
+    IF OLD.statut_commande = 'devis' AND NEW.statut_commande = 'réglée' THEN
+        -- variantes achetees seules
+        UPDATE  Variante_Produit v
+        JOIN    Ligne_Commande lc ON lc.id_article = v.id_article
+        SET     v.quantite = v.quantite - lc.quantite_commandee
+        WHERE   lc.id_commande = NEW.id_commande;
+
+        -- variantes contenues dans les lots achetes
+        -- on regroupe par variante pour gerer une meme variante présente dans plusieurs lots
+        UPDATE  Variante_Produit v
+        JOIN (
+            SELECT   cl.id_variante, SUM(lc.quantite_commandee * cl.quantite) AS qte
+            FROM     Ligne_Commande lc
+            JOIN     Composition_Lot cl ON cl.id_lot = lc.id_article
+            WHERE    lc.id_commande = NEW.id_commande
+            GROUP BY cl.id_variante
+        ) t ON t.id_variante = v.id_article
+        SET     v.quantite = v.quantite - t.qte;
+    END IF;
+END//
+
+
+-- Refuse l'ajout au panier d'un article (ou d'un lot) dont le stock est insuffisant
+CREATE TRIGGER trg_verif_rupture
+BEFORE INSERT ON Ligne_Commande
+FOR EACH ROW
+BEGIN
+    DECLARE v_stock INT;
+    DECLARE v_nb_manquants INT;
+
+    -- cas 1 : l'article est une variante
+    SET v_stock = (SELECT quantite FROM Variante_Produit WHERE id_article = NEW.id_article);
+    IF v_stock IS NOT NULL AND v_stock < NEW.quantite_commandee THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Rupture de stock : quantite demandee superieure au stock';
+    END IF;
+
+    -- cas 2 : l'article est un lot, on verifie chaque variante qu'il contient
+    SET v_nb_manquants = (
+        SELECT COUNT(*)
+        FROM   Composition_Lot cl
+        JOIN   Variante_Produit v ON v.id_article = cl.id_variante
+        WHERE  cl.id_lot = NEW.id_article
+          AND  v.quantite < cl.quantite * NEW.quantite_commandee
+    );
+    IF v_nb_manquants > 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Rupture de stock : un produit du lot est insuffisant';
+    END IF;
+END//
+
+DELIMITER ;
