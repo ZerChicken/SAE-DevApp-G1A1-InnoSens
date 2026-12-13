@@ -97,4 +97,112 @@ BEGIN
     COMMIT;
 END //
 
+
+-- Fait passer une commande du statut 'devis' à 'réglée' après vérifications et recalcule son montant total.
+CREATE OR REPLACE PROCEDURE validerCommande(IN pIdCommande INT, OUT pMontantTotal DECIMAL(10,2))
+BEGIN
+    /* déclaration des variables */
+    DECLARE vStatut       TYPE OF Commande.statut_commande DEFAULT NULL; -- NULL si la commande n'existe pas
+    DECLARE vIdClient     TYPE OF Commande.id_client       DEFAULT NULL;
+    DECLARE vFrais        TYPE OF Commande.frais_livraison DEFAULT 0;
+    DECLARE vTotalLignes  TYPE OF Commande.montant_total   DEFAULT 0;
+    DECLARE vCompteActif  TYPE OF Client.compte_actif      DEFAULT FALSE;
+    DECLARE vNbLignes     INT DEFAULT 0;      -- nb de lignes de la commande
+    DECLARE vNbPerso    INT DEFAULT 0;      -- nb de personnalisations non validées
+    DECLARE vNbRuptures   INT DEFAULT 0;      -- nb d'articles sans stock suffisant
+    DECLARE vNbReglements INT DEFAULT 0;      -- nb de règlements validés
+    DECLARE vMessage      VARCHAR(255);       -- texte de l'erreur
+
+    /* Équivalent MariaDB du bloc EXCEPTION d'Oracle (WHEN OTHERS THEN ROLLBACK; RAISE;) */
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    SET pMontantTotal = NULL;
+    START TRANSACTION;
+
+    /* lecture de la commande et du client */
+    SELECT c.statut_commande, c.id_client, c.frais_livraison, cl.compte_actif INTO vStatut, vIdClient, vFrais, vCompteActif
+    FROM Commande c INNER JOIN Client cl ON cl.id_client = c.id_client
+     WHERE c.id_commande = pIdCommande;
+
+    /* gestion des exceptions */
+    -- lève une exception car le statut de la commande n'a pas été récupéré (commande inexistante)
+    IF vStatut IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+            SET MYSQL_ERRNO = 20030, MESSAGE_TEXT = 'Commande inexistante';
+    END IF;
+    -- seul un devis (aticles mis dans le panier) peut être validé
+    IF vStatut <> 'devis' THEN
+        SET vMessage = CONCAT('Commande déjà au statut "', vStatut, '" : seul un devis peut être validé');
+        SIGNAL SQLSTATE '45000'
+            SET MYSQL_ERRNO = 20031, MESSAGE_TEXT = vMessage;
+    END IF;
+    IF NOT vCompteActif THEN
+        SIGNAL SQLSTATE '45000'
+            SET MYSQL_ERRNO = 20032, MESSAGE_TEXT = 'Le compte du client est désactivé';
+    END IF;
+
+    /* la commande doit contenir au moins un article */
+    SELECT COUNT(*) INTO vNbLignes
+      FROM Ligne_Commande
+     WHERE id_commande = pIdCommande;
+
+    IF vNbLignes = 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MYSQL_ERRNO = 20033, MESSAGE_TEXT = 'La commande ne contient aucun article';
+    END IF;
+
+    /* les parfums personnalisés doivent avoir été validés par la marque */
+    SELECT COUNT(*) INTO vNbPerso
+    FROM Ligne_Commande lc INNER JOIN Personnalisation p ON p.id_article = lc.id_article
+    WHERE lc.id_commande = pIdCommande
+       AND p.statut_validation <> 'validée';
+
+    IF vNbPerso > 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MYSQL_ERRNO = 20034, MESSAGE_TEXT = 'La commande contient une personnalisation non validée';
+    END IF;
+
+    /* blocage de la commande en cas de rupture de stock  */
+    SELECT COUNT(*) INTO vNbRuptures
+    FROM Ligne_Commande lc INNER JOIN Variante_Produit v ON v.id_article = lc.id_article
+    WHERE lc.id_commande = pIdCommande
+       AND v.quantite < lc.quantite_commandee;
+
+    IF vNbRuptures > 0 THEN
+        SET vMessage = CONCAT('Stock insuffisant pour ', vNbRuptures, ' article(s) de la commande');
+        SIGNAL SQLSTATE '45000'
+            SET MYSQL_ERRNO = 20035, MESSAGE_TEXT = vMessage;
+    END IF;
+
+    /* la commande doit avoir été payée */
+    SELECT COUNT(*) INTO vNbReglements
+    FROM Reglement
+    WHERE id_commande = pIdCommande
+       AND etat = 'validé';
+
+    IF vNbReglements = 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MYSQL_ERRNO = 20036, MESSAGE_TEXT = 'Aucun règlement validé pour cette commande';
+    END IF;
+
+    /* calcul du montant total : somme des lignes + frais de livraison */
+    SELECT SUM(quantite_commandee * prix_unitaire) INTO vTotalLignes 
+    FROM Ligne_Commande
+    WHERE id_commande = pIdCommande;
+
+    SET pMontantTotal = vTotalLignes + vFrais;
+
+    /* passage au statut 'réglée' */
+    UPDATE Commande
+    SET montant_total = pMontantTotal,
+           statut_commande = 'réglée'
+    WHERE id_commande = pIdCommande;
+
+    COMMIT;
+END //
+
 DELIMITER ;
