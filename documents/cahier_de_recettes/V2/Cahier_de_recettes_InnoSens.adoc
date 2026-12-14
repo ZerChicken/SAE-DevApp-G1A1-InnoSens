@@ -1,0 +1,414 @@
+= Cahier de recettes - Site e-commerce InnoSens
+:toc: macro
+:toc-title: Sommaire
+:toclevels: 2
+:sectnums:
+:icons: font
+
+*Groupe G1A1* - IUT de Blagnac, BUT Informatique 2e année - SAE S3.A.01
+
+*Équipe* : DEGRUGILLIER ELISE Uriel, MLANAO Zainal-Malan, MENEZ Ewen, AYME Sacha
+
+*Client (MOA)* : InnoSens, groupe 1B
+
+[cols="1,1,3",options="header"]
+|===
+| Version | Date | Modifications
+| V1 | 03/12/2026 | Création : méthode, environnement, recette de la connexion client (US02.1 et mémorisation de l'identifiant)
+| V2 | 14/12/2026 | Connexion client mise à jour pour la base de données, ajout de l'inscription (US01.1), de la déconnexion, de l'accès aux pages protégées et de la connexion administrateur
+|===
+
+toc::[]
+
+== Introduction
+
+Ce cahier de recettes liste les tests à dérouler pour vérifier que le site répond aux critères d'acceptation du backlog produit. Il sert à l'équipe pendant le développement, puis à la recette finale du site avec l'enseignant et le client.
+
+Chaque fonctionnalité livrée ajoute sa partie. Une fonctionnalité n'est considérée comme terminée que lorsque tous ses tests ont le statut OK.
+
+== Méthode
+
+=== Déroulement d'un test
+
+. Se placer dans la situation décrite dans *Prérequis*.
+. Faire l'*Action* avec les *Données* indiquées.
+. Comparer ce qui se passe avec le *Résultat attendu*.
+. Noter le *Résultat obtenu* si différent, le *Statut*, la date et le testeur, puis faire une capture d'écran (trace d'exécution).
+
+=== Statuts
+
+[cols="1,4",options="header"]
+|===
+| Statut | Signification
+| OK | Le résultat obtenu est identique au résultat attendu
+| KO | Le résultat obtenu est différent : ouvrir une issue GitHub de type bug et noter son numéro
+| NT | Non testé (fonctionnalité pas encore livrée ou test impossible)
+|===
+
+=== Environnement de test
+
+[cols="1,3",options="header"]
+|===
+| Élément | Valeur
+| Serveur | PHP (version à noter), lancé avec `lancer_site.bat` ou `php -S localhost:8000` depuis `ChartePHP_InnoSens`
+| Base de données | MariaDB 10.8.3, base `innosens` chargée avec `script.sql`, `insertions.sql` puis `triggers.sql` (dossier `documents/Livrables_BD`)
+| Navigateurs | Firefox et Chrome, dernière version
+| Données | Compte client créé par le test IN-01 : recette@innosens.fr / Recette2026
+|===
+
+Avant chaque série de tests :
+
+* recharger la base avec les trois scripts pour partir des mêmes données ;
+* supprimer les cookies du site (outils de développement du navigateur, onglet Stockage ou Application).
+
+Les tests d'inscription sont à dérouler en premier : ils créent le compte utilisé par les autres tests.
+
+== Récapitulatif
+
+[cols="3,1,1,1,1,1",options="header"]
+|===
+| Fonctionnalité | Responsable | Nb tests | OK | KO | NT
+| Inscription (US01.1) | Uriel | 13 | | |
+| Connexion client (US02.1) et mémorisation de l'identifiant | Uriel | 11 | | |
+| Déconnexion | Uriel | 2 | | |
+| Accès aux pages protégées | Uriel | 3 | | |
+| Connexion administrateur | Uriel | 1 | | |
+| Navigation et pages publiques | Uriel | à venir | | |
+|===
+
+== Inscription (US01.1)
+
+*Critères d'acceptation (backlog)* : création d'un compte avec nom, prénom, e-mail, mot de passe et adresse ; contrôle du format des champs ; e-mail unique ; mot de passe haché en base.
+
+*Responsable* : Uriel DEGRUGILLIER
+
+=== Création du compte
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| IN-01
+| Base rechargée, page de connexion ouverte
+| Cliquer sur "Créer un compte", remplir le formulaire et cliquer sur "S'inscrire"
+| Recette / Jean / recette@innosens.fr / Recette2026 / 12 rue des Lilas / 31000 / Toulouse / France, sans téléphone ni complément
+| Retour sur la page de connexion avec le message vert "Inscription réussie ! Veuillez vous connecter."
+|
+|
+
+| IN-02
+| Avoir fait IN-01
+| Dans le client MariaDB, chercher le client créé
+| `SELECT email, mdp_hashe FROM Client WHERE email = 'recette@innosens.fr';`
+| Une ligne. La colonne `mdp_hashe` contient une empreinte qui commence par `$2y$` et ne contient pas "Recette2026"
+|
+|
+
+| IN-03
+| Avoir fait IN-01
+| Dans le client MariaDB, chercher l'adresse du client
+| `SELECT a.* FROM Adresse a JOIN Client_Adresse ca ON ca.id_adresse = a.id_adresse JOIN Client c ON c.id_client = ca.id_client WHERE c.email = 'recette@innosens.fr';`
+| Une ligne avec 12 rue des Lilas, 31000, Toulouse, France
+|
+|
+
+| IN-04
+| Avoir fait IN-01
+| Se connecter avec le nouveau compte
+| recette@innosens.fr / Recette2026
+| Arrivée sur l'espace client avec "Bienvenue, Jean !"
+|
+|
+
+| IN-05
+| Avoir fait IN-01
+| Refaire une inscription avec le même e-mail
+| recette@innosens.fr, autres champs valides
+| Retour sur le formulaire avec le message "L'Email : "recette@innosens.fr" est déjà utilisé par un compte ; veuillez vous connecter." Aucun nouveau client en base
+|
+|
+|===
+
+=== Contrôle des champs
+
+Pour chaque test, tous les autres champs sont remplis avec les valeurs valides de IN-01 (et un e-mail encore jamais utilisé).
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| IN-06
+| Formulaire d'inscription ouvert
+| Laisser le nom vide et cliquer sur "S'inscrire"
+| nom vide
+| Le navigateur bloque l'envoi et indique que le champ est obligatoire
+|
+|
+
+| IN-07
+| Formulaire d'inscription ouvert
+| Saisir un nom avec un chiffre
+| Jean2
+| Message "Le nom doit être composé de 1 à 50 lettres (sans accent) ."
+|
+|
+
+| IN-08
+| Formulaire d'inscription ouvert
+| Saisir un prénom avec un accent
+| Hélène
+| Message "Le prenom doit être composé de 1 à 50 lettres (sans accent) ." (comportement actuel du code, voir la remarque ci-dessous)
+|
+|
+
+| IN-09
+| Formulaire d'inscription ouvert
+| Saisir un e-mail sans point après le @ (accepté par le navigateur)
+| jean@innosens
+| Message "L'email est invalide."
+|
+|
+
+| IN-10
+| Formulaire d'inscription ouvert
+| Saisir un code postal avec une lettre
+| 31A00
+| Message "Le code postal doit se constituer de 1 à 10 chiffres."
+|
+|
+
+| IN-11
+| Formulaire d'inscription ouvert
+| Saisir un téléphone de 9 chiffres
+| 061234567
+| Message "Le numéro doit se composer d'uniquement 10 chiffres."
+|
+|
+
+| IN-12
+| Formulaire d'inscription ouvert
+| Saisir une ville avec un tiret
+| Saint-Orens
+| Message "La ville doit être composée de 1 à 50 lettres (sans accent) ou espaces." (comportement actuel du code, voir la remarque ci-dessous)
+|
+|
+
+| IN-13
+| Aucun
+| Ouvrir directement l'adresse de la page de traitement
+| localhost:8000/traitInscription.php
+| Retour sur le formulaire d'inscription avec le message "Erreur d'identification... Recommencez"
+|
+|
+|===
+
+[NOTE]
+====
+IN-08 et IN-12 : le code refuse aujourd'hui les accents et les tirets dans le nom, le prénom et la ville, alors que des noms comme Hélène ou Saint-Étienne sont courants. À valider avec l'équipe et la MOA : si ces valeurs doivent être acceptées, ces tests passent en KO et une issue est ouverte.
+====
+
+== Connexion client (US02.1)
+
+*Critères d'acceptation (backlog)* : connexion par identifiant et mot de passe ; message si identifiants incorrects ; session ouverte à la connexion ; case "se souvenir de moi" ; identifiant stocké dans un cookie ; aucun mot de passe stocké dans le cookie.
+
+*Responsable* : Uriel DEGRUGILLIER
+
+*Prérequis commun* : le compte recette@innosens.fr a été créé par IN-01.
+
+=== Connexion
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| CO-01
+| Être sur une page du site
+| Cliquer sur l'icône compte de l'en-tête
+| -
+| La page de connexion s'affiche avec les champs e-mail et mot de passe, la case "Se souvenir de moi", le bouton "Se connecter" et le lien "Créer un compte"
+|
+|
+
+| CO-02
+| Page de connexion ouverte
+| Saisir les identifiants et cliquer sur "Se connecter"
+| recette@innosens.fr / Recette2026
+| Redirection vers l'espace client (`client/compte.php`) avec "Bienvenue, Jean !"
+|
+|
+
+| CO-03
+| Page de connexion ouverte
+| Saisir l'e-mail avec des espaces avant et après, puis se connecter
+| "  recette@innosens.fr  " / Recette2026
+| Connexion réussie : les espaces sont ignorés
+|
+|
+
+| CO-04
+| Page de connexion ouverte
+| Saisir un mauvais mot de passe et se connecter
+| recette@innosens.fr / recette2026 (minuscule)
+| Retour sur la page de connexion avec le message rouge "Le mot de passe ou l'email est incorrect."
+|
+|
+
+| CO-05
+| Page de connexion ouverte
+| Saisir un e-mail inconnu et se connecter
+| inconnu@innosens.fr / Recette2026
+| Même message d'erreur que CO-04. Le message ne précise pas si c'est l'e-mail ou le mot de passe qui est faux
+|
+|
+
+| CO-06
+| Page de connexion ouverte
+| Laisser un champ vide et cliquer sur "Se connecter"
+| e-mail vide, puis mot de passe vide
+| Le navigateur bloque l'envoi et indique que le champ est obligatoire
+|
+|
+
+| CO-07
+| Page de connexion ouverte
+| Saisir un e-mail sans @ et se connecter
+| recette.innosens.fr / Recette2026
+| Le navigateur bloque l'envoi et indique que l'adresse e-mail n'est pas valide
+|
+|
+
+| CO-08
+| Aucun
+| Ouvrir directement l'adresse de la page de traitement
+| localhost:8000/traitConnexion.php
+| Retour sur la page de connexion avec le message "Erreur d'identification... Recommencez"
+|
+|
+|===
+
+=== Mémorisation de l'identifiant
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| CO-09
+| Cookies du site supprimés
+| Se connecter en cochant "Se souvenir de moi", puis revenir sur la page de connexion
+| recette@innosens.fr / Recette2026
+| Le champ e-mail est prérempli. Dans les outils de développement, le cookie `email` existe, expire dans 30 jours et ne contient que l'adresse e-mail
+|
+|
+
+| CO-10
+| Avoir fait CO-09
+| Se connecter sans cocher "Se souvenir de moi", puis revenir sur la page de connexion
+| recette@innosens.fr / Recette2026
+| Le champ e-mail est vide et le cookie `email` a disparu
+|
+|
+|===
+
+=== Sécurité
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| CO-11
+| Aucun
+| Ouvrir la page de connexion avec un script dans le message d'erreur de l'URL
+| formConnexion.php?msgErreur=<script>alert(1)</script>
+| Le texte `<script>alert(1)</script>` s'affiche dans l'encadré rouge. Aucune fenêtre d'alerte ne s'ouvre
+|
+|
+|===
+
+== Déconnexion
+
+*Responsable* : Uriel DEGRUGILLIER
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| DE-01
+| Être connecté (CO-02)
+| Sur l'espace client, cliquer sur "Déconnexion", puis ouvrir `client/compte.php`
+| -
+| Retour sur la page d'accueil. L'ouverture de `client/compte.php` renvoie vers la page de connexion : la session est bien fermée
+|
+|
+
+| DE-02
+| Être connecté en ayant coché "Se souvenir de moi" (CO-09)
+| Se déconnecter, puis ouvrir la page de connexion
+| -
+| Le champ e-mail est toujours prérempli : la déconnexion ferme la session mais garde le cookie `email`
+|
+|
+|===
+
+== Accès aux pages protégées
+
+*Responsable* : Uriel DEGRUGILLIER
+
+Les pages du dossier `client` commencent par `include/verifConnexion.php`, qui renvoie vers la page de connexion si aucune session n'est ouverte.
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| AC-01
+| Ne pas être connecté
+| Ouvrir directement l'espace client
+| localhost:8000/client/compte.php
+| Retour sur la page de connexion avec le message "Veuillez vous connecter."
+|
+|
+
+| AC-02
+| Ne pas être connecté
+| Ouvrir directement l'historique des commandes
+| localhost:8000/client/historiqueCommandes.php
+| Même résultat que AC-01
+|
+|
+
+| AC-03
+| Être connecté (CO-02)
+| Ouvrir directement l'espace client dans un nouvel onglet
+| localhost:8000/client/compte.php
+| L'espace client s'affiche avec "Bienvenue, Jean !"
+|
+|
+|===
+
+== Connexion administrateur
+
+*Responsable* : Uriel DEGRUGILLIER
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| AD-01
+| Aucun
+| Ouvrir la page de connexion administrateur
+| localhost:8000/formConnexionAdmin.php
+| Le formulaire de connexion administrateur s'affiche
+| Page vide : `formConnexionAdmin.php` et `traitConnexionAdmin.php` ne sont pas encore codés
+| NT
+|===
+
+[NOTE]
+====
+À compléter quand la connexion administrateur sera codée : connexion valide, identifiants incorrects, accès direct aux pages du dossier `Administrateur` sans être connecté.
+====
+
+== Navigation et pages publiques
+
+[NOTE]
+====
+À compléter : liens du menu, menu déroulant "Nos parfums", page active mise en évidence dans le menu, affichage sur mobile (menu repliable), pied de page.
+====
