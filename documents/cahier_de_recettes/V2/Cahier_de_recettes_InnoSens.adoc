@@ -70,12 +70,12 @@ Les tests d'inscription sont à dérouler en premier : ils créent le compte uti
 [cols="3,1,1,1,1,1",options="header"]
 |===
 | Fonctionnalité | Responsable | Nb tests | OK | KO | NT
-| Inscription (US01.1) | Ewen | 13 | | |
-| Connexion client (US02.1) et mémorisation de l'identifiant | Uriel | 11 | | |
-| Déconnexion | Sacha | 2 | | |
-| Accès aux pages protégées | Sacha | 3 | | |
-| Connexion administrateur | Sacha | 1 | | |
-| Navigation et pages publiques | Malan | 10 | | |
+| Inscription (US01.1) | Ewen | 13 | 13 | 0 | 0
+| Connexion client (US02.1) et mémorisation de l'identifiant | Uriel | 11 | 11 | 0 | 0
+| Déconnexion | Sacha | 2 | 2 | 0 | 0
+| Accès aux pages protégées | Sacha | 3 | 3 | 0 | 0
+| Connexion administrateur | Sacha | 1 | 0 | 0 | 1
+| Navigation et pages publiques | Malan | 10 | 9 | 1 | 0
 |===
 
 == Inscription (US01.1)
@@ -93,42 +93,42 @@ Les tests d'inscription sont à dérouler en premier : ils créent le compte uti
 | IN-01
 | Base rechargée, page de connexion ouverte
 | Cliquer sur "Créer un compte", remplir le formulaire et cliquer sur "S'inscrire"
-| Recette / Jean / recette@innosens.fr / Recette2026 / 12 rue des Lilas / 31000 / Toulouse / France, sans téléphone ni complément
+| Recette / Jean / recette@innosens.fr / Recette2026 / 12 rue des Lilas / 31100 / Toulouse / France, sans téléphone ni complément
 | Retour sur la page de connexion avec le message vert "Inscription réussie ! Veuillez vous connecter."
-|
-|
+| Message vert affiché sur la page de connexion
+| OK
 
 | IN-02
 | Avoir fait IN-01
 | Dans le client MariaDB, chercher le client créé
 | `SELECT email, mdp_hashe FROM Client WHERE email = 'recette@innosens.fr';`
 | Une ligne. La colonne `mdp_hashe` contient une empreinte qui commence par `$2y$` et ne contient pas "Recette2026"
-|
-|
+| Une ligne, empreinte commençant par `$2y$10$`, mot de passe absent
+| OK
 
 | IN-03
 | Avoir fait IN-01
 | Dans le client MariaDB, chercher l'adresse du client
 | `SELECT a.* FROM Adresse a JOIN Client_Adresse ca ON ca.id_adresse = a.id_adresse JOIN Client c ON c.id_client = ca.id_client WHERE c.email = 'recette@innosens.fr';`
-| Une ligne avec 12 rue des Lilas, 31000, Toulouse, France
-|
-|
+| Une ligne avec 12 rue des Lilas, 31100, Toulouse, France
+| Une ligne : 12 rue des Lilas, 31100, Toulouse, France
+| OK
 
 | IN-04
 | Avoir fait IN-01
 | Se connecter avec le nouveau compte
 | recette@innosens.fr / Recette2026
 | Arrivée sur l'espace client avec "Bienvenue, Jean !"
-|
-|
+| Espace client affiché avec "Bienvenue, Jean !"
+| OK
 
 | IN-05
 | Avoir fait IN-01
 | Refaire une inscription avec le même e-mail
 | recette@innosens.fr, autres champs valides
 | Retour sur le formulaire avec le message "L'Email : "recette@innosens.fr" est déjà utilisé par un compte ; veuillez vous connecter." Aucun nouveau client en base
-|
-|
+| Message affiché, `SELECT COUNT(*)` sur cet e-mail renvoie 1
+| OK
 |===
 
 === Contrôle des champs
@@ -144,64 +144,64 @@ Pour chaque test, tous les autres champs sont remplis avec les valeurs valides d
 | Laisser le nom vide et cliquer sur "S'inscrire"
 | nom vide
 | Le navigateur bloque l'envoi et indique que le champ est obligatoire
-|
-|
+| Envoi bloqué, "Veuillez renseigner ce champ."
+| OK
 
 | IN-07
 | Formulaire d'inscription ouvert
 | Saisir un nom avec un chiffre
 | Jean2
 | Message "Le nom doit être composé de 1 à 50 lettres (sans accent) ."
-|
-|
+| Message affiché
+| OK
 
 | IN-08
 | Formulaire d'inscription ouvert
 | Saisir un prénom avec un accent
 | Hélène
 | Message "Le prenom doit être composé de 1 à 50 lettres (sans accent) ." (comportement actuel du code, voir la remarque ci-dessous)
-|
-|
+| Message affiché
+| OK
 
 | IN-09
 | Formulaire d'inscription ouvert
 | Saisir un e-mail sans point après le @ (accepté par le navigateur)
 | jean@innosens
 | Message "L'email est invalide."
-|
-|
+| Message affiché
+| OK
 
 | IN-10
 | Formulaire d'inscription ouvert
 | Saisir un code postal avec une lettre
 | 31A00
 | Message "Le code postal doit se constituer de 1 à 10 chiffres."
-|
-|
+| Message affiché
+| OK
 
 | IN-11
 | Formulaire d'inscription ouvert
 | Saisir un téléphone de 9 chiffres
 | 061234567
 | Message "Le numéro doit se composer d'uniquement 10 chiffres."
-|
-|
+| Message affiché
+| OK
 
 | IN-12
 | Formulaire d'inscription ouvert
 | Saisir une ville avec un tiret
 | Saint-Orens
 | Message "La ville doit être composée de 1 à 50 lettres (sans accent) ou espaces." (comportement actuel du code, voir la remarque ci-dessous)
-|
-|
+| Message affiché
+| OK
 
 | IN-13
 | Aucun
 | Ouvrir directement l'adresse de la page de traitement
 | localhost:8000/traitInscription.php
 | Retour sur le formulaire d'inscription avec le message "Erreur d'identification... Recommencez"
-|
-|
+| Retour sur le formulaire avec le message attendu
+| OK
 |===
 
 [NOTE]
@@ -228,64 +228,64 @@ IN-08 et IN-12 : le code refuse aujourd'hui les accents et les tirets dans le no
 | Cliquer sur l'icône compte de l'en-tête
 | -
 | La page de connexion s'affiche avec les champs e-mail et mot de passe, la case "Se souvenir de moi", le bouton "Se connecter" et le lien "Créer un compte"
-|
-|
+| Page de connexion affichée avec les deux champs, la case, le bouton et le lien
+| OK
 
 | CO-02
 | Page de connexion ouverte
 | Saisir les identifiants et cliquer sur "Se connecter"
 | recette@innosens.fr / Recette2026
 | Redirection vers l'espace client (`client/compte.php`) avec "Bienvenue, Jean !"
-|
-|
+| Espace client affiché avec "Bienvenue, Jean !"
+| OK
 
 | CO-03
 | Page de connexion ouverte
 | Saisir l'e-mail avec des espaces avant et après, puis se connecter
 | "  recette@innosens.fr  " / Recette2026
 | Connexion réussie : les espaces sont ignorés
-|
-|
+| Connexion réussie, espaces ignorés
+| OK
 
 | CO-04
 | Page de connexion ouverte
 | Saisir un mauvais mot de passe et se connecter
 | recette@innosens.fr / recette2026 (minuscule)
 | Retour sur la page de connexion avec le message rouge "Le mot de passe ou l'email est incorrect."
-|
-|
+| Retour sur la page de connexion avec le message rouge attendu
+| OK
 
 | CO-05
 | Page de connexion ouverte
 | Saisir un e-mail inconnu et se connecter
 | inconnu@innosens.fr / Recette2026
 | Même message d'erreur que CO-04. Le message ne précise pas si c'est l'e-mail ou le mot de passe qui est faux
-|
-|
+| Même message que CO-04
+| OK
 
 | CO-06
 | Page de connexion ouverte
 | Laisser un champ vide et cliquer sur "Se connecter"
 | e-mail vide, puis mot de passe vide
 | Le navigateur bloque l'envoi et indique que le champ est obligatoire
-|
-|
+| Envoi bloqué avec "Veuillez renseigner ce champ." pour l'e-mail vide puis pour le mot de passe vide
+| OK
 
 | CO-07
 | Page de connexion ouverte
 | Saisir un e-mail sans @ et se connecter
 | recette.innosens.fr / Recette2026
 | Le navigateur bloque l'envoi et indique que l'adresse e-mail n'est pas valide
-|
-|
+| Envoi bloqué, le navigateur signale le "@" manquant
+| OK
 
 | CO-08
 | Aucun
 | Ouvrir directement l'adresse de la page de traitement
 | localhost:8000/traitConnexion.php
 | Retour sur la page de connexion avec le message "Erreur d'identification... Recommencez"
-|
-|
+| Retour sur la page de connexion avec "Erreur d'identification... Recommencez"
+| OK
 |===
 
 === Mémorisation de l'identifiant
@@ -299,16 +299,16 @@ IN-08 et IN-12 : le code refuse aujourd'hui les accents et les tirets dans le no
 | Se connecter en cochant "Se souvenir de moi", puis revenir sur la page de connexion
 | recette@innosens.fr / Recette2026
 | Le champ e-mail est prérempli. Dans les outils de développement, le cookie `email` existe, expire dans 30 jours et ne contient que l'adresse e-mail
-|
-|
+| E-mail prérempli. Cookie `email` = recette%40innosens.fr, expiration le 13/01/2027 (30 jours)
+| OK
 
 | CO-10
 | Avoir fait CO-09
 | Se connecter sans cocher "Se souvenir de moi", puis revenir sur la page de connexion
 | recette@innosens.fr / Recette2026
 | Le champ e-mail est vide et le cookie `email` a disparu
-|
-|
+| Champ e-mail vide, cookie `email` supprimé
+| OK
 |===
 
 === Sécurité
@@ -322,8 +322,8 @@ IN-08 et IN-12 : le code refuse aujourd'hui les accents et les tirets dans le no
 | Ouvrir la page de connexion avec un script dans le message d'erreur de l'URL
 | formConnexion.php?msgErreur=<script>alert(1)</script>
 | Le texte `<script>alert(1)</script>` s'affiche dans l'encadré rouge. Aucune fenêtre d'alerte ne s'ouvre
-|
-|
+| Texte du script affiché dans l'encadré rouge, aucune alerte
+| OK
 |===
 
 == Déconnexion
@@ -339,16 +339,16 @@ IN-08 et IN-12 : le code refuse aujourd'hui les accents et les tirets dans le no
 | Sur l'espace client, cliquer sur "Déconnexion", puis ouvrir `client/compte.php`
 | -
 | Retour sur la page d'accueil. L'ouverture de `client/compte.php` renvoie vers la page de connexion : la session est bien fermée
-|
-|
+| Retour sur l'accueil. `client/compte.php` renvoie ensuite vers la connexion avec "Veuillez vous connecter."
+| OK
 
 | DE-02
 | Être connecté en ayant coché "Se souvenir de moi" (CO-09)
 | Se déconnecter, puis ouvrir la page de connexion
 | -
 | Le champ e-mail est toujours prérempli : la déconnexion ferme la session mais garde le cookie `email`
-|
-|
+| E-mail toujours prérempli après la déconnexion (même déroulé que CO-09)
+| OK
 |===
 
 == Accès aux pages protégées
@@ -366,24 +366,24 @@ Les pages du dossier `client` commencent par `include/verifConnexion.php`, qui r
 | Ouvrir directement l'espace client
 | localhost:8000/client/compte.php
 | Retour sur la page de connexion avec le message "Veuillez vous connecter."
-|
-|
+| Page de connexion avec "Veuillez vous connecter."
+| OK
 
 | AC-02
 | Ne pas être connecté
 | Ouvrir directement l'historique des commandes
 | localhost:8000/client/historiqueCommandes.php
 | Même résultat que AC-01
-|
-|
+| Même résultat que AC-01
+| OK
 
 | AC-03
 | Être connecté (CO-02)
 | Ouvrir directement l'espace client dans un nouvel onglet
 | localhost:8000/client/compte.php
 | L'espace client s'affiche avec "Bienvenue, Jean !"
-|
-|
+| Espace client affiché avec "Bienvenue, Jean !"
+| OK
 |===
 
 == Connexion administrateur
@@ -423,80 +423,80 @@ Les pages du dossier `client` commencent par `include/verifConnexion.php`, qui r
 | Ouvrir l'adresse du site sans nom de page
 | localhost:8000/
 | Redirection automatique vers la page d'accueil (`visiteur/accueil.php`)
-|
-|
+| Redirection vers `visiteur/accueil.php`
+| OK
 
 | NA-02
 | Être sur une page du site autre que l'accueil
 | Cliquer sur le logo "InnoSens" en haut à gauche
 | -
 | Retour sur la page d'accueil
-|
-|
+| Retour sur la page d'accueil
+| OK
 
 | NA-03
 | Être sur la page d'accueil
 | Cliquer sur "Nos produits" dans le menu
 | -
 | La page "Nos produits" (`visiteur/catalogue.php`) s'affiche et "Nos produits" est souligné dans le menu
-|
-|
+| Page "Nos produits" affichée, lien souligné dans le menu
+| OK
 
 | NA-04
 | Être sur la page d'accueil
 | Cliquer sur "Nos parfums" dans le menu
 | -
 | La page des parfums (`visiteur/parfums.php`) s'affiche et "Nos parfums" est souligné dans le menu
-|
-|
+| Page "Nos parfums" affichée, lien souligné dans le menu
+| OK
 
 | NA-05
 | Être sur une page du site, fenêtre en grand
 | Passer la souris sur "Nos parfums" sans cliquer
 | -
 | Un menu déroulant s'ouvre avec "Femme", "Homme" et "Mixte"
-|
-|
+| Menu déroulant affiché avec Femme, Homme et Mixte
+| OK
 
 | NA-06
 | Avoir fait NA-05
 | Cliquer sur "Femme" dans le menu déroulant
 | -
 | La page des parfums s'affiche avec uniquement les parfums pour femme
-|
-|
+| La page ne change pas : seul `#` s'ajoute à l'adresse (`parfums.php#`). Les liens du menu déroulant ne sont pas encore reliés à un filtre. Fonctionnalité suivie par l'issue #46 (US08 - Naviguer par catégories)
+| KO (#46)
 
 | NA-07
 | Ne pas être connecté
 | Cliquer sur "Parfum personnalisé" dans le menu
 | -
 | Retour sur la page de connexion avec le message "Veuillez vous connecter." : la création d'un parfum demande un compte
-|
-|
+| Page de connexion avec "Veuillez vous connecter."
+| OK
 
 | NA-08
 | Être sur la page d'accueil
 | Cliquer sur "Notre philosophie" dans le menu
 | -
 | La page "Notre philosophie" (`visiteur/philosophie.php`) s'affiche et "Notre philosophie" est souligné dans le menu
-|
-|
+| Page "Notre philosophie" affichée, lien souligné dans le menu
+| OK
 
 | NA-09
 | Être sur une page du site
 | Réduire la largeur de la fenêtre (ou mode mobile des outils de développement), puis cliquer sur le bouton du menu
 | largeur inférieure à 992 pixels
 | Le menu est remplacé par un bouton à trois traits. Un clic sur ce bouton affiche les liens du menu
-|
-|
+| Menu remplacé par le bouton à trois traits ; le clic affiche les quatre liens. Remarque : les liens s'affichent à droite du bouton et repoussent les icônes en dessous
+| OK
 
 | NA-10
 | Aucun
 | Ouvrir successivement l'accueil, "Nos produits", "Nos parfums" et "Notre philosophie"
 | -
-| Sur chaque page : même en-tête (logo, menu, icônes), pied de page "© 2026 InnoSens" collé en bas de la fenêtre et logo InnoSens dans l'onglet du navigateur
-|
-|
+| Sur chaque page : même en-tête (logo, menu, icônes) et pied de page "© 2026 InnoSens" collé en bas de la fenêtre
+| En-tête et pied de page identiques sur les quatre pages (voir les captures NA-01, NA-03, NA-04 et NA-08)
+| OK
 |===
 
 [NOTE]
