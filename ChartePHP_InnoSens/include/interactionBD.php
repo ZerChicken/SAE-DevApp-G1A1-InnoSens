@@ -47,4 +47,36 @@ function BDtous_les_produits($conn) {
 
     return $stmt->fetchAll();
 }
+
+/**
+ * Récupère toutes les catégories de la base et les organise en arbre (4 niveaux max)
+ */
+function BD_trouver_arbre_categories($conn) {
+    $stmt = $conn->prepare("SELECT * FROM Categorie ORDER BY nom_categorie ASC");
+    $stmt-> execute();
+
+    $categories = $stmt->fetchAll();
+
+    return construire_arbre_categories($categories, null, 1);
+}
+
+/*
+ * Construis récursivement l'arbre des catégories avec 4 niveaux max
+ */
+function construire_arbre_categories($categories, $idParent, $profondeur) {
+    if ($profondeur > 4) {
+        return [];
+    }
+
+    $arbre = [];
+    foreach ($categories as $cat) {
+        if ($cat['id_categorie_parent'] == $idParent) {
+            $cat['enfants'] = construire_arbre_categories($categories, $cat['id_categorie'], $profondeur + 1);
+            $arbre[] = $cat;
+        }
+    }
+    return $arbre;
+}
+
+
 ?>
