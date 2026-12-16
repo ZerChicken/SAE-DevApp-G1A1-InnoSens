@@ -10,6 +10,7 @@
             <div class="col-lg-6 hero-texte d-flex flex-column justify-content-center">
                 <span class="hero-eyebrow">Mon Compte</span>
                 <?php echo "<h1>Bienvenue, ".htmlentities($_SESSION['prenom'])." !</h1>";?>
+                <a href="gestionSttocks.php">Gérer les stocks</a>
             </div>
         </div>
 
