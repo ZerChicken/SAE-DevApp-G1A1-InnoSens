@@ -29,6 +29,62 @@ function BD_produits_par_categorie($conn, $idCategorie = null) {
 }
 
 /**
+ * Garde uniquement les produits soldés
+ * @author Ewen
+ */
+function BD_appliquer_filtre_soldes($conn, $produits) {
+    $res = [];
+    foreach ($produits as $p) {
+        if ((int) $p['solde_max'] > 0) {
+            $res[] = $p;
+        }
+    }
+    return $res;
+}
+
+/**
+ * Garde uniquement les nouveautés
+ * @author Ewen
+ */
+function BD_appliquer_filtre_nouveautes($conn, $produits) {
+    $stmt = $conn->prepare("SELECT rp.id_type_produit
+                            FROM Regroupement_Produit rp
+                            JOIN Regroupement r ON rp.id_regroupement = r.id_regroupement
+                            WHERE r.nom_regroupement = 'Nouveautés'");
+    $stmt->execute();
+    $ids = array_column($stmt->fetchAll(), 'id_type_produit');
+
+    $res = [];
+    foreach ($produits as $p) {
+        if (in_array($p['id_type_produit'], $ids)) {
+            $res[] = $p;
+        }
+    }
+    return $res;
+}
+
+/**
+ * Garde uniquement les lots
+ * @author Ewen
+ */
+function BD_appliquer_filtre_lots($conn, $produits) {
+    $stmt = $conn->prepare("SELECT rp.id_type_produit
+                            FROM Regroupement_Produit rp
+                            JOIN Regroupement r ON rp.id_regroupement = r.id_regroupement
+                            WHERE r.nom_regroupement = 'Lots'");
+    $stmt->execute();
+    $ids = array_column($stmt->fetchAll(), 'id_type_produit');
+
+    $res = [];
+    foreach ($produits as $p) {
+        if (in_array($p['id_type_produit'], $ids)) {
+            $res[] = $p;
+        }
+    }
+    return $res;
+}
+
+/**
  * Renvoie tous les produits vendables
  * @author Ewen
  */

@@ -3,7 +3,9 @@ require_once(__DIR__ . '/../include/head.php');
 require_once(__DIR__ . '/../include/header.php'); 
 require_once(__DIR__ . '/../include/menu.php'); 
 
-if (!empty($_GET) && !empty($_GET['id_cat'])){// Si catégorie sélectionnée : affichage des produits de cette catégorie et ses enfants  
+
+// --- GESTION SELECTION CATEGORIE ---
+if (!empty($_GET) && !empty($_GET['id_cat'])){// affichage des produits de cette catégorie et ses enfants  
     $idcategorie = (int)(htmlentities($_GET['id_cat']));
 
     $categorie = BD_trouver_nom_categorie($conn, $idcategorie);
@@ -16,18 +18,29 @@ if (!empty($_GET) && !empty($_GET['id_cat'])){// Si catégorie sélectionnée : 
     $titre = "Tous nos produits";
 }
 
-
+// --- APPLICATION DES FILTRES SUR LES PRODUITS --- 
+if (!empty($_GET)){
+    if (!empty($GET_['filtreS'])){
+        if( htmlentities($GET_['filtreS']) === '1'){ $produits = BD_appliquer_filtre_soldes($conn, $produits);}
+    }
+    if (!empty($GET_['filtreL'])){
+        if( htmlentities($GET_['filtreL']) === '1'){ $produits = BD_appliquer_filtre_lots($conn, $produits);}
+    }
+    if (!empty($GET_['filtreN'])){
+        if( htmlentities($GET_['filtreN']) === '1'){ $produits = BD_appliquer_filtre_nouveautes($conn, $produits);}
+    }
+}
 
 echo '<main role="main" class="container py-4 flex-grow-1">';
 
-// --- Fil d'Ariane ---
+// --- FIL D'ARIANE ---
 echo '<nav class="fil-ariane">Produits';
 foreach (BD_fil_ariane($conn , $idcategorie) as $categorie ){
     echo '<a class="fil-ariane-lien" href="catalogue.php?id_cat='.$categorie['id_categorie'].'"> &gt; '.$categorie['nom_categorie'].'</a>'; 
 }
 echo " </nav>";
 
-// --- Reste du catalogue --- 
+// --- CATALOGUE --- 
 
 echo '<p class="hero-eyebrow text-muted mb-1">Catalogue</p>';
 echo '<h2 class="mb-4">' . $titre . '</h2>';
