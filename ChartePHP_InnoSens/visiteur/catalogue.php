@@ -19,15 +19,21 @@ if (!empty($_GET) && !empty($_GET['id_cat'])){// affichage des produits de cette
 }
 
 // --- APPLICATION DES FILTRES SUR LES PRODUITS --- 
-if (!empty($_GET)){
-    if (!empty($_GET['filtreL'])){
-        if( htmlentities($_GET['filtreL']) === '1'){ $produits = BD_appliquer_filtre_lots($conn, $produits);}
+if (!empty($_POST)){
+    if (!empty($_POST['filtreL']) && $_POST['filtreL'] === '1'){
+        $produits = BD_appliquer_filtre_lots($conn, $produits);
     }
-    if (!empty($_GET['filtreS'])){
-        if( htmlentities($_GET['filtreS']) === '1'){ $produits = BD_appliquer_filtre_soldes($conn, $produits);}
+    if (!empty($_POST['filtreS']) && $_POST['filtreS'] === '1'){
+        $produits = BD_appliquer_filtre_soldes($conn, $produits);
     }
-    if (!empty($_GET['filtreN'])){
-        if( htmlentities($_GET['filtreN']) === '1'){ $produits = BD_appliquer_filtre_nouveautes($conn, $produits);}
+    if (!empty($_POST['filtreN']) && $_POST['filtreN'] === '1'){
+        $produits = BD_appliquer_filtre_nouveautes($conn, $produits);
+    }
+    if ((isset($_POST['prixMin']) && $_POST['prixMin'] !== '') || (isset($_POST['prixMax']) && $_POST['prixMax'] !== '')) {
+        $produits = BD_appliquer_filtre_prix($conn, $produits, $_POST['prixMin'] ?? '', $_POST['prixMax'] ?? '');
+    }
+    if (!empty($_POST['filtreNote'])) {
+        $produits = BD_appliquer_filtre_note($conn, $produits, $_POST['filtreNote']);
     }
 }
 
@@ -41,21 +47,48 @@ foreach (BD_fil_ariane($conn , $idcategorie) as $categorie ){
 echo " </nav>";
 
 // --- SELECTION FILTRES ---
+$lienReset = 'catalogue.php';
+if ($idcategorie > 0) {
+    $lienReset = 'catalogue.php?id_cat=' . $idcategorie;
+}
 ?>
 <div class="row g-4">
 <aside class="col-md-3">
-    <form method="GET" action="catalogue.php" class="panneau-filtres">
+    <?php 
+    $lienReset =    ($idcategorie > 0)            ? 'catalogue.php?id_cat=' . $idcategorie : 'catalogue.php';
+    $checkN    =    (!empty($_POST['filtreN']))   ? 'checked'                              : '';
+    $checkS    =    (!empty($_POST['filtreS']))   ? 'checked'                              : '';
+    $checkL    =    (!empty($_POST['filtreL']))   ? 'checked'                              : '';
+    $prixMin   =    (isset($_POST['prixMin']))    ? htmlentities($_POST['prixMin'])        : '';
+    $prixMax   =    (isset($_POST['prixMax']))    ? htmlentities($_POST['prixMax'])        : '';
+    $note      =    (isset($_POST['filtreNote'])) ? htmlentities($_POST['filtreNote'])     : '';
+    ?>
+
+    <form method="POST" action="<?php echo $lienReset; ?>" class="panneau-filtres">
         <h3>Filtrer</h3>
 
-        <?php if ($idcategorie > 0) { echo '<input type="hidden" name="id_cat" value="'.$idcategorie.'">'; } ?>
-
         <p class="filtre-titre">Sélections</p>
-        <label><input type="checkbox" name="filtreN" value="1" <?php if (!empty($_GET['filtreN']) && $_GET['filtreN'] === '1') echo 'checked'; ?>> Nouveautés</label>
-        <label><input type="checkbox" name="filtreS" value="1" <?php if (!empty($_GET['filtreS']) && $_GET['filtreS'] === '1') echo 'checked'; ?>> Soldes</label>
-        <label><input type="checkbox" name="filtreL" value="1" <?php if (!empty($_GET['filtreL']) && $_GET['filtreL'] === '1') echo 'checked'; ?>> Lots</label>
+        <label><input type="checkbox" name="filtreN" value="1" <?php echo $checkN; ?>> Nouveautés</label>
+        <label><input type="checkbox" name="filtreS" value="1" <?php echo $checkS; ?>> Soldes</label>
+        <label><input type="checkbox" name="filtreL" value="1" <?php echo $checkL; ?>> Lots</label>
+
+        <p class="filtre-titre mt-3">Prix (€)</p>
+        <div class="d-flex gap-2">
+            <input type="number" name="prixMin" min="0" step="0.01" placeholder="Min" class="form-control form-control-sm rounded-0" value="<?php echo $prixMin; ?>">
+            <input type="number" name="prixMax" min="0" step="0.01" placeholder="Max" class="form-control form-control-sm rounded-0" value="<?php echo $prixMax; ?>">
+        </div>
+
+        <p class="filtre-titre mt-3">Note minimale</p>
+        <select name="filtreNote" class="form-select form-select-sm rounded-0">
+            <option value="">Toutes les notes</option>
+            <option value="4" <?php if ($note === '4') echo 'selected'; ?>>4 / 4</option>
+            <option value="3" <?php if ($note === '3') echo 'selected'; ?>>3 / 4 et +</option>
+            <option value="2" <?php if ($note === '2') echo 'selected'; ?>>2 / 4 et +</option>
+            <option value="1" <?php if ($note === '1') echo 'selected'; ?>>1 / 4 et +</option>
+        </select>
 
         <button type="submit" class="btn btn-primary">Appliquer</button>
-        <a href="<?php echo ($idcategorie > 0) ? 'catalogue.php?id_cat='.$idcategorie : 'catalogue.php'; ?>" class="btn btn-outline-secondary">Réinitialiser</a>
+        <a href="<?php echo $lienReset; ?>" class="btn btn-outline-secondary">Réinitialiser</a>
     </form>
 </aside>
 <?php
