@@ -4,6 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once(__DIR__ . '/../include/connectBd.php');
+require_once(__DIR__ . '/../include/interactionBD.php');
 
 if (!isset($_SESSION['panier'])) {
     $_SESSION['panier'] = [];
@@ -14,9 +15,8 @@ if (isset($_POST['id_article'])) {
     $quantite = (int) ($_POST['quantite'] ?? 1);
 
     if ($idArticle > 0 && $quantite > 0) {
-        $req = $conn->prepare('SELECT quantite FROM Variante_Produit WHERE id_article = :id');
-        $req->execute([':id' => $idArticle]);
-        $stock = $req->fetchColumn();
+        // L'article peut être une variante ou un lot
+        $stock = BD_stock_article($conn, $idArticle);
 
         if ($stock !== false && (int) $stock > 0) {
             $qteActuelle = 0;
