@@ -3,7 +3,9 @@ require_once(__DIR__ . '/../include/head.php');
 require_once(__DIR__ . '/../include/header.php'); 
 require_once(__DIR__ . '/../include/menu.php'); 
 
-if (!empty($_GET) && !empty($_GET['id_cat'])){// Si catégorie sélectionnée : affichage des produits de cette catégorie et ses enfants  
+
+// --- GESTION SELECTION CATEGORIE ---
+if (!empty($_GET) && !empty($_GET['id_cat'])){// affichage des produits de cette catégorie et ses enfants  
     $idcategorie = (int)(htmlentities($_GET['id_cat']));
 
     $categorie = BD_trouver_nom_categorie($conn, $idcategorie);
@@ -16,7 +18,27 @@ if (!empty($_GET) && !empty($_GET['id_cat'])){// Si catégorie sélectionnée : 
     $titre = "Tous nos produits";
 }
 
-
+// --- APPLICATION DES FILTRES SUR LES PRODUITS --- 
+if (!empty($_POST)){
+    if (!empty($_POST['recherche'])) {
+        $produits = BD_appliquer_filtre_recherche($conn, $produits, htmlentities($_POST['recherche']) );
+    }
+    if (!empty($_POST['filtreL']) && $_POST['filtreL'] === '1'){
+        $produits = BD_appliquer_filtre_lots($conn, $produits);
+    }
+    if (!empty($_POST['filtreS']) && $_POST['filtreS'] === '1'){
+        $produits = BD_appliquer_filtre_soldes($conn, $produits);
+    }
+    if (!empty($_POST['filtreN']) && $_POST['filtreN'] === '1'){
+        $produits = BD_appliquer_filtre_nouveautes($conn, $produits);
+    }
+    if ((isset($_POST['prixMin']) && $_POST['prixMin'] !== '') || (isset($_POST['prixMax']) && $_POST['prixMax'] !== '')) {
+        $produits = BD_appliquer_filtre_prix($conn, $produits, $_POST['prixMin'] ?? '', $_POST['prixMax'] ?? '');
+    }
+    if (!empty($_POST['filtreNote'])) {
+        $produits = BD_appliquer_filtre_note($conn, $produits, $_POST['filtreNote']);
+    }
+}
 
 echo '<main role="main" class="container py-4 flex-grow-1">';
 
@@ -27,14 +49,61 @@ foreach (BD_fil_ariane($conn , $idcategorie) as $categorie ){
 }
 echo " </nav>";
 
-// --- Reste du catalogue --- 
+// --- SELECTION FILTRES ---
+?>
+<div class="row g-4">
+<aside class="col-md-3">
+    <?php 
+    $lienReset =    ($idcategorie > 0)            ? 'catalogue.php?id_cat=' . $idcategorie : 'catalogue.php';
+    $checkN    =    (!empty($_POST['filtreN']))   ? 'checked'                              : '';
+    $checkS    =    (!empty($_POST['filtreS']))   ? 'checked'                              : '';
+    $checkL    =    (!empty($_POST['filtreL']))   ? 'checked'                              : '';
+    $prixMin   =    (isset($_POST['prixMin']))    ? htmlentities($_POST['prixMin'])        : '';
+    $prixMax   =    (isset($_POST['prixMax']))    ? htmlentities($_POST['prixMax'])        : '';
+    $note      =    (isset($_POST['filtreNote'])) ? htmlentities($_POST['filtreNote'])     : '';
+    $recherche =    (isset($_POST['recherche']))  ? htmlentities($_POST['recherche'])      : '';
+    ?>
+
+    <form method="POST" action="<?php echo $lienReset; ?>" class="panneau-filtres">
+        <h3>Filtrer</h3>
+
+        <p class="filtre-titre">Recherche</p>
+        <input type="text" name="recherche" placeholder="Rechercher..." class="form-control form-control-sm rounded-0 mb-3" value="<?php echo $recherche; ?>">
+
+        <p class="filtre-titre">Sélections</p>
+        <label><input type="checkbox" name="filtreN" value="1" <?php echo $checkN; ?>> Nouveautés</label>
+        <label><input type="checkbox" name="filtreS" value="1" <?php echo $checkS; ?>> Soldes</label>
+        <label><input type="checkbox" name="filtreL" value="1" <?php echo $checkL; ?>> Lots</label>
+
+        <p class="filtre-titre mt-3">Prix (€)</p>
+        <div class="d-flex gap-2">
+            <input type="number" name="prixMin" min="0" step="0.01" placeholder="Min" class="form-control form-control-sm rounded-0" value="<?php echo $prixMin; ?>">
+            <input type="number" name="prixMax" min="0" step="0.01" placeholder="Max" class="form-control form-control-sm rounded-0" value="<?php echo $prixMax; ?>">
+        </div>
+
+        <p class="filtre-titre mt-3">Note minimale</p>
+        <select name="filtreNote" class="form-select form-select-sm rounded-0">
+            <option value="">Toutes les notes</option>
+            <option value="4" <?php if ($note === '4') echo 'selected'; ?>>4 / 4</option>
+            <option value="3" <?php if ($note === '3') echo 'selected'; ?>>3 / 4 et +</option>
+            <option value="2" <?php if ($note === '2') echo 'selected'; ?>>2 / 4 et +</option>
+            <option value="1" <?php if ($note === '1') echo 'selected'; ?>>1 / 4 et +</option>
+        </select>
+
+        <button type="submit" class="btn btn-primary">Appliquer</button>
+        <a href="<?php echo $lienReset; ?>" class="btn btn-outline-secondary">Réinitialiser</a>
+    </form>
+</aside>
+<?php
+// --- CATALOGUE --- 
+echo '<div class="col-md-9">';
 
 echo '<p class="hero-eyebrow text-muted mb-1">Catalogue</p>';
 echo '<h2 class="mb-4">' . $titre . '</h2>';
 
 if (empty($produits)) {
     echo '<div class="p-4 bg-light text-center">';
-        echo '<p>Aucun produit disponible dans cette catégorie.</p>';
+        echo '<p>Aucun produit disponible pour cette catégorie avec les filtres sélectionnés.</p>';
         echo '<a href="catalogue.php" class="btn btn-primary rounded-0">Voir tout le catalogue</a>';
     echo '</div>';
 } else {
@@ -49,10 +118,13 @@ if (empty($produits)) {
         $type = htmlentities($p['type_peau_cheveux'] ?? '');
         $desc = htmlentities(substr($p['description_generale'] ?? '', 0, 90)) . '...';
         $solde = (int) $p['solde_max'];
-        if ($p['prix_min'] === null){
+        if ($p['prix_min'] === null) {
             $prix = 'Indisponible';
+        } else if ($solde > 0 && !empty($p['prix_initial'])) {
+            $prix = '<del class="text-muted small me-1">'.number_format($p['prix_initial'], 2, ",") .' €</del> '
+                .'<strong>'.number_format($p['prix_min'], 2, ",").' €</strong>';
         } else {
-            $prix = number_format($p['prix_min'], 2, ",") . ' €';
+            $prix = number_format($p['prix_min'], 2, ",").' €';
         }
 
         // --- Début carte --- 
@@ -75,9 +147,10 @@ if (empty($produits)) {
 
         // --- Fin Carte --- 
     }
+    echo '</div>';
 }
 
-echo '</div>';
+echo '</div></div>';
 echo '</main>';
 
 require_once(__DIR__ . '/../include/footer.php');

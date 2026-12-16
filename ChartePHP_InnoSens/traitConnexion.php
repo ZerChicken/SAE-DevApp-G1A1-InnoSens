@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once('./include/connectBd.php');
+require_once('./include/cookies.php');
 
 function stocker_infos_clients_dans_session($conn, $email){
     $stmt = $conn->prepare("SELECT * FROM Client WHERE email = ?");
@@ -24,7 +25,8 @@ if (isset($_POST['Valider'])) {
         if (!empty($client['email']) && password_verify($mdp, $client['mdp_hashe'])) {
             session_regenerate_id(true);
             stocker_infos_clients_dans_session($conn, $mail);
-            if (isset($_POST['SeSouvenir'])) {
+            // Cookie de préférence : déposé uniquement si le visiteur a accepté les cookies de préférences (US05)
+            if (isset($_POST['SeSouvenir']) && cookieAccepte('preferences')) {
                 setcookie("email", $mail, time() + 30*24*3600);    // valide 30j
             } else {
                 setcookie("email", "", time() - 3600);

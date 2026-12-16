@@ -9,6 +9,8 @@
                 <span class="hero-eyebrow">Mon Compte</span>
                 <?php echo "<h1>Bienvenue, ".htmlentities($_SESSION['prenom'])." !</h1>";?>
                 <p class="hero-desc">Envie de se ressourcer ? Trouvez le naturel qui vous correspond : <a href="../visiteur/catalogue.php">Nos Produits</a></p>
+                <a href="mesInformations.php">Mes informations et sécurité</a>
+                <a href="mesAdresses.php">Mes adresses</a>
             </div>
         </div>
 

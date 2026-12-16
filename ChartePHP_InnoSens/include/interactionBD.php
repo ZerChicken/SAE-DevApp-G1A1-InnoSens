@@ -9,7 +9,8 @@ function BD_produits_par_categorie($conn, $idCategorie = null) {
                                 MIN(ROUND(vp.prix_initial * (1 - vp.pourcentage_solde / 100), 2)) AS prix_min,
                                 MAX(vp.pourcentage_solde) AS solde_max,
                                 MAX(p.chemin_photo) AS chemin_photo,
-                                MAX(p.alt_photo) AS alt_photo
+                                MAX(p.alt_photo) AS alt_photo,
+                                MIN(vp.prix_initial) AS prix_initial
                             FROM Type_Produit tp
                             JOIN Categorie_Produit cp ON tp.id_type_produit = cp.id_type_produit
                             JOIN Categorie c1 ON cp.id_categorie = c1.id_categorie
@@ -24,6 +25,139 @@ function BD_produits_par_categorie($conn, $idCategorie = null) {
                             ORDER BY tp.nom_produit
     ");
     $stmt->execute([$idCategorie]);
+
+    return $stmt->fetchAll();
+}
+
+/**
+ * Renvoie la liste des produits qui contiennent le mot clé recherché.
+ * Si le mot clé apparait dans la description le produit sera sélectionné mais vers la fin
+ * @author Ewen
+ */
+function BD_appliquer_filtre_recherche($conn, $produits, $recherche){
+    $mot = trim($recherche);
+
+    // c'est quoi l'intérêt de chercher des espaces ? en tout cas fin
+    if ($mot === '') { return $produits;}
+
+    // recherche par les noms de produits (priorité "primaire")
+    $res= [];
+    foreach($produits as $p){
+        $nom = $p['nom_produit'];
+        if (preg_match("#$mot#i", $nom)){
+            $res[] = $p;
+        }
+    }
+
+    // recherche dans la description (priorité "secondaire")
+    $res= [];
+    foreach($produits as $p){
+        $desc = $p['nom_produit'];
+        if (preg_match("#$mot#i", $desc)){
+            $res[] = $p;
+        }
+    }
+    return $res;
+}
+
+/**
+ * Renvoie la liste de produits avec uniquement des produits soldés
+ * @author Ewen
+ */
+function BD_appliquer_filtre_soldes($conn, $produits) {
+    $res = [];
+    foreach ($produits as $p) {
+        if ((int) $p['solde_max'] > 0) {
+            $res[] = $p;
+        }
+    }
+    return $res;
+}
+
+/**
+* Renvoie la liste de produits ayant une note moyenne supérieure ou égale à $notemin
+* @author Ewen
+ */
+function BD_appliquer_filtre_note($conn, $produits, $notemin = 1) {
+    $stmt = $conn->prepare("SELECT id_type_produit
+                            FROM Avis
+                            WHERE masque = FALSE
+                            GROUP BY id_type_produit
+                            HAVING AVG(note) >= ?");
+    $stmt->execute([(float) $notemin]);
+    $ids = array_column($stmt->fetchAll(), 'id_type_produit');
+
+    $res = [];
+    foreach ($produits as $p) {
+        if (in_array($p['id_type_produit'], $ids)) {
+            $res[] = $p;
+        }
+    }
+    return $res;
+}
+
+/**
+* Renvoie la liste de produits dont le prix est compris entre $prixmin et $prixmax
+* @author Ewen
+ */
+function BD_appliquer_filtre_prix($conn, $produits, $prixmin, $prixmax) {
+    $res = [];
+    foreach ($produits as $p) {
+        if ($p['prix_min'] === null) {
+            continue;
+        }
+        $prix = (float) $p['prix_min'];
+        if ($prixmin !== null && $prixmin !== '' && $prix < (float) $prixmin) {
+            continue;
+        }
+        if ($prixmax !== null && $prixmax !== '' && $prix > (float) $prixmax) {
+            continue;
+        }
+        $res[] = $p;
+    }
+    return $res;
+}
+
+/**
+* Renvoie la liste de produits avec uniquement des nouveautés
+* @author Ewen
+ */
+function BD_appliquer_filtre_nouveautes($conn, $produits) {
+    $stmt = $conn->prepare("SELECT pr.id_type_produit
+                            FROM Produit_Regroupement pr
+                            JOIN Regroupement r ON pr.id_regroupement = r.id_regroupement
+                            WHERE r.nom_regroupement = 'Nouveautés'");
+    $stmt->execute();
+    $ids = array_column($stmt->fetchAll(), 'id_type_produit');
+
+    $res = [];
+    foreach ($produits as $p) {
+        if (in_array($p['id_type_produit'], $ids)) {
+            $res[] = $p;
+        }
+    }
+    return $res;
+}
+
+/**
+* Renvoie uniquement les lots
+* @author Ewen
+ */
+function BD_appliquer_filtre_lots($conn, $produits) {
+    $stmt = $conn->prepare("SELECT lp.id_article AS id_type_produit,
+                                   lp.nom_lot AS nom_produit,
+                                   lp.description AS description_generale,
+                                   '' AS type_peau_cheveux,
+                                   lp.prix_vente AS prix_initial,
+                                   COALESCE(lp.prix_solde, lp.prix_vente) AS prix_min,
+                                   IF(lp.prix_solde IS NOT NULL, ROUND((1 - lp.prix_solde / lp.prix_vente) * 100), 0) AS solde_max,
+                                   MAX(p.chemin_photo) AS chemin_photo,
+                                   MAX(p.alt_photo) AS alt_photo
+                            FROM Lot_Produits lp
+                            LEFT JOIN Photos p ON lp.id_article = p.id_lot AND p.photo_principale = TRUE
+                            GROUP BY lp.id_article
+                            ORDER BY lp.nom_lot");
+    $stmt->execute();
 
     return $stmt->fetchAll();
 }

@@ -6,7 +6,7 @@ if (session_status() === PHP_SESSION_NONE) {
 // Exemple : ficheProduit.php?id=2&variante=4
 require_once(__DIR__ . '/../include/connectBd.php');
 
-//  Paramètres de l'URL à récuperer depuis la centralisation d'Ewen
+//  Paramètre de l'id du produit de l'URL 
 $idProduit = 0;
 if (isset($_GET['id'])) {
     $idProduit = (int) $_GET['id'];
@@ -72,6 +72,22 @@ $req = $conn->prepare("SELECT COUNT(*) AS nb, AVG(note) AS moyenne FROM Avis
 $req->execute(['id' => $idProduit]);
 $avis = $req->fetch(PDO::FETCH_ASSOC);
 
+// La liste des avis, du plus récent au plus ancien
+$req = $conn->prepare("SELECT A.*, C.prenom
+                       FROM Avis A INNER JOIN Client C ON C.id_client = A.id_client
+                       WHERE A.id_type_produit = :id AND A.masque = FALSE
+                       ORDER BY A.date_avis DESC, A.id_avis DESC");
+$req->execute(['id' => $idProduit]);
+$listeAvis = $req->fetchAll(PDO::FETCH_ASSOC);
+
+// Les photos déposées par les clients, sauf celles des avis masqués
+$req = $conn->prepare("SELECT P.id_avis, P.chemin_photo, P.alt_photo
+                       FROM Photos P INNER JOIN Avis A ON A.id_avis = P.id_avis
+                       WHERE A.id_type_produit = :id AND A.masque = FALSE
+                       ORDER BY A.date_avis DESC, A.id_avis DESC, P.id_photo");
+$req->execute(['id' => $idProduit]);
+$photosAvis = $req->fetchAll(PDO::FETCH_ASSOC);
+
 //  Le prix, avec la solde éventuelle 
 $prixFinal = $variante['prix_initial'] * (1 - $variante['pourcentage_solde'] / 100);
 
@@ -117,6 +133,15 @@ function verifieTexte($texte)
     return htmlspecialchars($texte);
 }
 
+// Affiche une photo de client, qui s'ouvre en grand dans un nouvel onglet
+function affichePhotoAvis($photo, $racineSite)
+{
+    $chemin = verifieTexte($racineSite . $photo['chemin_photo']);
+    $alt = 'Photo déposée par un client';
+    if ($photo['alt_photo']) { $alt = verifieTexte($photo['alt_photo']);}
+    echo '<a href="' . $chemin . '" target="_blank"><img src="' . $chemin . '" alt="' . $alt . '"></a>';
+}
+
 $nomVariante = nomSansNomProduit($variante['nom_variante']);
 $estTeinte = isset($couleurs[$nomVariante]);
 
@@ -151,6 +176,13 @@ require_once(__DIR__ . '/../include/head.php');
 require_once(__DIR__ . '/../include/header.php');
 ?>
 <main role="main" class="container py-4 flex-grow-1 fiche-produit">
+    <?php if (isset($_SESSION['msgPanier'])) { ?>
+        <div class="alert alert-success rounded-0 d-flex justify-content-between align-items-center mb-4">
+            <span><?= verifieTexte($_SESSION['msgPanier']) ?></span>
+            <a href="panier.php" class="btn btn-sm btn-outline-success rounded-0">Voir mon panier</a>
+        </div>
+        <?php unset($_SESSION['msgPanier']); ?>
+    <?php } ?>
     <!-- Fil d'Ariane -->
     <nav class="fil-ariane" aria-label="Fil d'Ariane">
         <a href="accueil.php">Accueil</a> <span>/</span>
@@ -216,12 +248,12 @@ require_once(__DIR__ . '/../include/header.php');
 
             <!-- Étoiles (notes de 0 à 4) -->
             <p class="produit-note">
-                <span class="etoiles" aria-hidden="true"><?php
-                    echo str_repeat('★', $etoilesPleines);
-                    echo str_repeat('☆', 4 - $etoilesPleines);
-                ?></span>
                 <?php
                     if ($avis['nb'] > 0) {
+                        echo '<span class="etoiles" aria-hidden="true">';
+                        echo str_repeat('★', $etoilesPleines);
+                        echo str_repeat('☆', 4 - $etoilesPleines);
+                        echo '</span>';
                         echo number_format($avis['moyenne'], 1, ',', '') . '/4 (' . $avis['nb'] . ' avis)';
                     } else {
                         echo 'Aucun avis pour le moment';
@@ -294,20 +326,22 @@ require_once(__DIR__ . '/../include/header.php');
                     echo '<p class="disponibilite">En stock</p>';
                 }
             ?>
+            
             <!-- Quantité et ajout au panier -->
             <form action="ajoutPanier.php" method="post" class="ajout-panier">
                 <input type="hidden" name="id_produit" value="<?php echo (int) $idProduit; ?>">
                 <input type="hidden" name="id_article" value="<?php echo (int) $variante['id_article']; ?>">
                 <div class="quantite">
-                    <button type="button" id="moins" aria-label="Diminuer la quantité">−</button>
+                    <button type="button" id="moins" aria-label="Diminuer la quantité">-</button>
                     <input type="number" id="quantite" name="quantite" value="1" min="1"
                         max="<?php echo max(1, (int) $variante['quantite']); ?>" aria-label="Quantité">
                     <button type="button" id="plus" aria-label="Augmenter la quantité">+</button>
                 </div>
-                <button type="submit" class="btn btn-primary rounded-0" <?php if ($variante['quantite'] == 0) { echo 'disabled'; } ?>>
+                <button type="submit" name="ajouter" class="btn btn-primary rounded-0" <?php if ($variante['quantite'] == 0) { echo 'disabled'; } ?>>
                     Ajouter au panier &nbsp; 
                 </button>
             </form>
+
             <!-- Informations complémentaires -->
             <ul class="atouts-produit">
                 <?php
@@ -326,6 +360,63 @@ require_once(__DIR__ . '/../include/header.php');
             </ul>
         </div>
     </div>
+    <!-- Avis des clients -->
+    <section class="avis-clients">
+        <h2>Avis des clients</h2>
+        <?php
+            // La photothèque : toutes les photos des clients
+            if (count($photosAvis) > 0) {
+                echo '<h3>Photos des clients</h3>';
+                echo '<div class="phototheque">';
+                foreach ($photosAvis as $photo) {
+                    affichePhotoAvis($photo, $racineSite);
+                }
+                echo '</div>';
+            }
+
+            if (count($listeAvis) == 0) {
+                echo '<p>Aucun avis pour le moment</p>';
+            }
+            foreach ($listeAvis as $unAvis) {
+                $dateAvis = date('d/m/Y', strtotime($unAvis['date_avis']));
+
+                echo '<article class="un-avis">';
+                // La note en étoiles
+                echo '<p class="etoiles">';
+                echo str_repeat('★', $unAvis['note']);
+                echo str_repeat('☆', 4 - $unAvis['note']);
+                echo '</p>';
+
+                // Le titre est facultatif
+                if ($unAvis['titre']) {
+                    echo '<h3>' . verifieTexte($unAvis['titre']) . '</h3>';
+                }
+
+                echo '<p class="avis-auteur">' . verifieTexte($unAvis['prenom']) . ', le ' . $dateAvis . '</p>';
+                echo '<p>' . verifieTexte($unAvis['description']) . '</p>';
+
+                // Les photos de cet avis
+                echo '<div class="avis-photos">';
+                foreach ($photosAvis as $photo) {
+                    if ($photo['id_avis'] == $unAvis['id_avis']) {
+                        affichePhotoAvis($photo, $racineSite);
+                    }
+                }
+                echo '</div>';
+
+                // La réponse de la boutique, si elle existe
+                if ($unAvis['reponse_admin']) {
+                    $dateReponse = date('d/m/Y', strtotime($unAvis['date_reponse']));
+                    echo '<div class="avis-reponse">';
+                    echo '<strong>Réponse d\'InnoSens, le ' . $dateReponse . '</strong>';
+                    echo '<p>' . verifieTexte($unAvis['reponse_admin']) . '</p>';
+                    echo '</div>';
+                }
+
+                echo '</article>';
+            }
+        ?>
+    </section>
 </main>
 
 <!-- JavaScript : boutons - / + et clic sur les miniatures -->

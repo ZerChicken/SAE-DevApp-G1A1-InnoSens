@@ -10,24 +10,24 @@ if (!isset($_POST['Valider']) || empty($_SESSION['panier'])) {
     exit();
 }
 
-$idLivraison   = (int) ($_POST['adresse_livraison'] ?? 0);
-$idFacturation = (int) ($_POST['adresse_facturation'] ?? 0);
+$ids = array_map('intval', array_keys($_SESSION['panier']));
+$marques = implode(',', array_fill(0, count($ids), '?'));
 
 try {
-    $reqClient = $conn->prepare('SELECT id_client FROM Client WHERE email = :email');
-    $reqClient->execute([':email' => $_SESSION['email']]);
-    $idClient = $reqClient->fetchColumn();
-
-    $reqAdr = $conn->prepare('SELECT COUNT(*) FROM Client_Adresse WHERE id_client = :c AND id_adresse = :a');
-    foreach ([$idLivraison, $idFacturation] as $idAdr) {
-        $reqAdr->execute([':c' => $idClient, ':a' => $idAdr]);
-        if ($reqAdr->fetchColumn() == 0) {
-            header('Location: validationCommande.php?msgErreur=' . urlencode("Adresse invalide."));
-            exit();
-        }
-    }
-
     $conn->beginTransaction();
+
+    // 1. Récupérer les articles et stocks actuels en base
+    $reqArt = $conn->prepare('SELECT v.id_article, v.quantite AS stock,
+                                   ROUND(v.prix_initial * (1 - v.pourcentage_solde / 100), 2) AS prix
+                            FROM Variante_Produit v
+                            WHERE v.id_article IN (' . $marques . ')
+                            FOR UPDATE');
+    $reqArt->execute($ids);
+    $variantesDb = $reqArt->fetchAll(PDO::FETCH_ASSOC);
+
+    if (empty($variantesDb)) {
+        throw new Exception("Aucun article valide dans le panier.");
+    }
 
     //US24
     $reqImpaye = $conn->prepare("SELECT COUNT(*) FROM Commande WHERE id_client = :id_client AND statut_commande = 'impaye'");    $reqImpaye->execute([':id_client' => $idClient]);
@@ -42,18 +42,43 @@ try {
                               FOR UPDATE');
     $lignes = [];
     $total = 0;
-    foreach ($_SESSION['panier'] as $idArticle => $qte) {
-        $idArticle = (int) $idArticle;
-        $qte = (int) $qte;
-        $reqArt->execute([':id' => $idArticle]);
-        $art = $reqArt->fetch();
-        if (!$art || $qte < 1 || $qte > $art['quantite']) {
-            $conn->rollBack();
-            header('Location: validationCommande.php?msgErreur=' . urlencode("Stock insuffisant pour un des produits."));
-            exit();
+    $lignesAInserer = [];
+
+    foreach ($variantesDb as $row) {
+        $idArt = (int) $row['id_article'];
+        $qteDemandee = (int) $_SESSION['panier'][$idArt];
+        $stockDispo = (int) $row['stock'];
+
+        if ($qteDemandee <= 0) {
+            continue;
         }
-        $lignes[] = ['id' => $idArticle, 'qte' => $qte, 'prix' => $art['prix']];
-        $total += $qte * $art['prix'];
+
+        if ($stockDispo < $qteDemandee) {
+            throw new Exception("Stock insuffisant pour l'article #" . $idArt . " (disponible : " . $stockDispo . ").");
+        }
+
+        $prixUnitaire = (float) $row['prix'];
+        $total += $prixUnitaire * $qteDemandee;
+
+        $lignesAInserer[] = [
+            'id_article'    => $idArt,
+            'quantite'      => $qteDemandee,
+            'prix_unitaire' => $prixUnitaire
+        ];
+    }
+
+    if (empty($lignesAInserer)) {
+        throw new Exception("Votre panier ne contient aucune quantité valide.");
+    }
+
+    // 2. Récupérer l'identifiant du client connecté
+    // Adapte le nom de la table/colonne si besoin (ex. Utilisateur ou Client)
+    $reqClient = $conn->prepare('SELECT id_client FROM Client WHERE email = :email');
+    $reqClient->execute([':email' => $_SESSION['email']]);
+    $idClient = $reqClient->fetchColumn();
+
+    if (!$idClient) {
+        throw new Exception("Compte client introuvable.");
     }
 
     //US24
@@ -75,10 +100,15 @@ try {
 
     foreach ($lignes as $l) {
         $reqLigne->execute([
-            ':commande' => $idCommande,
-            ':article'  => $l['id'],
-            ':qte'      => $l['qte'],
-            ':prix'     => $l['prix']
+            ':id_commande'   => $idCommande,
+            ':id_article'    => $ligne['id_article'],
+            ':quantite'      => $ligne['quantite'],
+            ':prix_unitaire' => $ligne['prix_unitaire']
+        ]);
+
+        $reqStock->execute([
+            ':qte'        => $ligne['quantite'],
+            ':id_article' => $ligne['id_article']
         ]);
 
         $reqStock->execute([
@@ -88,8 +118,11 @@ try {
     }
     $conn->commit();
 
+    // 5. Vider le panier et rediriger
     unset($_SESSION['panier']);
-    header('Location: paiement.php?id_commande=' . $idCommande);
+    $_SESSION['id_derniere_commande'] = $idCommande;
+
+    header('Location: confirmationCommande.php');
     exit();
 
 } catch (Exception $e) {
@@ -99,4 +132,3 @@ try {
     header('Location: validationCommande.php?msgErreur=' . urlencode($e->getMessage()));
     exit();
 }
-?>
