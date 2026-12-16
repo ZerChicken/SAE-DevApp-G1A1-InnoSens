@@ -302,7 +302,6 @@ table td img, table td .img, table td .centered {
 .quantite button { width: 34px; border: none; background: none; color: var(--inno-vert); }
 .quantite input { width: 40px; border: none; text-align: center; color: var(--inno-vert); appearance: textfield; -moz-appearance: textfield; }
 .quantite input::-webkit-inner-spin-button { -webkit-appearance: none; }
-
 /* Informations complémentaires */
 .atouts-produit { list-style: none; padding: 0; margin-top: 1.7rem; }
 .atouts-produit li { display: flex; gap: 0.8rem; margin-bottom: 1.2rem; color: #6f756c; font-size: 0.75rem; }
