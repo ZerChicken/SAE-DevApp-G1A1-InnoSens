@@ -296,6 +296,20 @@ table td img, table td .img, table td .centered {
 .produit-note { color: #6f756c; font-size: 0.78rem; margin-bottom: 1.5rem; }
 .etoiles { color: #8a5a44; font-size: 1.1rem; letter-spacing: 3px; margin-right: 0.4rem; }
 
+/* Liste des avis et photothèque */
+.avis-clients { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid #e5e5e0; }
+.avis-clients h2 { font-size: 1.8rem; margin-bottom: 1.2rem; }
+.avis-clients h3 { font-size: 1.1rem; margin-bottom: 0.4rem; }
+.phototheque, .avis-photos { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+.phototheque { margin-bottom: 1.5rem; }
+.phototheque img { width: 130px; height: 130px; object-fit: cover; }
+.avis-photos img { width: 75px; height: 75px; object-fit: cover; }
+.un-avis { padding: 1.2rem 0; border-bottom: 1px solid #e5e5e0; }
+.un-avis p { margin-bottom: 0.5rem; }
+.avis-auteur { color: #6f756c; font-size: 0.75rem; }
+.avis-reponse { background-color: var(--inno-creme); border-left: 3px solid var(--inno-sauge); padding: 0.8rem 1rem; margin-top: 0.8rem; }
+.avis-reponse p { margin: 0.3rem 0 0; }
+
 /* Description */
 .produit-description { color: #5d645b; line-height: 1.9; margin-bottom: 1.5rem; }
 

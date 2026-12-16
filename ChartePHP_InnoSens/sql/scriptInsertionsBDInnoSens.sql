@@ -1634,3 +1634,10 @@ INSERT INTO Photos (`id_photo`, `chemin_photo`, `alt_photo`, `photo_principale`,
 INSERT INTO Photos (`id_photo`, `chemin_photo`, `alt_photo`, `photo_principale`, `texture`, `id_variante`, `id_lot`) VALUES (134,'images/coffrets/soin/lot_routine-visage-hydratation.webp','Routine visage hydratation InnoSens : coffret en carton kraft avec ruban vert sauge, contenant Crème de jour hydratante 50 ml, Crème de nuit régénérante 50 ml, Exfoliant doux 75 ml.',1,0,NULL,105);
 INSERT INTO Photos (`id_photo`, `chemin_photo`, `alt_photo`, `photo_principale`, `texture`, `id_variante`, `id_lot`) VALUES (135,'images/coffrets/soin/lot_rituel-demaquillage.webp','Rituel démaquillage InnoSens : coffret en carton kraft avec ruban vert sauge, contenant Huile démaquillante 100 ml, Baume démaquillant 50 ml, Savon dur Calendula.',1,0,NULL,106);
 INSERT INTO Photos (`id_photo`, `chemin_photo`, `alt_photo`, `photo_principale`, `texture`, `id_variante`, `id_lot`) VALUES (136,'images/coffrets/soin/lot_kit-boucles-definies.webp','Kit Boucles définies InnoSens : coffret en carton kraft avec ruban vert sauge, contenant Shampoing bio Cheveux secs, Masque cheveux nutrition 200 ml, Gel coiffant au lin 150 ml, Peigne en bois Dents larges, Bonnet de nuit en satin Sauge.',1,0,NULL,107);
+
+-- Photos de test liées à des avis 
+-- Ce sont des images du site, en attendant le dépôt de photos par les clients
+INSERT INTO Photos (`id_photo`, `chemin_photo`, `alt_photo`, `id_avis`) VALUES (137,'images/maquillage/teint/bronzer-creme_terre-cuivree_texture.webp','Texture du Bronzer crème Terre cuivrée',3);
+INSERT INTO Photos (`id_photo`, `chemin_photo`, `alt_photo`, `id_avis`) VALUES (138,'images/maquillage/teint/bronzer-creme_terre-cuivree.webp','Pot de Bronzer crème Terre cuivrée',3);
+INSERT INTO Photos (`id_photo`, `chemin_photo`, `alt_photo`, `id_avis`) VALUES (139,'images/parfums/mixtes/eau-de-parfum-ambre-doux_50-ml.webp','Flacon Ambre doux 50 ml',6);
+INSERT INTO Photos (`id_photo`, `chemin_photo`, `alt_photo`, `id_avis`) VALUES (140,'images/parfums/mixtes/eau-de-parfum-ambre-doux_30-ml.webp','Flacon Ambre doux 30 ml',22);
