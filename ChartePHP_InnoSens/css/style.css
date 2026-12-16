@@ -200,3 +200,26 @@ table td img, table td .img, table td .centered {
 .etoilerouge {
     color: #e04b5a;
 }
+
+/* Grille et cartes produits */
+.grille-produits {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.carte-produit img {
+    height: 220px;
+    object-fit: cover;
+    background-color: var(--inno-creme);
+}
+
+.badge-solde {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background-color: var(--inno-vert);
+    color: var(--inno-creme);
+    padding: 0.2rem 0.5rem;
+    font-size: 0.75rem;
+}
