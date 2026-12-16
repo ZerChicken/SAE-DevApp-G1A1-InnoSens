@@ -337,8 +337,12 @@ require_once(__DIR__ . '/../include/header.php');
                         max="<?php echo max(1, (int) $variante['quantite']); ?>" aria-label="Quantité">
                     <button type="button" id="plus" aria-label="Augmenter la quantité">+</button>
                 </div>
-                <button type="submit" name="ajouter" class="btn btn-primary rounded-0" <?php if ($variante['quantite'] == 0) { echo 'disabled'; } ?>>
-                    Ajouter au panier &nbsp; 
+                <?php $estEnStock = isset($variante['quantite']) && (int) $variante['quantite'] > 0; ?>
+                <button type="submit"
+                        name="ajouter_panier"
+                        class="btn rounded-0 px-4 py-2 <?= $estEnStock ? 'btn-primary' : 'btn-secondary opacity-50' ?>"
+                        <?= $estEnStock ? '' : 'disabled aria-disabled="true"' ?>>
+                    <?= $estEnStock ? 'Ajouter au panier' : 'Rupture de stock' ?>
                 </button>
             </form>
 
