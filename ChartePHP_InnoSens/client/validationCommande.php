@@ -1,6 +1,6 @@
 <?php
 require_once(__DIR__ . '/../include/verifConnexion.php');
-require_once(__DIR__ . '/../include/connect.inc.php');
+require_once(__DIR__ . '/../include/connectBd.php');
 
 if (empty($_SESSION['panier'])) {
     header('Location: /visiteur/panier.php');
