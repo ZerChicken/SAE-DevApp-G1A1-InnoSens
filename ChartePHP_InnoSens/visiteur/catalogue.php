@@ -53,7 +53,7 @@ if (empty($produits)) {
         
         if ($type !== '') { echo '<small class="text-muted text-uppercase">'.$type.'</small>'; }
 
-        // Partie inférieure
+        // Partie inférieure (nom produit, description, prix et voir plus)
         echo '<h3 class="h5 mt-1">' . $nom . '</h3>';
         echo '<p class="small text-muted flex-grow-1">' . $desc . '</p>';
         echo '<div class="d-flex justify-content-between align-items-center pt-2 border-top">';

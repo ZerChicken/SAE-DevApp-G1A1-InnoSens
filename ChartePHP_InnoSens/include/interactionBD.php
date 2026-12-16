@@ -2,6 +2,7 @@
 
 /**
  * Renvoie les produits vendables d'une catégorie (ou tous si aucune catégorie n'est précisée)
+ * @author Ewen
  */
 function BD_produits_par_categorie($conn, $categorie = null) {
     $joins = "";
@@ -40,6 +41,7 @@ function BD_produits_par_categorie($conn, $categorie = null) {
 
 /**
  * Renvoie tous les produits vendables
+ * @author Ewen
  */
 function BDtous_les_produits($conn) {
     // si on met catégorie vide dans BD_produits_par_categorie, on obtient les produits qu'importe leur catégorie
