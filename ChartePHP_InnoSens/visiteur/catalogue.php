@@ -21,7 +21,7 @@ if (!empty($_GET) && !empty($_GET['id_cat'])){// affichage des produits de cette
 // --- APPLICATION DES FILTRES SUR LES PRODUITS --- 
 if (!empty($_POST)){
     if (!empty($_POST['recherche'])) {
-        $produits = BD_appliquer_filtre_recherche($conn, $produits, $_POST['recherche']);
+        $produits = BD_appliquer_filtre_recherche($conn, $produits, htmlentities($_POST['recherche']) );
     }
     if (!empty($_POST['filtreL']) && $_POST['filtreL'] === '1'){
         $produits = BD_appliquer_filtre_lots($conn, $produits);
