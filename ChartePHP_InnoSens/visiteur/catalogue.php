@@ -20,14 +20,14 @@ if (!empty($_GET) && !empty($_GET['id_cat'])){// affichage des produits de cette
 
 // --- APPLICATION DES FILTRES SUR LES PRODUITS --- 
 if (!empty($_GET)){
-    if (!empty($GET_['filtreS'])){
-        if( htmlentities($GET_['filtreS']) === '1'){ $produits = BD_appliquer_filtre_soldes($conn, $produits);}
+    if (!empty($_GET['filtreS'])){
+        if( htmlentities($_GET['filtreS']) === '1'){ $produits = BD_appliquer_filtre_soldes($conn, $produits);}
     }
-    if (!empty($GET_['filtreL'])){
-        if( htmlentities($GET_['filtreL']) === '1'){ $produits = BD_appliquer_filtre_lots($conn, $produits);}
+    if (!empty($_GET['filtreL'])){
+        if( htmlentities($_GET['filtreL']) === '1'){ $produits = BD_appliquer_filtre_lots($conn, $produits);}
     }
-    if (!empty($GET_['filtreN'])){
-        if( htmlentities($GET_['filtreN']) === '1'){ $produits = BD_appliquer_filtre_nouveautes($conn, $produits);}
+    if (!empty($_GET['filtreN'])){
+        if( htmlentities($_GET['filtreN']) === '1'){ $produits = BD_appliquer_filtre_nouveautes($conn, $produits);}
     }
 }
 
@@ -40,6 +40,23 @@ foreach (BD_fil_ariane($conn , $idcategorie) as $categorie ){
 }
 echo " </nav>";
 
+// --- SELECTION FILTRES ---
+?>
+<div class="row g-4">
+<aside class="col-md-3">
+    <form method="GET" action="catalogue.php" class="panneau-filtres">
+        <h3>Filtrer</h3>
+
+        <p class="filtre-titre">Sélections</p>
+        <label><input type="checkbox" name="filtreN" value="1"> Nouveautés</label>
+        <label><input type="checkbox" name="filtreS" value="1"> Soldes</label>
+        <label><input type="checkbox" name="filtreL" value="1"> Lots</label>
+
+        <button type="submit" class="btn btn-primary">Appliquer</button>
+        <a href="<?php echo 'catalogue.php?id_cat='.$idcategorie;?>" class="btn btn-outline-secondary">Réinitialiser</a>
+    </form>
+</aside>
+<?php
 // --- CATALOGUE --- 
 
 echo '<p class="hero-eyebrow text-muted mb-1">Catalogue</p>';
@@ -62,10 +79,13 @@ if (empty($produits)) {
         $type = htmlentities($p['type_peau_cheveux'] ?? '');
         $desc = htmlentities(substr($p['description_generale'] ?? '', 0, 90)) . '...';
         $solde = (int) $p['solde_max'];
-        if ($p['prix_min'] === null){
+        if ($p['prix_min'] === null) {
             $prix = 'Indisponible';
+        } else if ($solde > 0 && !empty($p['prix_initial'])) {
+            $prix = '<del class="text-muted small me-1">'.number_format($p['prix_initial'], 2, ",") .' €</del> '
+                .'<strong>'.number_format($p['prix_min'], 2, ",").' €</strong>';
         } else {
-            $prix = number_format($p['prix_min'], 2, ",") . ' €';
+            $prix = number_format($p['prix_min'], 2, ",").' €';
         }
 
         // --- Début carte --- 
@@ -90,7 +110,7 @@ if (empty($produits)) {
     }
 }
 
-echo '</div>';
+echo '</div></div>';
 echo '</main>';
 
 require_once(__DIR__ . '/../include/footer.php');
