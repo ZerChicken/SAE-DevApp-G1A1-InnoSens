@@ -32,7 +32,7 @@ function BD_produits_par_categorie($conn, $idCategorie = null) {
  * Renvoie tous les produits vendables
  * @author Ewen
  */
-function BDtous_les_produits($conn) {
+function BD_tous_les_produits($conn) {
     $stmt = $conn->prepare("SELECT tp.*,
                                 MIN(ROUND(vp.prix_initial * (1 - vp.pourcentage_solde / 100), 2)) AS prix_min,
                                 MAX(vp.pourcentage_solde) AS solde_max,
@@ -58,7 +58,7 @@ function BD_trouver_nom_categorie($conn, $idcategorie) {
     $stmt = $conn->prepare("SELECT distinct nom_categorie FROM Categorie WHERE id_categorie=?");
     $stmt->execute([$idcategorie]);
 
-    return $stmt->fetchAll()[0][0];
+    return $stmt->fetch()[0];
 }
 
 
@@ -91,6 +91,30 @@ function construire_arbre_categories($categories, $idParent, $profondeur) {
         }
     }
     return $arbre;
+}
+
+/**
+ * Renvoie le chemin des catégories de la racine jusqu'à la catégorie demandée
+ * Fonctionnement : requête à la catégorie puis recherche de parent jusqu'à qu'aucun parent ne soit trouvé.
+ *      à la fin la liste des chemins est inversée car on attends "Produits > Categorie 1 > Sous Categorie" pas l'inverse
+ * @author Ewen
+ */
+function BD_fil_ariane($conn, $idcategorie) {
+    $chemin = [];
+    $stmt = $conn->prepare("SELECT id_categorie, nom_categorie, id_categorie_parent FROM Categorie WHERE id_categorie = ?");
+
+    while (!empty($idcategorie)) {
+        $stmt->execute([$idcategorie]);
+        $res = $stmt->fetchAll();
+
+        if (empty($res)) { break; }
+
+        $cat = $res[0];
+        $chemin[] = $cat;
+        $idcategorie = $cat['id_categorie_parent'];
+    }
+
+    return array_reverse($chemin);
 }
 
 

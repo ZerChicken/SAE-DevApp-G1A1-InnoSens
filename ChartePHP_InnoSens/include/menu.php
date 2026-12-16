@@ -1,7 +1,5 @@
         
 <?php 
-require_once(__DIR__ . '/../include/head.php'); 
-require_once(__DIR__ . '/../include/header.php'); 
 require_once(__DIR__ . '/connectBd.php');
 require_once(__DIR__ . '/interactionBD.php');
 $arbreCategories = BD_trouver_arbre_categories($conn);

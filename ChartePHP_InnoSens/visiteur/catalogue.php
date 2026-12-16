@@ -1,17 +1,34 @@
 <?php 
-    
-if (!empty($_GET) && !empty($_GET['id_cat'])){
+require_once(__DIR__ . '/../include/head.php'); 
+require_once(__DIR__ . '/../include/header.php'); 
+require_once(__DIR__ . '/../include/menu.php'); 
+
+if (!empty($_GET) && !empty($_GET['id_cat'])){// Si catégorie sélectionnée : affichage des produits de cette catégorie et ses enfants  
     $idcategorie = (int)(htmlentities($_GET['id_cat']));
 
     $categorie = BD_trouver_nom_categorie($conn, $idcategorie);
     $produits = BD_produits_par_categorie($conn, $idcategorie);
     $titre = "$categorie";
-} else { 
-    $produits = BDtous_les_produits($conn);
+} else { // Sinon : on affiche tous les produits
+    $idcategorie = -1;
+    
+    $produits = BD_tous_les_produits($conn);
     $titre = "Tous nos produits";
 }
 
+
+
 echo '<main role="main" class="container py-4 flex-grow-1">';
+
+// --- Fil d'Ariane ---
+echo '<nav class="fil-ariane">Produits';
+foreach (BD_fil_ariane($conn , $idcategorie) as $categorie ){
+    echo '<a class="fil-ariane-lien" href="catalogue.php?id_cat='.$categorie['id_categorie'].'"> &gt; '.$categorie['nom_categorie'].'</a>'; 
+}
+echo " </nav>";
+
+// --- Reste du catalogue --- 
+
 echo '<p class="hero-eyebrow text-muted mb-1">Catalogue</p>';
 echo '<h2 class="mb-4">' . $titre . '</h2>';
 
