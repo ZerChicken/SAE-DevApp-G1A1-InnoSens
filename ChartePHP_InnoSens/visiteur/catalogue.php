@@ -118,6 +118,8 @@ if (empty($produits)) {
         $type = htmlentities($p['type_peau_cheveux'] ?? '');
         $desc = htmlentities(substr($p['description_generale'] ?? '', 0, 90)) . '...';
         $solde = (int) $p['solde_max'];
+        $stockrestant = (int) $p['stock_restant'];
+
         if ($p['prix_min'] === null) {
             $prix = 'Indisponible';
         } else if ($solde > 0 && !empty($p['prix_initial'])) {
@@ -138,10 +140,16 @@ if (empty($produits)) {
         if ($type !== '') { echo '<small class="text-muted text-uppercase">'.$type.'</small>'; }
 
         // Partie inférieure (nom produit, description, prix et voir plus)
+        
         echo '<h3 class="h5 mt-1">' . $nom . '</h3>';
         echo '<p class="small text-muted flex-grow-1">' . $desc . '</p>';
         echo '<div class="d-flex justify-content-between align-items-center pt-2 border-top">';
-        echo '<span>' . $prix . '</span>';
+        if ($stockrestant > 0){
+             echo '<span>' . $prix . '</span>';
+        } else {
+             echo '<span> Hors Stock </span>';
+        }
+       
         echo '<a href="ficheProduit.php?id=' . $id . '" class="btn btn-primary btn-sm rounded-0">Voir Plus</a>';
         echo '</div></div></div>'; 
 
