@@ -2,7 +2,7 @@
     require_once(__DIR__ . '/../include/head.php'); 
     require_once(__DIR__ . '/../include/header.php');
     require_once(__DIR__ . '/../include/connectBd.php');
-    require_once(__DIR__ . '/../include/lectureBD.php');
+    require_once(__DIR__ . '/../include/interactionBD.php');
 
     $categorie = htmlentities($_GET['categorie'] ?? '');
 
