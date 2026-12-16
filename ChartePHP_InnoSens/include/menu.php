@@ -30,14 +30,6 @@ function afficher_menu_categories($categories, $racineSite) {
                 <a class="nav-link text-dark" href="<?= $racineSite ?>visiteur/catalogue.php">Nos produits</a>
                 <?php afficher_menu_categories($arbreCategories, $racineSite); ?>
             </li>
-            <li class="nav-item dropdown">
-                <a class="nav-link text-dark" href="<?= $racineSite ?>visiteur/parfums.php">Nos parfums</a>
-                <div class="dropdown-menu">
-                    <a class="dropdown-item" href="<?= $racineSite ?>visiteur/parfums.php">Femme</a>
-                    <a class="dropdown-item" href="<?= $racineSite ?>visiteur/parfums.php">Homme</a>
-                    <a class="dropdown-item" href="<?= $racineSite ?>visiteur/parfums.php">Mixte</a>
-                </div>
-            </li>
             <li class="nav-item">
                 <a class="nav-link text-dark" href="<?= $racineSite ?>client/parfumPerso.php">Parfum personnalisé</a>
             </li>
