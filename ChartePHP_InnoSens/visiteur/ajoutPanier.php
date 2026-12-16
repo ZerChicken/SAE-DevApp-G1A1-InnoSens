@@ -1,4 +1,9 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once(__DIR__ . '/../include/connectBd.php');
 
 if (!isset($_SESSION['panier'])) {
     $_SESSION['panier'] = [];
@@ -35,7 +40,11 @@ if (isset($_POST['id_article'])) {
     }
 }
 
-if (!empty($_SERVER['HTTP_REFERER'])) {
+$idProduit = (int) ($_POST['id_produit'] ?? 0);
+
+if ($idProduit > 0) {
+    header('Location: ficheProduit.php?id=' . $idProduit);
+} elseif (!empty($_SERVER['HTTP_REFERER'])) {
     header('Location: ' . $_SERVER['HTTP_REFERER']);
 } else {
     header('Location: catalogue.php');

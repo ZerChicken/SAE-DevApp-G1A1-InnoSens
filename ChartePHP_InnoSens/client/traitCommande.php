@@ -1,9 +1,12 @@
 <?php
-require_once(__DIR__ . '/../include/verifConnexion.php');
-require_once(__DIR__ . '/../include/connect.inc.php');
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once(__DIR__ . '/../include/connectBd.php');
 
 if (!isset($_POST['Valider']) || empty($_SESSION['panier'])) {
-    header('Location: /visiteur/panier.php');
+    header('Location: ../visiteur/panier.php');
     exit();
 }
 
@@ -26,6 +29,12 @@ try {
 
     $conn->beginTransaction();
 
+    //US24
+    $reqImpaye = $conn->prepare("SELECT COUNT(*) FROM Commande WHERE id_client = :id_client AND statut_commande = 'impaye'");    $reqImpaye->execute([':id_client' => $idClient]);
+    if ((int) $reqImpaye->fetchColumn() > 0) {
+        throw new Exception('Commande refusée : vous avez des impayés en cours.');
+    }
+
     $reqArt = $conn->prepare('SELECT quantite,
                                      ROUND(prix_initial * (1 - pourcentage_solde / 100), 2) AS prix
                               FROM Variante_Produit
@@ -47,18 +56,23 @@ try {
         $total += $qte * $art['prix'];
     }
 
-    $reqCmd = $conn->prepare('INSERT INTO Commande (montant_total, id_client, id_adresse_livraison, id_adresse_facturation)
-                              VALUES (:total, :client, :livraison, :facturation)');
+    //US24
+    $reqCmd = $conn->prepare("INSERT INTO Commande (id_client, date_commande, statut_commande, montant_total, id_adresse_livraison, id_adresse_facturation)
+                      VALUES (:client, NOW(), 'devis', :total, :livraison, :facturation)");
     $reqCmd->execute([
-        ':total'       => round($total, 2),
         ':client'      => $idClient,
+        ':total'       => round($total, 2),
         ':livraison'   => $idLivraison,
         ':facturation' => $idFacturation
     ]);
-    $idCommande = $conn->lastInsertId();
+    $idCommande = (int) $conn->lastInsertId();
 
     $reqLigne = $conn->prepare('INSERT INTO Ligne_Commande (id_commande, id_article, quantite_commandee, prix_unitaire)
-                                VALUES (:commande, :article, :qte, :prix)');
+                        VALUES (:commande, :article, :qte, :prix)');
+    $reqStock = $conn->prepare('UPDATE Variante_Produit
+                            SET quantite = quantite - :qte
+                            WHERE id_article = :article');
+
     foreach ($lignes as $l) {
         $reqLigne->execute([
             ':commande' => $idCommande,
@@ -66,19 +80,23 @@ try {
             ':qte'      => $l['qte'],
             ':prix'     => $l['prix']
         ]);
-    }
 
+        $reqStock->execute([
+            ':qte'     => $l['qte'],
+            ':article' => $l['id']
+        ]);
+    }
     $conn->commit();
 
     unset($_SESSION['panier']);
     header('Location: paiement.php?id_commande=' . $idCommande);
     exit();
 
-} catch (PDOException $e) {
+} catch (Exception $e) {
     if ($conn->inTransaction()) {
         $conn->rollBack();
     }
-    header('Location: validationCommande.php?msgErreur=' . urlencode("La commande n'a pas pu être enregistrée."));
+    header('Location: validationCommande.php?msgErreur=' . urlencode($e->getMessage()));
     exit();
 }
 ?>

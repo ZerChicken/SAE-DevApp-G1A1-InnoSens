@@ -1,6 +1,6 @@
 <?php
 require_once(__DIR__ . '/../include/verifConnexion.php');
-require_once(__DIR__ . '/../include/connect.inc.php');
+require_once(__DIR__ . '/../include/connectBd.php');
 
 $idCommande = (int) ($_GET['id_commande'] ?? 0);
 

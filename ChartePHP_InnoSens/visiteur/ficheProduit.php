@@ -1,4 +1,7 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 // Fiche produit : US14-fiche détaillée et US15-choix d'une variante
 // Exemple : ficheProduit.php?id=2&variante=4
 require_once(__DIR__ . '/../include/connectBd.php');
@@ -159,7 +162,13 @@ require_once(__DIR__ . '/../include/header.php');
         ?>
         <strong><?php echo verifieTexte($titre); ?></strong>
     </nav>
-
+    <?php if (!empty($_SESSION['msgPanier'])) { ?>
+    <div class="alert alert-success">
+        <?= verifieTexte($_SESSION['msgPanier']) ?>
+        <a href="panier.php" class="alert-link ms-2">Voir mon panier</a>
+    </div>
+    <?php unset($_SESSION['msgPanier']); ?>
+    <?php } ?>
     <div class="row gx-lg-5">
         <div class="col-lg-6">
             <!-- Grande photo et badge -->
@@ -286,12 +295,13 @@ require_once(__DIR__ . '/../include/header.php');
                 }
             ?>
             <!-- Quantité et ajout au panier -->
-            <form action="panier.php" method="post" class="ajout-panier">
-                <input type="hidden" name="id_article" value="<?php echo $variante['id_article']; ?>">
+            <form action="ajoutPanier.php" method="post" class="ajout-panier">
+                <input type="hidden" name="id_produit" value="<?php echo (int) $idProduit; ?>">
+                <input type="hidden" name="id_article" value="<?php echo (int) $variante['id_article']; ?>">
                 <div class="quantite">
                     <button type="button" id="moins" aria-label="Diminuer la quantité">−</button>
                     <input type="number" id="quantite" name="quantite" value="1" min="1"
-                           max="<?php echo max(1, $variante['quantite']); ?>" aria-label="Quantité">
+                        max="<?php echo max(1, (int) $variante['quantite']); ?>" aria-label="Quantité">
                     <button type="button" id="plus" aria-label="Augmenter la quantité">+</button>
                 </div>
                 <button type="submit" class="btn btn-primary rounded-0" <?php if ($variante['quantite'] == 0) { echo 'disabled'; } ?>>

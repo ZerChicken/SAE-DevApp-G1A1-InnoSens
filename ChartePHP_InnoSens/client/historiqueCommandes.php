@@ -1,6 +1,6 @@
 <?php
 require_once(__DIR__ . '/../include/verifConnexion.php');
-require_once(__DIR__ . '/../include/connect.inc.php');
+require_once(__DIR__ . '/../include/connectBd.php');
 
 $req = $conn->prepare('SELECT c.id_commande, c.date_commande, c.statut_commande,
                               c.frais_livraison, c.montant_total

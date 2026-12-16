@@ -1,4 +1,9 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once(__DIR__ . '/../include/connectBd.php');
 
 if (!isset($_SESSION['panier'])) {
     $_SESSION['panier'] = [];
@@ -7,7 +12,6 @@ if (!isset($_SESSION['panier'])) {
 $erreur = '';
 $message = '';
 
-// Modification de la quantité d'un article
 if (isset($_POST['modifier']) && isset($_POST['id_article'])) {
     $idArticle = (int) $_POST['id_article'];
     $qte = (int) ($_POST['quantite'] ?? 1);

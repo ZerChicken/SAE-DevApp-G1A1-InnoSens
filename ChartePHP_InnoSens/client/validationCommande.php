@@ -1,15 +1,20 @@
 <?php
 require_once(__DIR__ . '/../include/verifConnexion.php');
-require_once(__DIR__ . '/../include/connect.inc.php');
+require_once(__DIR__ . '/../include/connectBd.php');
 
 if (empty($_SESSION['panier'])) {
-    header('Location: /visiteur/panier.php');
+    header('Location: /../visiteur/panier.php');
     exit();
 }
 
 $reqClient = $conn->prepare('SELECT id_client FROM Client WHERE email = :email');
 $reqClient->execute([':email' => $_SESSION['email']]);
 $idClient = $reqClient->fetchColumn();
+
+// US24
+$reqImpaye = $conn->prepare("SELECT COUNT(*) FROM Commande WHERE id_client = :id_client AND statut_commande = 'impaye'");
+$reqImpaye->execute([':id_client' => $idClient]);
+$aImpaye = ((int) $reqImpaye->fetchColumn()) > 0;
 
 $reqAdr = $conn->prepare('SELECT a.id_adresse, a.rue, a.complement, a.code_postal, a.ville, a.pays
                           FROM Adresse a
@@ -51,7 +56,11 @@ require_once(__DIR__ . '/../include/header.php');
 <main class="flex-grow-1 bg-light py-5">
     <div class="container">
         <h1 class="h3 mb-4">Valider ma commande</h1>
-
+        <?php if ($aImpaye) { ?>
+            <div class="alert alert-danger">
+                Vous avez un ou plusieurs impayés en cours : la validation de commande est bloquée tant que la situation n'est pas régularisée.
+            </div>
+        <?php } ?>
         <div class="card rounded-0 mb-4">
             <div class="card-header bg-light">Récapitulatif</div>
             <div class="card-body">
@@ -118,8 +127,13 @@ require_once(__DIR__ . '/../include/header.php');
                 </div>
             </div>
 
-            <button type="submit" name="Valider" class="btn btn-primary rounded-0 px-4 py-3"
-                <?= (!$stockOk || empty($adresses)) ? 'disabled' : '' ?>>Valider ma commande</button>
+            <div class="d-flex justify-content-between align-items-center">
+                <a href="../visiteur/panier.php" class="btn btn-outline-secondary rounded-0 px-4 py-3">Retour au panier</a>
+                <button type="submit" name="Valider" class="btn btn-primary rounded-0 px-4 py-3"
+                    <?= (!$stockOk || empty($adresses) || $aImpaye) ? 'disabled' : '' ?>>
+                    Valider ma commande
+                </button>
+            </div>
         </form>
     </div>
 </main>
