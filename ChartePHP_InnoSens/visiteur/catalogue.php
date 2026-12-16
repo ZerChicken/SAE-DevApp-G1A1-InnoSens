@@ -1,19 +1,15 @@
 <?php 
-    require_once(__DIR__ . '/../include/head.php'); 
-    require_once(__DIR__ . '/../include/header.php');
-    require_once(__DIR__ . '/../include/connectBd.php');
-    require_once(__DIR__ . '/../include/interactionBD.php');
+    
+if (!empty($_GET) && !empty($_GET['id_cat'])){
+    $idcategorie = (int)(htmlentities($_GET['id_cat']));
 
-    if (!empty($_GET) && !empty($_GET['id_cat'])){
-        $idcategorie = (int)(htmlentities($_GET['id_cat']));
-
-        $categorie = BD_trouver_nom_categorie($conn, $idcategorie);
-        $produits = BD_produits_par_categorie($conn, $idcategorie);
-        $titre = "$categorie";
-    } else { 
-        $produits = BDtous_les_produits($conn);
-        $titre = "Tous nos produits";
-    }
+    $categorie = BD_trouver_nom_categorie($conn, $idcategorie);
+    $produits = BD_produits_par_categorie($conn, $idcategorie);
+    $titre = "$categorie";
+} else { 
+    $produits = BDtous_les_produits($conn);
+    $titre = "Tous nos produits";
+}
 
 echo '<main role="main" class="container py-4 flex-grow-1">';
 echo '<p class="hero-eyebrow text-muted mb-1">Catalogue</p>';
