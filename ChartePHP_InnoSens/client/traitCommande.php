@@ -5,12 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once(__DIR__ . '/../include/connectBd.php');
 
-if (empty($_SESSION['email'])) {
-    header('Location: ../formConnexion.php');
-    exit();
-}
-
-if (empty($_SESSION['panier'])) {
+if (!isset($_POST['Valider']) || empty($_SESSION['panier'])) {
     header('Location: ../visiteur/panier.php');
     exit();
 }
@@ -34,6 +29,18 @@ try {
         throw new Exception("Aucun article valide dans le panier.");
     }
 
+    //US24
+    $reqImpaye = $conn->prepare("SELECT COUNT(*) FROM Commande WHERE id_client = :id_client AND statut_commande = 'impaye'");    $reqImpaye->execute([':id_client' => $idClient]);
+    if ((int) $reqImpaye->fetchColumn() > 0) {
+        throw new Exception('Commande refusée : vous avez des impayés en cours.');
+    }
+
+    $reqArt = $conn->prepare('SELECT quantite,
+                                     ROUND(prix_initial * (1 - pourcentage_solde / 100), 2) AS prix
+                              FROM Variante_Produit
+                              WHERE id_article = :id
+                              FOR UPDATE');
+    $lignes = [];
     $total = 0;
     $lignesAInserer = [];
 
@@ -74,25 +81,24 @@ try {
         throw new Exception("Compte client introuvable.");
     }
 
-    // 3. Créer la commande
-    // Adapte les noms de colonnes selon ta table Commande
-    $reqCmd = $conn->prepare('INSERT INTO Commande (id_client, date_commande, montant_total)
-                              VALUES (:id_client, NOW(), :total)');
+    //US24
+    $reqCmd = $conn->prepare("INSERT INTO Commande (id_client, date_commande, statut_commande, montant_total, id_adresse_livraison, id_adresse_facturation)
+                      VALUES (:client, NOW(), 'devis', :total, :livraison, :facturation)");
     $reqCmd->execute([
-        ':id_client' => $idClient,
-        ':total'     => $total
+        ':client'      => $idClient,
+        ':total'       => round($total, 2),
+        ':livraison'   => $idLivraison,
+        ':facturation' => $idFacturation
     ]);
     $idCommande = (int) $conn->lastInsertId();
 
-    // 4. Insérer les lignes de commande et mettre à jour le stock
-    // Adapte le nom de la table de détail si besoin (ex. Ligne_Commande ou Detail_Commande)
-    $reqLigne = $conn->prepare('INSERT INTO Ligne_Commande (id_commande, id_article, quantite, prix_unitaire)
-                              VALUES (:id_commande, :id_article, :quantite, :prix_unitaire)');
+    $reqLigne = $conn->prepare('INSERT INTO Ligne_Commande (id_commande, id_article, quantite_commandee, prix_unitaire)
+                        VALUES (:commande, :article, :qte, :prix)');
     $reqStock = $conn->prepare('UPDATE Variante_Produit
-                              SET quantite = quantite - :qte
-                              WHERE id_article = :id_article');
+                            SET quantite = quantite - :qte
+                            WHERE id_article = :article');
 
-    foreach ($lignesAInserer as $ligne) {
+    foreach ($lignes as $l) {
         $reqLigne->execute([
             ':id_commande'   => $idCommande,
             ':id_article'    => $ligne['id_article'],
@@ -104,8 +110,12 @@ try {
             ':qte'        => $ligne['quantite'],
             ':id_article' => $ligne['id_article']
         ]);
-    }
 
+        $reqStock->execute([
+            ':qte'     => $l['qte'],
+            ':article' => $l['id']
+        ]);
+    }
     $conn->commit();
 
     // 5. Vider le panier et rediriger
@@ -119,7 +129,6 @@ try {
     if ($conn->inTransaction()) {
         $conn->rollBack();
     }
-    $_SESSION['erreurCommande'] = $e->getMessage();
-    header('Location: validationCommande.php');
+    header('Location: validationCommande.php?msgErreur=' . urlencode($e->getMessage()));
     exit();
 }
