@@ -30,6 +30,37 @@ function BD_produits_par_categorie($conn, $idCategorie = null) {
 }
 
 /**
+ * Renvoie la liste des produits qui contiennent le mot clé recherché.
+ * Si le mot clé apparait dans la description le produit sera sélectionné mais vers la fin
+ * @author Ewen
+ */
+function BD_appliquer_filtre_recherche($conn, $produits, $recherche){
+    $mot = trim($recherche);
+
+    // c'est quoi l'intérêt de chercher des espaces ? en tout cas fin
+    if ($mot === '') { return $produits;}
+
+    // recherche par les noms de produits (priorité "primaire")
+    $res= [];
+    foreach($produits as $p){
+        $nom = $p['nom_produit'];
+        if (preg_match("#$mot#i", $nom)){
+            $res[] = $p;
+        }
+    }
+
+    // recherche dans la description (priorité "secondaire")
+    $res= [];
+    foreach($produits as $p){
+        $desc = $p['nom_produit'];
+        if (preg_match("#$mot#i", $desc)){
+            $res[] = $p;
+        }
+    }
+    return $res;
+}
+
+/**
  * Renvoie la liste de produits avec uniquement des produits soldés
  * @author Ewen
  */
