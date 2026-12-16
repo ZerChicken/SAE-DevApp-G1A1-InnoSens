@@ -50,10 +50,6 @@ foreach (BD_fil_ariane($conn , $idcategorie) as $categorie ){
 echo " </nav>";
 
 // --- SELECTION FILTRES ---
-$lienReset = 'catalogue.php';
-if ($idcategorie > 0) {
-    $lienReset = 'catalogue.php?id_cat=' . $idcategorie;
-}
 ?>
 <div class="row g-4">
 <aside class="col-md-3">
