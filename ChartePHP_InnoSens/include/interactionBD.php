@@ -44,6 +44,50 @@ function BD_appliquer_filtre_soldes($conn, $produits) {
 }
 
 /**
+* Renvoie la liste de produits ayant une note moyenne supérieure ou égale à $notemin
+* @author Ewen
+ */
+function BD_appliquer_filtre_note($conn, $produits, $notemin = 1) {
+    $stmt = $conn->prepare("SELECT id_type_produit
+                            FROM Avis
+                            WHERE masque = FALSE
+                            GROUP BY id_type_produit
+                            HAVING AVG(note) >= ?");
+    $stmt->execute([(float) $notemin]);
+    $ids = array_column($stmt->fetchAll(), 'id_type_produit');
+
+    $res = [];
+    foreach ($produits as $p) {
+        if (in_array($p['id_type_produit'], $ids)) {
+            $res[] = $p;
+        }
+    }
+    return $res;
+}
+
+/**
+* Renvoie la liste de produits dont le prix est compris entre $prixmin et $prixmax
+* @author Ewen
+ */
+function BD_appliquer_filtre_prix($conn, $produits, $prixmin, $prixmax) {
+    $res = [];
+    foreach ($produits as $p) {
+        if ($p['prix_min'] === null) {
+            continue;
+        }
+        $prix = (float) $p['prix_min'];
+        if ($prixmin !== null && $prixmin !== '' && $prix < (float) $prixmin) {
+            continue;
+        }
+        if ($prixmax !== null && $prixmax !== '' && $prix > (float) $prixmax) {
+            continue;
+        }
+        $res[] = $p;
+    }
+    return $res;
+}
+
+/**
 * Renvoie la liste de produits avec uniquement des nouveautés
 * @author Ewen
  */
