@@ -285,7 +285,6 @@ require_once(__DIR__ . '/../include/header.php');
                     echo '<p class="disponibilite">En stock</p>';
                 }
             ?>
-
             <!-- Quantité et ajout au panier -->
             <form action="panier.php" method="post" class="ajout-panier">
                 <input type="hidden" name="id_article" value="<?php echo $variante['id_article']; ?>">
@@ -299,7 +298,6 @@ require_once(__DIR__ . '/../include/header.php');
                     Ajouter au panier &nbsp; 
                 </button>
             </form>
-
             <!-- Informations complémentaires -->
             <ul class="atouts-produit">
                 <?php
