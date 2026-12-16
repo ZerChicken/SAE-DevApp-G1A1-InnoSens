@@ -12,7 +12,6 @@ if (!isset($_SESSION['panier'])) {
 $erreur = '';
 $message = '';
 
-// Modification de la quantité d'un article
 if (isset($_POST['modifier']) && isset($_POST['id_article'])) {
     $idArticle = (int) $_POST['id_article'];
     $qte = (int) ($_POST['quantite'] ?? 1);

@@ -40,7 +40,11 @@ if (isset($_POST['id_article'])) {
     }
 }
 
-if (!empty($_SERVER['HTTP_REFERER'])) {
+$idProduit = (int) ($_POST['id_produit'] ?? 0);
+
+if ($idProduit > 0) {
+    header('Location: ficheProduit.php?id=' . $idProduit);
+} elseif (!empty($_SERVER['HTTP_REFERER'])) {
     header('Location: ' . $_SERVER['HTTP_REFERER']);
 } else {
     header('Location: catalogue.php');
