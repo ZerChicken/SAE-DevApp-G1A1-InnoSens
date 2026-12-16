@@ -25,7 +25,7 @@ if (isset($_POST['Valider'])) {
         if (!empty($client['email']) && password_verify($mdp, $client['mdp_hashe'])) {
             session_regenerate_id(true);
             stocker_infos_clients_dans_session($conn, $mail);
-            // Cookie de préférence : déposé uniquement si le visiteur a accepté les cookies de préférences (US05)
+            // Cookie de préférence : déposé uniquement si le visiteur a accepté les cookies de préférences
             if (isset($_POST['SeSouvenir']) && cookieAccepte('preferences')) {
                 setcookie("email", $mail, time() + 30*24*3600);    // valide 30j
             } else {
