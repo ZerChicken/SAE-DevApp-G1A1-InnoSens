@@ -120,8 +120,18 @@ h1, h2, h3, h4, h5, h6 {
 .nav-link.active { 
 	border-bottom: 2px solid var(--inno-sauge); 
 }
-.nav-item.dropdown:hover .dropdown-menu {
+.nav-item.dropdown:hover > .dropdown-menu,
+.dropdown-submenu:hover > .dropdown-menu {
     display: block;
+}
+
+.dropdown-submenu {
+    position: relative;
+}
+
+.dropdown-submenu > .dropdown-menu {
+    top: 0;
+    left: 100%;
 }
 section.bg-light { 
 	background-color: var(--inno-sauge) !important; 
@@ -223,6 +233,22 @@ table td img, table td .img, table td .centered {
     padding: 0.2rem 0.5rem;
     font-size: 0.75rem;
 }
+
+/* Fil d'Ariane */
+.fil-ariane {
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+}
+
+.fil-ariane-lien {
+    color: var(--inno-vert);
+    text-decoration: none;
+}
+
+.fil-ariane-lien:hover {
+    color: var(--inno-sauge);
+    text-decoration: underline;
+}
 /*  Fiche produit  */
 .fiche-produit { max-width: 1000px; font-size: 0.85rem; }
 
@@ -320,3 +346,43 @@ table td img, table td .img, table td .centered {
 .atouts-produit { list-style: none; padding: 0; margin-top: 1.7rem; }
 .atouts-produit li { display: flex; gap: 0.8rem; margin-bottom: 1.2rem; color: #6f756c; font-size: 0.75rem; }
 .atouts-produit strong { display: block; color: var(--inno-vert); font-size: 0.8rem; font-weight: 600; }
+
+/* Panneau latéral de filtres */
+.panneau-filtres {
+    background-color: var(--inno-creme);
+    border: 1px solid var(--inno-sauge);
+    padding: 1rem;
+}
+.panneau-filtres h3 {
+    font-size: 1.2rem;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--inno-sauge);
+}
+.filtre-titre {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+}
+.panneau-filtres label {
+    display: block;
+    font-size: 0.85rem;
+    margin-bottom: 0.4rem;
+    cursor: pointer;
+}
+.panneau-filtres input[type="checkbox"] {
+    accent-color: var(--inno-vert);
+    margin-right: 0.4rem;
+}
+.panneau-filtres .btn {
+    display: block;
+    width: 100%;
+    border-radius: 0;
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+}
+.panneau-filtres button[type="submit"] {
+    margin-top: 1.2rem;
+}

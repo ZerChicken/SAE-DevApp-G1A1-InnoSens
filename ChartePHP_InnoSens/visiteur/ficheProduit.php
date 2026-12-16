@@ -1,4 +1,8 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 // Fiche produit : US14-fiche détaillée et US15-choix d'une variante
 // Exemple : ficheProduit.php?id=2&variante=4
 require_once(__DIR__ . '/../include/connectBd.php');
@@ -173,6 +177,13 @@ require_once(__DIR__ . '/../include/head.php');
 require_once(__DIR__ . '/../include/header.php');
 ?>
 <main role="main" class="container py-4 flex-grow-1 fiche-produit">
+    <?php if (isset($_SESSION['msgPanier'])) { ?>
+        <div class="alert alert-success rounded-0 d-flex justify-content-between align-items-center mb-4">
+            <span><?= verifieTexte($_SESSION['msgPanier']) ?></span>
+            <a href="panier.php" class="btn btn-sm btn-outline-success rounded-0">Voir mon panier</a>
+        </div>
+        <?php unset($_SESSION['msgPanier']); ?>
+    <?php } ?>
     <!-- Fil d'Ariane -->
     <nav class="fil-ariane" aria-label="Fil d'Ariane">
         <a href="accueil.php">Accueil</a> <span>/</span>
@@ -310,19 +321,21 @@ require_once(__DIR__ . '/../include/header.php');
                     echo '<p class="disponibilite">En stock</p>';
                 }
             ?>
+            
             <!-- Quantité et ajout au panier -->
-            <form action="panier.php" method="post" class="ajout-panier">
+            <form action="ajoutPanier.php" method="post" class="ajout-panier">
                 <input type="hidden" name="id_article" value="<?php echo $variante['id_article']; ?>">
                 <div class="quantite">
-                    <button type="button" id="moins" aria-label="Diminuer la quantité">−</button>
+                    <button type="button" id="moins" aria-label="Diminuer la quantité">-</button>
                     <input type="number" id="quantite" name="quantite" value="1" min="1"
                            max="<?php echo max(1, $variante['quantite']); ?>" aria-label="Quantité">
                     <button type="button" id="plus" aria-label="Augmenter la quantité">+</button>
                 </div>
-                <button type="submit" class="btn btn-primary rounded-0" <?php if ($variante['quantite'] == 0) { echo 'disabled'; } ?>>
+                <button type="submit" name="ajouter" class="btn btn-primary rounded-0" <?php if ($variante['quantite'] == 0) { echo 'disabled'; } ?>>
                     Ajouter au panier &nbsp; 
                 </button>
             </form>
+
             <!-- Informations complémentaires -->
             <ul class="atouts-produit">
                 <?php

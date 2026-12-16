@@ -1,27 +1,88 @@
 <?php
 
 /**
- * Renvoie les produits vendables d'une catégorie 
+ * Renvoie les produits vendables d'une catégorie et de ses sous-catégories (jusqu'à 4 niveaux)
  * @author Ewen
  */
-function BD_produits_par_categorie($conn, $categorie = null) {
+function BD_produits_par_categorie($conn, $idCategorie = null) {
     $stmt = $conn->prepare("SELECT tp.*,
                                 MIN(ROUND(vp.prix_initial * (1 - vp.pourcentage_solde / 100), 2)) AS prix_min,
                                 MAX(vp.pourcentage_solde) AS solde_max,
                                 MAX(p.chemin_photo) AS chemin_photo,
-                                MAX(p.alt_photo) AS alt_photo
+                                MAX(p.alt_photo) AS alt_photo,
+                                MIN(vp.prix_initial) AS prix_initial
                             FROM Type_Produit tp
                             JOIN Categorie_Produit cp ON tp.id_type_produit = cp.id_type_produit
-                            JOIN Categorie c ON cp.id_categorie = c.id_categorie
-                            LEFT JOIN Categorie c_parent ON c.id_categorie_parent = c_parent.id_categorie
+                            JOIN Categorie c1 ON cp.id_categorie = c1.id_categorie
+                            LEFT JOIN Categorie c2 ON c1.id_categorie_parent = c2.id_categorie
+                            LEFT JOIN Categorie c3 ON c2.id_categorie_parent = c3.id_categorie
+                            LEFT JOIN Categorie c4 ON c3.id_categorie_parent = c4.id_categorie
                             LEFT JOIN Variante_Produit vp ON tp.id_type_produit = vp.id_type_produit
                             LEFT JOIN Photos p ON vp.id_article = p.id_variante AND p.photo_principale = TRUE
                             WHERE tp.vendable_seul = TRUE
-                            AND (c.nom_categorie = :paramcategorie OR c_parent.nom_categorie = :paramcategorie)
+                              AND ? IN (c1.id_categorie, c2.id_categorie, c3.id_categorie, c4.id_categorie)
                             GROUP BY tp.id_type_produit
                             ORDER BY tp.nom_produit
     ");
-    $stmt->execute(['paramcategorie' => $categorie]);
+    $stmt->execute([$idCategorie]);
+
+    return $stmt->fetchAll();
+}
+
+/**
+ * Renvoie la liste de produits avec uniquement des produits soldés
+ * @author Ewen
+ */
+function BD_appliquer_filtre_soldes($conn, $produits) {
+    $res = [];
+    foreach ($produits as $p) {
+        if ((int) $p['solde_max'] > 0) {
+            $res[] = $p;
+        }
+    }
+    return $res;
+}
+
+/**
+* Renvoie la liste de produits avec uniquement des nouveautés
+* @author Ewen
+ */
+function BD_appliquer_filtre_nouveautes($conn, $produits) {
+    $stmt = $conn->prepare("SELECT pr.id_type_produit
+                            FROM Produit_Regroupement pr
+                            JOIN Regroupement r ON pr.id_regroupement = r.id_regroupement
+                            WHERE r.nom_regroupement = 'Nouveautés'");
+    $stmt->execute();
+    $ids = array_column($stmt->fetchAll(), 'id_type_produit');
+
+    $res = [];
+    foreach ($produits as $p) {
+        if (in_array($p['id_type_produit'], $ids)) {
+            $res[] = $p;
+        }
+    }
+    return $res;
+}
+
+/**
+* Renvoie uniquement les lots
+* @author Ewen
+ */
+function BD_appliquer_filtre_lots($conn, $produits) {
+    $stmt = $conn->prepare("SELECT lp.id_article AS id_type_produit,
+                                   lp.nom_lot AS nom_produit,
+                                   lp.description AS description_generale,
+                                   '' AS type_peau_cheveux,
+                                   lp.prix_vente AS prix_initial,
+                                   COALESCE(lp.prix_solde, lp.prix_vente) AS prix_min,
+                                   IF(lp.prix_solde IS NOT NULL, ROUND((1 - lp.prix_solde / lp.prix_vente) * 100), 0) AS solde_max,
+                                   MAX(p.chemin_photo) AS chemin_photo,
+                                   MAX(p.alt_photo) AS alt_photo
+                            FROM Lot_Produits lp
+                            LEFT JOIN Photos p ON lp.id_article = p.id_lot AND p.photo_principale = TRUE
+                            GROUP BY lp.id_article
+                            ORDER BY lp.nom_lot");
+    $stmt->execute();
 
     return $stmt->fetchAll();
 }
@@ -30,21 +91,90 @@ function BD_produits_par_categorie($conn, $categorie = null) {
  * Renvoie tous les produits vendables
  * @author Ewen
  */
-function BDtous_les_produits($conn) {
+function BD_tous_les_produits($conn) {
     $stmt = $conn->prepare("SELECT tp.*,
                                 MIN(ROUND(vp.prix_initial * (1 - vp.pourcentage_solde / 100), 2)) AS prix_min,
                                 MAX(vp.pourcentage_solde) AS solde_max,
                                 MAX(p.chemin_photo) AS chemin_photo,
                                 MAX(p.alt_photo) AS alt_photo
                             FROM Type_Produit tp
+                            JOIN Categorie_Produit cp ON tp.id_type_produit = cp.id_type_produit
                             LEFT JOIN Variante_Produit vp ON tp.id_type_produit = vp.id_type_produit
                             LEFT JOIN Photos p ON vp.id_article = p.id_variante AND p.photo_principale = TRUE
                             WHERE tp.vendable_seul = TRUE
                             GROUP BY tp.id_type_produit
                             ORDER BY tp.nom_produit
-                        ");
+    ");
     $stmt->execute();
 
     return $stmt->fetchAll();
 }
+/**
+ * Renvoie le nom de la catégorie en échange de l'identifiant de celle ci
+ * @author Ewen
+ */
+function BD_trouver_nom_categorie($conn, $idcategorie) {
+    $stmt = $conn->prepare("SELECT distinct nom_categorie FROM Categorie WHERE id_categorie=?");
+    $stmt->execute([$idcategorie]);
+
+    return $stmt->fetch()[0];
+}
+
+
+
+/**
+ * Récupère toutes les catégories de la base et les organise en arbre (4 niveaux max)
+ */
+function BD_trouver_arbre_categories($conn) {
+    $stmt = $conn->prepare("SELECT * FROM Categorie ORDER BY nom_categorie ASC");
+    $stmt-> execute();
+
+    $categories = $stmt->fetchAll();
+
+    return construire_arbre_categories($categories, null, 1);
+}
+
+/*
+ * Construis récursivement l'arbre des catégories avec 4 niveaux max
+ */
+function construire_arbre_categories($categories, $idParent, $profondeur) {
+    if ($profondeur > 4) {
+        return [];
+    }
+
+    $arbre = [];
+    foreach ($categories as $cat) {
+        if ($cat['id_categorie_parent'] == $idParent) {
+            $cat['enfants'] = construire_arbre_categories($categories, $cat['id_categorie'], $profondeur + 1);
+            $arbre[] = $cat;
+        }
+    }
+    return $arbre;
+}
+
+/**
+ * Renvoie le chemin des catégories de la racine jusqu'à la catégorie demandée
+ * Fonctionnement : requête à la catégorie puis recherche de parent jusqu'à qu'aucun parent ne soit trouvé.
+ *      à la fin la liste des chemins est inversée car on attends "Produits > Categorie 1 > Sous Categorie" pas l'inverse
+ * @author Ewen
+ */
+function BD_fil_ariane($conn, $idcategorie) {
+    $chemin = [];
+    $stmt = $conn->prepare("SELECT id_categorie, nom_categorie, id_categorie_parent FROM Categorie WHERE id_categorie = ?");
+
+    while (!empty($idcategorie)) {
+        $stmt->execute([$idcategorie]);
+        $res = $stmt->fetchAll();
+
+        if (empty($res)) { break; }
+
+        $cat = $res[0];
+        $chemin[] = $cat;
+        $idcategorie = $cat['id_categorie_parent'];
+    }
+
+    return array_reverse($chemin);
+}
+
+
 ?>
