@@ -20,6 +20,9 @@ if (!empty($_GET) && !empty($_GET['id_cat'])){// affichage des produits de cette
 
 // --- APPLICATION DES FILTRES SUR LES PRODUITS --- 
 if (!empty($_POST)){
+    if (!empty($_POST['recherche'])) {
+        $produits = BD_appliquer_filtre_recherche($conn, $produits, $_POST['recherche']);
+    }
     if (!empty($_POST['filtreL']) && $_POST['filtreL'] === '1'){
         $produits = BD_appliquer_filtre_lots($conn, $produits);
     }
@@ -62,10 +65,14 @@ if ($idcategorie > 0) {
     $prixMin   =    (isset($_POST['prixMin']))    ? htmlentities($_POST['prixMin'])        : '';
     $prixMax   =    (isset($_POST['prixMax']))    ? htmlentities($_POST['prixMax'])        : '';
     $note      =    (isset($_POST['filtreNote'])) ? htmlentities($_POST['filtreNote'])     : '';
+    $recherche =    (isset($_POST['recherche']))  ? htmlentities($_POST['recherche'])      : '';
     ?>
 
     <form method="POST" action="<?php echo $lienReset; ?>" class="panneau-filtres">
         <h3>Filtrer</h3>
+
+        <p class="filtre-titre">Recherche</p>
+        <input type="text" name="recherche" placeholder="Rechercher..." class="form-control form-control-sm rounded-0 mb-3" value="<?php echo $recherche; ?>">
 
         <p class="filtre-titre">Sélections</p>
         <label><input type="checkbox" name="filtreN" value="1" <?php echo $checkN; ?>> Nouveautés</label>
