@@ -1,84 +1,125 @@
 <?php
-require_once(__DIR__ . '/../include/verifConnexion.php');
-require_once(__DIR__ . '/../include/connect.inc.php');
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
-if (!isset($_POST['Valider']) || empty($_SESSION['panier'])) {
-    header('Location: /visiteur/panier.php');
+require_once(__DIR__ . '/../include/connectBd.php');
+
+if (empty($_SESSION['email'])) {
+    header('Location: ../formConnexion.php');
     exit();
 }
 
-$idLivraison   = (int) ($_POST['adresse_livraison'] ?? 0);
-$idFacturation = (int) ($_POST['adresse_facturation'] ?? 0);
+if (empty($_SESSION['panier'])) {
+    header('Location: ../visiteur/panier.php');
+    exit();
+}
+
+$ids = array_map('intval', array_keys($_SESSION['panier']));
+$marques = implode(',', array_fill(0, count($ids), '?'));
 
 try {
+    $conn->beginTransaction();
+
+    // 1. Récupérer les articles et stocks actuels en base
+    $reqArt = $conn->prepare('SELECT v.id_article, v.quantite AS stock,
+                                   ROUND(v.prix_initial * (1 - v.pourcentage_solde / 100), 2) AS prix
+                            FROM Variante_Produit v
+                            WHERE v.id_article IN (' . $marques . ')
+                            FOR UPDATE');
+    $reqArt->execute($ids);
+    $variantesDb = $reqArt->fetchAll(PDO::FETCH_ASSOC);
+
+    if (empty($variantesDb)) {
+        throw new Exception("Aucun article valide dans le panier.");
+    }
+
+    $total = 0;
+    $lignesAInserer = [];
+
+    foreach ($variantesDb as $row) {
+        $idArt = (int) $row['id_article'];
+        $qteDemandee = (int) $_SESSION['panier'][$idArt];
+        $stockDispo = (int) $row['stock'];
+
+        if ($qteDemandee <= 0) {
+            continue;
+        }
+
+        if ($stockDispo < $qteDemandee) {
+            throw new Exception("Stock insuffisant pour l'article #" . $idArt . " (disponible : " . $stockDispo . ").");
+        }
+
+        $prixUnitaire = (float) $row['prix'];
+        $total += $prixUnitaire * $qteDemandee;
+
+        $lignesAInserer[] = [
+            'id_article'    => $idArt,
+            'quantite'      => $qteDemandee,
+            'prix_unitaire' => $prixUnitaire
+        ];
+    }
+
+    if (empty($lignesAInserer)) {
+        throw new Exception("Votre panier ne contient aucune quantité valide.");
+    }
+
+    // 2. Récupérer l'identifiant du client connecté
+    // Adapte le nom de la table/colonne si besoin (ex. Utilisateur ou Client)
     $reqClient = $conn->prepare('SELECT id_client FROM Client WHERE email = :email');
     $reqClient->execute([':email' => $_SESSION['email']]);
     $idClient = $reqClient->fetchColumn();
 
-    $reqAdr = $conn->prepare('SELECT COUNT(*) FROM Client_Adresse WHERE id_client = :c AND id_adresse = :a');
-    foreach ([$idLivraison, $idFacturation] as $idAdr) {
-        $reqAdr->execute([':c' => $idClient, ':a' => $idAdr]);
-        if ($reqAdr->fetchColumn() == 0) {
-            header('Location: validationCommande.php?msgErreur=' . urlencode("Adresse invalide."));
-            exit();
-        }
+    if (!$idClient) {
+        throw new Exception("Compte client introuvable.");
     }
 
-    $conn->beginTransaction();
-
-    $reqArt = $conn->prepare('SELECT quantite,
-                                     ROUND(prix_initial * (1 - pourcentage_solde / 100), 2) AS prix
-                              FROM Variante_Produit
-                              WHERE id_article = :id
-                              FOR UPDATE');
-    $lignes = [];
-    $total = 0;
-    foreach ($_SESSION['panier'] as $idArticle => $qte) {
-        $idArticle = (int) $idArticle;
-        $qte = (int) $qte;
-        $reqArt->execute([':id' => $idArticle]);
-        $art = $reqArt->fetch();
-        if (!$art || $qte < 1 || $qte > $art['quantite']) {
-            $conn->rollBack();
-            header('Location: validationCommande.php?msgErreur=' . urlencode("Stock insuffisant pour un des produits."));
-            exit();
-        }
-        $lignes[] = ['id' => $idArticle, 'qte' => $qte, 'prix' => $art['prix']];
-        $total += $qte * $art['prix'];
-    }
-
-    $reqCmd = $conn->prepare('INSERT INTO Commande (montant_total, id_client, id_adresse_livraison, id_adresse_facturation)
-                              VALUES (:total, :client, :livraison, :facturation)');
+    // 3. Créer la commande
+    // Adapte les noms de colonnes selon ta table Commande
+    $reqCmd = $conn->prepare('INSERT INTO Commande (id_client, date_commande, montant_total)
+                              VALUES (:id_client, NOW(), :total)');
     $reqCmd->execute([
-        ':total'       => round($total, 2),
-        ':client'      => $idClient,
-        ':livraison'   => $idLivraison,
-        ':facturation' => $idFacturation
+        ':id_client' => $idClient,
+        ':total'     => $total
     ]);
-    $idCommande = $conn->lastInsertId();
+    $idCommande = (int) $conn->lastInsertId();
 
-    $reqLigne = $conn->prepare('INSERT INTO Ligne_Commande (id_commande, id_article, quantite_commandee, prix_unitaire)
-                                VALUES (:commande, :article, :qte, :prix)');
-    foreach ($lignes as $l) {
+    // 4. Insérer les lignes de commande et mettre à jour le stock
+    // Adapte le nom de la table de détail si besoin (ex. Ligne_Commande ou Detail_Commande)
+    $reqLigne = $conn->prepare('INSERT INTO Ligne_Commande (id_commande, id_article, quantite, prix_unitaire)
+                              VALUES (:id_commande, :id_article, :quantite, :prix_unitaire)');
+    $reqStock = $conn->prepare('UPDATE Variante_Produit
+                              SET quantite = quantite - :qte
+                              WHERE id_article = :id_article');
+
+    foreach ($lignesAInserer as $ligne) {
         $reqLigne->execute([
-            ':commande' => $idCommande,
-            ':article'  => $l['id'],
-            ':qte'      => $l['qte'],
-            ':prix'     => $l['prix']
+            ':id_commande'   => $idCommande,
+            ':id_article'    => $ligne['id_article'],
+            ':quantite'      => $ligne['quantite'],
+            ':prix_unitaire' => $ligne['prix_unitaire']
+        ]);
+
+        $reqStock->execute([
+            ':qte'        => $ligne['quantite'],
+            ':id_article' => $ligne['id_article']
         ]);
     }
 
     $conn->commit();
 
+    // 5. Vider le panier et rediriger
     unset($_SESSION['panier']);
-    header('Location: paiement.php?id_commande=' . $idCommande);
+    $_SESSION['id_derniere_commande'] = $idCommande;
+
+    header('Location: confirmationCommande.php');
     exit();
 
-} catch (PDOException $e) {
+} catch (Exception $e) {
     if ($conn->inTransaction()) {
         $conn->rollBack();
     }
-    header('Location: validationCommande.php?msgErreur=' . urlencode("La commande n'a pas pu être enregistrée."));
+    $_SESSION['erreurCommande'] = $e->getMessage();
+    header('Location: validationCommande.php');
     exit();
 }
-?>
