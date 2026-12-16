@@ -107,7 +107,7 @@ echo '<h2 class="mb-4">' . $titre . '</h2>';
 
 if (empty($produits)) {
     echo '<div class="p-4 bg-light text-center">';
-        echo '<p>Aucun produit disponible dans cette catégorie.</p>';
+        echo '<p>Aucun produit disponible pour cette catégorie avec les filtres sélectionnés.</p>';
         echo '<a href="catalogue.php" class="btn btn-primary rounded-0">Voir tout le catalogue</a>';
     echo '</div>';
 } else {
