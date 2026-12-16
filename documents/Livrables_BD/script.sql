@@ -324,7 +324,7 @@ CREATE TABLE Avis (
 CREATE TABLE Photos (
     id_photo INT PRIMARY KEY AUTO_INCREMENT,
     chemin_photo VARCHAR(255) NOT NULL,
-    alt_photo VARCHAR(150) NULL,
+    alt_photo VARCHAR(255) NULL,
     photo_principale BOOLEAN NOT NULL DEFAULT FALSE,
     texture BOOLEAN NOT NULL DEFAULT FALSE,
     id_variante INT NULL,
