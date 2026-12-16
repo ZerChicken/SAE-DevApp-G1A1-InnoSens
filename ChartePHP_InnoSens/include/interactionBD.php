@@ -30,7 +30,7 @@ function BD_produits_par_categorie($conn, $idCategorie = null) {
 }
 
 /**
- * Garde uniquement les produits soldés
+ * Renvoie la liste de produits avec uniquement des produits soldés
  * @author Ewen
  */
 function BD_appliquer_filtre_soldes($conn, $produits) {
@@ -44,13 +44,13 @@ function BD_appliquer_filtre_soldes($conn, $produits) {
 }
 
 /**
- * Garde uniquement les nouveautés
- * @author Ewen
+* Renvoie la liste de produits avec uniquement des nouveautés
+* @author Ewen
  */
 function BD_appliquer_filtre_nouveautes($conn, $produits) {
-    $stmt = $conn->prepare("SELECT rp.id_type_produit
-                            FROM Regroupement_Produit rp
-                            JOIN Regroupement r ON rp.id_regroupement = r.id_regroupement
+    $stmt = $conn->prepare("SELECT pr.id_type_produit
+                            FROM Produit_Regroupement pr
+                            JOIN Regroupement r ON pr.id_regroupement = r.id_regroupement
                             WHERE r.nom_regroupement = 'Nouveautés'");
     $stmt->execute();
     $ids = array_column($stmt->fetchAll(), 'id_type_produit');
@@ -65,24 +65,26 @@ function BD_appliquer_filtre_nouveautes($conn, $produits) {
 }
 
 /**
- * Garde uniquement les lots
- * @author Ewen
+* Renvoie uniquement les lots
+* @author Ewen
  */
 function BD_appliquer_filtre_lots($conn, $produits) {
-    $stmt = $conn->prepare("SELECT rp.id_type_produit
-                            FROM Regroupement_Produit rp
-                            JOIN Regroupement r ON rp.id_regroupement = r.id_regroupement
-                            WHERE r.nom_regroupement = 'Lots'");
+    $stmt = $conn->prepare("SELECT lp.id_article AS id_type_produit,
+                                   lp.nom_lot AS nom_produit,
+                                   lp.description AS description_generale,
+                                   '' AS type_peau_cheveux,
+                                   lp.prix_vente AS prix_initial,
+                                   COALESCE(lp.prix_solde, lp.prix_vente) AS prix_min,
+                                   IF(lp.prix_solde IS NOT NULL, ROUND((1 - lp.prix_solde / lp.prix_vente) * 100), 0) AS solde_max,
+                                   MAX(p.chemin_photo) AS chemin_photo,
+                                   MAX(p.alt_photo) AS alt_photo
+                            FROM Lot_Produits lp
+                            LEFT JOIN Photos p ON lp.id_article = p.id_lot AND p.photo_principale = TRUE
+                            GROUP BY lp.id_article
+                            ORDER BY lp.nom_lot");
     $stmt->execute();
-    $ids = array_column($stmt->fetchAll(), 'id_type_produit');
 
-    $res = [];
-    foreach ($produits as $p) {
-        if (in_array($p['id_type_produit'], $ids)) {
-            $res[] = $p;
-        }
-    }
-    return $res;
+    return $stmt->fetchAll();
 }
 
 /**

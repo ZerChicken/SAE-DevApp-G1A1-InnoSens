@@ -20,11 +20,11 @@ if (!empty($_GET) && !empty($_GET['id_cat'])){// affichage des produits de cette
 
 // --- APPLICATION DES FILTRES SUR LES PRODUITS --- 
 if (!empty($_GET)){
-    if (!empty($_GET['filtreS'])){
-        if( htmlentities($_GET['filtreS']) === '1'){ $produits = BD_appliquer_filtre_soldes($conn, $produits);}
-    }
     if (!empty($_GET['filtreL'])){
         if( htmlentities($_GET['filtreL']) === '1'){ $produits = BD_appliquer_filtre_lots($conn, $produits);}
+    }
+    if (!empty($_GET['filtreS'])){
+        if( htmlentities($_GET['filtreS']) === '1'){ $produits = BD_appliquer_filtre_soldes($conn, $produits);}
     }
     if (!empty($_GET['filtreN'])){
         if( htmlentities($_GET['filtreN']) === '1'){ $produits = BD_appliquer_filtre_nouveautes($conn, $produits);}
@@ -47,17 +47,20 @@ echo " </nav>";
     <form method="GET" action="catalogue.php" class="panneau-filtres">
         <h3>Filtrer</h3>
 
+        <?php if ($idcategorie > 0) { echo '<input type="hidden" name="id_cat" value="'.$idcategorie.'">'; } ?>
+
         <p class="filtre-titre">Sélections</p>
-        <label><input type="checkbox" name="filtreN" value="1"> Nouveautés</label>
-        <label><input type="checkbox" name="filtreS" value="1"> Soldes</label>
-        <label><input type="checkbox" name="filtreL" value="1"> Lots</label>
+        <label><input type="checkbox" name="filtreN" value="1" <?php if (!empty($_GET['filtreN']) && $_GET['filtreN'] === '1') echo 'checked'; ?>> Nouveautés</label>
+        <label><input type="checkbox" name="filtreS" value="1" <?php if (!empty($_GET['filtreS']) && $_GET['filtreS'] === '1') echo 'checked'; ?>> Soldes</label>
+        <label><input type="checkbox" name="filtreL" value="1" <?php if (!empty($_GET['filtreL']) && $_GET['filtreL'] === '1') echo 'checked'; ?>> Lots</label>
 
         <button type="submit" class="btn btn-primary">Appliquer</button>
-        <a href="<?php echo 'catalogue.php?id_cat='.$idcategorie;?>" class="btn btn-outline-secondary">Réinitialiser</a>
+        <a href="<?php echo ($idcategorie > 0) ? 'catalogue.php?id_cat='.$idcategorie : 'catalogue.php'; ?>" class="btn btn-outline-secondary">Réinitialiser</a>
     </form>
 </aside>
 <?php
 // --- CATALOGUE --- 
+echo '<div class="col-md-9">';
 
 echo '<p class="hero-eyebrow text-muted mb-1">Catalogue</p>';
 echo '<h2 class="mb-4">' . $titre . '</h2>';
@@ -108,6 +111,7 @@ if (empty($produits)) {
 
         // --- Fin Carte --- 
     }
+    echo '</div>';
 }
 
 echo '</div></div>';
