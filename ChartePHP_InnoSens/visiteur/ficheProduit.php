@@ -39,9 +39,14 @@ if (!$produit || !$variantes) {
 
 //  La variante choisie on prends la première par défaut
 $variante = $variantes[0];
+$idChoisi = 0;   // 0 = aucune variante sélectionnée
 foreach ($variantes as $v) {
-    if ($v['id_article'] == $idVariante) {
-        $variante = $v;
+    if ($v['quantite'] > 0) {
+        // Première disponible, ou celle demandée dans l'URL
+        if ($idChoisi == 0 || $v['id_article'] == $idVariante) {
+            $variante = $v;
+            $idChoisi = $v['id_article'];
+        }
     }
 }
 
@@ -126,6 +131,11 @@ if ($estTeinte) {
     $texteChoix = 'Choisir une variante';
     $nomChoisi = nomAvecContenance($variante);
     $motVariantes = 'variantes';
+}
+
+// Toutes les variantes sont en rupture : aucune n'est sélectionnée
+if ($idChoisi == 0) {
+    $nomChoisi = 'aucune disponible';
 }
 
 // Le nombre d'étoiles pleines 
@@ -236,19 +246,30 @@ require_once(__DIR__ . '/../include/header.php');
                         $nom = nomSansNomProduit($v['nom_variante']);
                         // La variante choisie est mise en évidence
                         $classe = 'choix-variante';
-                        if ($v['id_article'] == $variante['id_article']) {
+                        if ($v['id_article'] == $idChoisi) {
                             $classe = 'choix-variante active';
                         }
                         $lien = 'ficheProduit.php?id=' . $idProduit . '&amp;variante=' . $v['id_article'];
 
-                        echo '<a href="' . $lien . '" class="' . $classe . '">';
+                        // En rupture : un simple texte grisé, sans lien
+                        if ($v['quantite'] > 0) {
+                            echo '<a href="' . $lien . '" class="' . $classe . '">';
+                        } else {
+                            echo '<span class="choix-variante en-rupture">';
+                        }
+
                         if (isset($couleurs[$nom])) {
                             echo '<span class="pastille" style="background-color: ' . $couleurs[$nom] . '"></span> ';
                             echo verifieTexte($nom);
                         } else {
                             echo '<span class="etiquette">' . verifieTexte(nomAvecContenance($v)) . '</span>';
                         }
-                        echo '</a>';
+
+                        if ($v['quantite'] > 0) {
+                            echo '</a>';
+                        } else {
+                            echo ' (rupture)</span>';
+                        }
                     }
                 ?>
             </div>

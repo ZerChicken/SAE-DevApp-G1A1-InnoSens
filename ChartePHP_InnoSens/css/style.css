@@ -285,6 +285,7 @@ table td img, table td .img, table td .centered {
 .choix-variante.active .pastille { box-shadow: 0 0 0 2px var(--inno-vert); }
 .etiquette { border: 1px solid #ddd; padding: 0.5rem 0.8rem; }
 .choix-variante.active .etiquette { border-color: var(--inno-vert); font-weight: 500; }
+.choix-variante.en-rupture { opacity: 0.45; cursor: not-allowed; }
 .variante-description { color: #6f756c; font-size: 0.75rem; margin: 0.8rem 0 1.5rem; }
 
 /* Disponibilité */
@@ -296,6 +297,7 @@ table td img, table td .img, table td .centered {
 /* Quantité et ajout au panier */
 .ajout-panier { display: flex; gap: 0.7rem; padding-bottom: 1.7rem; border-bottom: 1px solid #e5e5e0; }
 .ajout-panier .btn { flex: 1; font-size: 0.8rem; min-height: 46px; }
+.ajout-panier .btn:disabled { background-color: var(--inno-sauge); border-color: var(--inno-sauge); }
 .quantite { display: flex; border: 1px solid #ddd; }
 .quantite button { width: 34px; border: none; background: none; color: var(--inno-vert); }
 .quantite input { width: 40px; border: none; text-align: center; color: var(--inno-vert); appearance: textfield; -moz-appearance: textfield; }
