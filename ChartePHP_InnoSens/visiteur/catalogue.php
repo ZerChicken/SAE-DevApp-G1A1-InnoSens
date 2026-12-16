@@ -59,7 +59,7 @@ if (empty($produits)) {
         echo '<p class="small text-muted flex-grow-1">' . $desc . '</p>';
         echo '<div class="d-flex justify-content-between align-items-center pt-2 border-top">';
         echo '<span>' . $prix . '</span>';
-        echo '<a href="produit.php?id=' . $id . '" class="btn btn-primary btn-sm rounded-0">Voir Plus</a>';
+        echo '<a href="ficheProduit.php?id=' . $id . '" class="btn btn-primary btn-sm rounded-0">Voir Plus</a>';
         echo '</div></div></div>'; 
 
         // --- Fin Carte --- 
