@@ -33,8 +33,8 @@ if (!empty($_GET)){
 
 echo '<main role="main" class="container py-4 flex-grow-1">';
 
-// --- FIL D'ARIANE ---
-echo '<nav class="fil-ariane">Produits';
+// --- Fil d'Ariane ---
+echo '<nav class="fil-ariane"><a class="fil-ariane-lien" href="catalogue.php">Produits</a>';
 foreach (BD_fil_ariane($conn , $idcategorie) as $categorie ){
     echo '<a class="fil-ariane-lien" href="catalogue.php?id_cat='.$categorie['id_categorie'].'"> &gt; '.$categorie['nom_categorie'].'</a>'; 
 }
