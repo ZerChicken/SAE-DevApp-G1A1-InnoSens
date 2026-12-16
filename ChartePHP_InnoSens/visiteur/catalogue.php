@@ -6,12 +6,13 @@
 
     $categorie = htmlentities($_GET['categorie'] ?? '');
 
-    if ($categorie !== '') {
-        $produits = BD_produits_par_categorie($conn, $categorie);
-        $titre = htmlentities("$categorie");
-    } else {
+    if ($categorie === '') {
         $produits = BDtous_les_produits($conn);
-        $titre = htmlentities("Tous nos produits");
+        $titre = "Tous nos produits";
+    } else {
+        $produits = BD_produits_par_categorie($conn, $categorie);
+        $titre = "$categorie";
+        
     }
 
 $titre = htmlentities($categorie !== '' ? $categorie : 'Tous nos produits');
