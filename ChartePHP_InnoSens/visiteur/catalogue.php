@@ -3,7 +3,9 @@ require_once(__DIR__ . '/../include/head.php');
 require_once(__DIR__ . '/../include/header.php'); 
 require_once(__DIR__ . '/../include/menu.php'); 
 
-if (!empty($_GET) && !empty($_GET['id_cat'])){// Si catégorie sélectionnée : affichage des produits de cette catégorie et ses enfants  
+
+// --- GESTION SELECTION CATEGORIE ---
+if (!empty($_GET) && !empty($_GET['id_cat'])){// affichage des produits de cette catégorie et ses enfants  
     $idcategorie = (int)(htmlentities($_GET['id_cat']));
 
     $categorie = BD_trouver_nom_categorie($conn, $idcategorie);
@@ -16,7 +18,18 @@ if (!empty($_GET) && !empty($_GET['id_cat'])){// Si catégorie sélectionnée : 
     $titre = "Tous nos produits";
 }
 
-
+// --- APPLICATION DES FILTRES SUR LES PRODUITS --- 
+if (!empty($_GET)){
+    if (!empty($_GET['filtreL'])){
+        if( htmlentities($_GET['filtreL']) === '1'){ $produits = BD_appliquer_filtre_lots($conn, $produits);}
+    }
+    if (!empty($_GET['filtreS'])){
+        if( htmlentities($_GET['filtreS']) === '1'){ $produits = BD_appliquer_filtre_soldes($conn, $produits);}
+    }
+    if (!empty($_GET['filtreN'])){
+        if( htmlentities($_GET['filtreN']) === '1'){ $produits = BD_appliquer_filtre_nouveautes($conn, $produits);}
+    }
+}
 
 echo '<main role="main" class="container py-4 flex-grow-1">';
 
@@ -27,7 +40,27 @@ foreach (BD_fil_ariane($conn , $idcategorie) as $categorie ){
 }
 echo " </nav>";
 
-// --- Reste du catalogue --- 
+// --- SELECTION FILTRES ---
+?>
+<div class="row g-4">
+<aside class="col-md-3">
+    <form method="GET" action="catalogue.php" class="panneau-filtres">
+        <h3>Filtrer</h3>
+
+        <?php if ($idcategorie > 0) { echo '<input type="hidden" name="id_cat" value="'.$idcategorie.'">'; } ?>
+
+        <p class="filtre-titre">Sélections</p>
+        <label><input type="checkbox" name="filtreN" value="1" <?php if (!empty($_GET['filtreN']) && $_GET['filtreN'] === '1') echo 'checked'; ?>> Nouveautés</label>
+        <label><input type="checkbox" name="filtreS" value="1" <?php if (!empty($_GET['filtreS']) && $_GET['filtreS'] === '1') echo 'checked'; ?>> Soldes</label>
+        <label><input type="checkbox" name="filtreL" value="1" <?php if (!empty($_GET['filtreL']) && $_GET['filtreL'] === '1') echo 'checked'; ?>> Lots</label>
+
+        <button type="submit" class="btn btn-primary">Appliquer</button>
+        <a href="<?php echo ($idcategorie > 0) ? 'catalogue.php?id_cat='.$idcategorie : 'catalogue.php'; ?>" class="btn btn-outline-secondary">Réinitialiser</a>
+    </form>
+</aside>
+<?php
+// --- CATALOGUE --- 
+echo '<div class="col-md-9">';
 
 echo '<p class="hero-eyebrow text-muted mb-1">Catalogue</p>';
 echo '<h2 class="mb-4">' . $titre . '</h2>';
@@ -49,10 +82,13 @@ if (empty($produits)) {
         $type = htmlentities($p['type_peau_cheveux'] ?? '');
         $desc = htmlentities(substr($p['description_generale'] ?? '', 0, 90)) . '...';
         $solde = (int) $p['solde_max'];
-        if ($p['prix_min'] === null){
+        if ($p['prix_min'] === null) {
             $prix = 'Indisponible';
+        } else if ($solde > 0 && !empty($p['prix_initial'])) {
+            $prix = '<del class="text-muted small me-1">'.number_format($p['prix_initial'], 2, ",") .' €</del> '
+                .'<strong>'.number_format($p['prix_min'], 2, ",").' €</strong>';
         } else {
-            $prix = number_format($p['prix_min'], 2, ",") . ' €';
+            $prix = number_format($p['prix_min'], 2, ",").' €';
         }
 
         // --- Début carte --- 
@@ -75,9 +111,10 @@ if (empty($produits)) {
 
         // --- Fin Carte --- 
     }
+    echo '</div>';
 }
 
-echo '</div>';
+echo '</div></div>';
 echo '</main>';
 
 require_once(__DIR__ . '/../include/footer.php');
