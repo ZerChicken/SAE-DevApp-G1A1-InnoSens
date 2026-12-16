@@ -249,3 +249,86 @@ table td img, table td .img, table td .centered {
     color: var(--inno-sauge);
     text-decoration: underline;
 }
+/*  Fiche produit  */
+.fiche-produit { max-width: 1000px; font-size: 0.85rem; }
+
+/* Fil d'Ariane */
+.fil-ariane { font-size: 0.75rem; color: #6f756c; margin-bottom: 2rem; }
+.fil-ariane a { color: inherit; text-decoration: none; }
+.fil-ariane a:hover { text-decoration: underline; }
+.fil-ariane span { margin: 0 0.4rem; }
+.fil-ariane strong { color: var(--inno-vert); font-weight: 500; }
+
+/* Grande photo et badge */
+.photo-principale {
+	position: relative;
+	aspect-ratio: 4 / 5;
+	background-color: var(--inno-creme);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #6f756c;
+}
+.photo-principale img { width: 100%; height: 100%; object-fit: cover; }
+.badge-produit {
+	position: absolute;
+	top: 1rem;
+	left: 1rem;
+	background-color: #fff;
+	color: var(--inno-vert);
+	padding: 0.4rem 0.7rem;
+	font-size: 0.7rem;
+}
+
+/* Miniatures */
+.miniatures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; margin-top: 0.7rem; }
+.miniature { padding: 0; border: 2px solid transparent; background: none; aspect-ratio: 6 / 5; }
+.miniature.active { border-color: var(--inno-vert); }
+.miniature img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Catégorie, sous-titre et titre */
+.infos-produit { padding-top: 0.7rem; }
+.produit-categorie { font-size: 0.7rem; font-weight: 600; letter-spacing: 1.5px; margin-bottom: 0.7rem; }
+.produit-type { color: #6f756c; margin-bottom: 0.2rem; }
+.infos-produit h1 { font-size: 2.8rem; line-height: 1.1; margin-bottom: 1rem; }
+
+/* Étoiles des avis */
+.produit-note { color: #6f756c; font-size: 0.78rem; margin-bottom: 1.5rem; }
+.etoiles { color: #8a5a44; font-size: 1.1rem; letter-spacing: 3px; margin-right: 0.4rem; }
+
+/* Description */
+.produit-description { color: #5d645b; line-height: 1.9; margin-bottom: 1.5rem; }
+
+/* Prix */
+.produit-prix { color: #6f756c; font-size: 0.78rem; margin-bottom: 1.5rem; }
+.produit-prix strong { color: var(--inno-vert); font-size: 1.5rem; font-weight: 500; margin-right: 0.3rem; }
+
+/* Choix de la variante */
+.choix-titre { margin-bottom: 0.7rem; }
+.choix-variantes { display: flex; flex-wrap: wrap; gap: 0.8rem 1rem; }
+.choix-variante { display: flex; align-items: center; gap: 0.5rem; color: var(--inno-vert); font-size: 0.75rem; text-decoration: none; }
+.pastille { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px #ddd; }
+.choix-variante.active .pastille { box-shadow: 0 0 0 2px var(--inno-vert); }
+.etiquette { border: 1px solid #ddd; padding: 0.5rem 0.8rem; }
+.choix-variante.active .etiquette { border-color: var(--inno-vert); font-weight: 500; }
+.choix-variante.en-rupture { opacity: 0.45; cursor: not-allowed; }
+.variante-description { color: #6f756c; font-size: 0.75rem; margin: 0.8rem 0 1.5rem; }
+
+/* Disponibilité */
+.disponibilite { color: #6f756c; font-size: 0.78rem; margin-bottom: 0.8rem; }
+.disponibilite::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background-color: #5f8a63; margin-right: 0.5rem; }
+.disponibilite.faible::before { background-color: #d08a3c; }
+.disponibilite.rupture::before { background-color: #e04b5a; }
+
+/* Quantité et ajout au panier */
+.ajout-panier { display: flex; gap: 0.7rem; padding-bottom: 1.7rem; border-bottom: 1px solid #e5e5e0; }
+.ajout-panier .btn { flex: 1; font-size: 0.8rem; min-height: 46px; }
+.ajout-panier .btn:disabled { background-color: var(--inno-sauge); border-color: var(--inno-sauge); }
+.quantite { display: flex; border: 1px solid #ddd; }
+.quantite button { width: 34px; border: none; background: none; color: var(--inno-vert); }
+.quantite input { width: 40px; border: none; text-align: center; color: var(--inno-vert); appearance: textfield; -moz-appearance: textfield; }
+.quantite input::-webkit-inner-spin-button { -webkit-appearance: none; }
+/* Informations complémentaires */
+.atouts-produit { list-style: none; padding: 0; margin-top: 1.7rem; }
+.atouts-produit li { display: flex; gap: 0.8rem; margin-bottom: 1.2rem; color: #6f756c; font-size: 0.75rem; }
+.atouts-produit strong { display: block; color: var(--inno-vert); font-size: 0.8rem; font-weight: 600; }

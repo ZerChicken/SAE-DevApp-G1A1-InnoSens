@@ -1,0 +1,615 @@
+= Documentation technique - Site e-commerce InnoSens
+:toc: macro
+:toc-title: Sommaire
+:toclevels: 2
+:sectnums:
+:icons: font
+:imagesdir: images
+
+*Groupe G1A1* - IUT de Blagnac, BUT Informatique 2e année - SAE S3.A.01
+
+*Équipe* : DEGRUGILLIER ELISE Uriel, MLANAO Zainal-Malan, MENEZ Ewen, AYME Sacha
+
+*Client (MOA)* : InnoSens, groupe 1B
+
+[cols="1,1,3",options="header"]
+|===
+| Version | Date | Modifications
+| V1 | 03/12/2026 | Création : présentation, installation, architecture PHP, SEP, charte graphique, connexion client (US02.1)
+| V1.1 | 03/12/2026 | Ajout de la répartition du travail
+| V2 | 16/12/2026 | Sprint 2 : base de données (tables, jeu de données, procédures stockées, triggers), connexion PDO, inscription, connexion avec la base, déconnexion, protection de l'espace client, nouvelle arborescence du site
+|===
+
+toc::[]
+
+== Introduction
+
+Ce document s'adresse à un développeur qui reprend le site e-commerce d'InnoSens (soins, parfums et accessoires) : installation, organisation et code des fonctionnalités livrées. Ce qui manque est signalé dans la partie <<limites>>.
+
+Les besoins sont détaillés dans le cahier des charges d'InnoSens et le link:../../Backlogs/Backlog_Produit_InnoSens.pdf[backlog produit]. La documentation utilisateur de la console d'administration, demandée par le client, est un document séparé.
+
+== Présentation du site
+
+=== Fonctionnalités livrées dans cette version
+
+[cols="2,1,3",options="header"]
+|===
+| Fonctionnalité | Référence | Contenu
+| Base de données | TS01 à TS03 | 27 tables, jeu de données de démonstration
+| Procédures stockées et triggers | TS05 | 1 fonction, 2 procédures, 4 triggers. Ils sont testés dans la base, mais aucune page PHP ne les appelle encore
+| Connexion PHP / base et sécurité | TS04 | PDO, requêtes préparées, mots de passe hachés, sessions
+| Inscription d'un client | US01 | Formulaire, contrôles, création du compte et de l'adresse
+| Connexion et déconnexion | US02 | Vérification dans la base, session, page "Mon compte"
+| Mémorisation de l'identifiant | US03 | Case "Se souvenir de moi" et cookie
+| Accueil et navigation | US06.1, TS06 | Charte graphique, menu, présentation de la marque
+|===
+
+=== Pages présentes mais sans contenu
+
+Les fichiers prévus par le SEP existent, mais certains attendent leur contenu :
+
+[cols="2,3",options="header"]
+|===
+| État | Pages
+| Titre seul | `catalogue.php`, `parfums.php`, `philosophie.php`, `parfumPerso.php`
+| En-tête seul, accès protégé | `mesInformations.php`, `mesAdresses.php`, `favoris.php`, `validationCommande.php`, `paiement.php`, `confirmationCommande.php`, `historiqueCommandes.php`, `detailCommande.php`, `fromAvis.php`
+| Fichier vide | `ficheProduit.php`, `panier.php`, `traitPaiement.php`, `traitAvis.php`, `formConnexionAdmin.php`, `traitConnexionAdmin.php` et tout le dossier `Administrateur`
+|===
+
+== Environnement technique et installation
+
+=== Technologies
+
+[cols="1,1,3",options="header"]
+|===
+| Élément | Version | Rôle
+| PHP | 8.2 ou plus | Génération des pages côté serveur, sessions et cookies. Extension `pdo_mysql` obligatoire
+| MariaDB | 10.8.3 | Base de données (voir <<bd>>). MySQL ne convient pas : les procédures utilisent une syntaxe propre à MariaDB (`TYPE OF`, `CREATE OR REPLACE`)
+| Bootstrap | 5.3.3 (CDN) | Grille responsive et composants (formulaires, menus, alertes)
+| Google Fonts | - | Polices DM Sans (texte) et Newsreader (titres)
+| Faker (Composer) | - | Génération du jeu de données. Inutile pour faire fonctionner le site
+|===
+
+Bootstrap et les polices sont chargés depuis Internet (CDN) : une connexion est nécessaire pour avoir le bon rendu.
+
+[[installation]]
+=== Installation
+
+. Cloner le dépôt :
++
+[source,bash]
+----
+git clone https://github.com/ZerChicken/SAE-DevApp-G1A1-InnoSens.git
+----
+. Placer la version portable de MariaDB dans un dossier `mariadb` à la racine du dépôt. Ce dossier est ignoré par Git : il n'est pas récupéré par le clone.
+. Double-cliquer sur `lancer_site.bat`, à la racine du dépôt. Le script démarre MariaDB, puis le serveur PHP sur le port 8000, et ouvre le navigateur.
+. Au premier lancement, charger la base (voir <<bd-script>>).
+. Ouvrir http://localhost:8000. `index.php` redirige vers `visiteur/accueil.php`.
+
+Sans `lancer_site.bat`, démarrer MariaDB, puis lancer le serveur PHP depuis le dossier du site :
+
+[source,bash]
+----
+cd SAE-DevApp-G1A1-InnoSens/ChartePHP_InnoSens
+php -S localhost:8000
+----
+
+Les identifiants de la base sont au début de `include/connectBd.php` (`root` / `root`, base `innosens`). Les adapter si le serveur MariaDB est configuré autrement. Le port 3306 y est défini, mais la constante `PORT` n'est pas utilisée dans la connexion : pour un autre port, l'ajouter à la chaîne de connexion.
+
+Si la commande `php` n'est pas reconnue sous Windows, ajouter le dossier de PHP à la variable d'environnement `Path`. Si le message "could not find driver" s'affiche, activer la ligne `extension=pdo_mysql` dans `php.ini`.
+
+=== Comptes de test
+
+[cols="1,2,1,2",options="header"]
+|===
+| Rôle | Identifiant | Mot de passe | Remarque
+| Client | madeleine.gregoire@coste.net | Motdepasse1! | Premier client du jeu de données. Les suivants ont `Motdepasse2!`, `Motdepasse3!`, etc.
+| Administrateur | - | - | Pas encore de connexion administrateur (US35), ni d'administrateur dans `insertions.sql` (voir <<limites>>)
+|===
+
+Le compte écrit en dur dans la V1 (test@innosens.fr) n'existe plus.
+
+== Architecture du site
+
+=== Arborescence du dépôt
+
+----
+SAE-DevApp-G1A1-InnoSens/
+├── README.adoc                 document navette avec les enseignants
+├── lancer_site.bat             démarre MariaDB, PHP et le navigateur
+├── mariadb/                    serveur MariaDB portable (non versionné)
+├── ChartePHP_InnoSens/         code du site
+│   ├── index.php               redirige vers visiteur/accueil.php
+│   ├── formConnexion.php       et traitConnexion.php
+│   ├── formInscription.php     et traitInscription.php
+│   ├── formConnexionAdmin.php  et traitConnexionAdmin.php (vides)
+│   ├── visiteur/               pages publiques : accueil, catalogue, parfums...
+│   ├── client/                 espace client, accessible avec une session
+│   ├── Administrateur/         console d'administration (fichiers vides)
+│   ├── include/
+│   │   ├── head.php            <head> et calcul de la racine du site
+│   │   ├── header.php          en-tête : logo, menu, icônes
+│   │   ├── menu.php            menu de navigation (inclus par header.php)
+│   │   ├── footer.php          pied de page et script Bootstrap
+│   │   ├── connectBd.php       connexion PDO à la base
+│   │   └── verifConnexion.php  protège les pages de l'espace client
+│   ├── css/style.css           surcharge de Bootstrap aux couleurs d'InnoSens
+│   ├── images/                 logo
+│   └── sql/                    ancienne copie du script de création (ne pas utiliser)
+└── documents/
+    ├── Livrables_BD/           scripts SQL et générateurs de données
+    └── ...                     CR, cahier de recettes, documentations
+----
+
+Depuis la V1, les pages sont rangées par type d'utilisateur : `visiteur`, `client` et `Administrateur`.
+
+=== Construction d'une page
+
+Chaque page inclut les mêmes fichiers dans le même ordre. Elle n'écrit que son propre contenu, dans la balise `<main>`. Une page de l'espace client commence en plus par `verifConnexion.php` :
+
+[source,php]
+----
+<?php require_once(__DIR__ . '/../include/verifConnexion.php'); // espace client uniquement
+      require_once(__DIR__ . '/../include/head.php');
+      require_once(__DIR__ . '/../include/header.php'); ?>
+
+<main role="main" class="container py-4 flex-grow-1">
+    <!-- contenu propre à la page -->
+</main>
+
+<?php require_once(__DIR__ . '/../include/footer.php'); ?>
+----
+
+* `+__DIR__+` donne le dossier du fichier en cours : l'inclusion fonctionne quel que soit le dossier d'où la page est appelée.
+* `verifConnexion.php` passe en premier, car il peut rediriger et une redirection doit être envoyée avant tout affichage.
+
+Modifier l'en-tête, le menu ou le pied de page se fait dans un seul fichier. `menu.php` contient aussi un script qui met en évidence le lien de la page affichée.
+
+=== Liens entre les dossiers
+
+Les pages étant dans plusieurs dossiers, un lien relatif écrit dans le menu ne serait pas valable partout. `head.php` calcule donc le chemin web de la racine du site dans `$racineSite`, en comparant la racine du serveur et le dossier du site. Les liens communs l'utilisent :
+
+[source,php]
+----
+<a class="nav-link text-dark" href="<?= $racineSite ?>visiteur/catalogue.php">Nos produits</a>
+----
+
+Le site fonctionne ainsi avec `php -S` comme dans un sous-dossier de `htdocs` (XAMPP). `head.php` doit être inclus avant `header.php`, qui a besoin de cette variable.
+
+=== Pages formulaire et pages de traitement
+
+Chaque action de l'utilisateur est découpée en deux fichiers :
+
+* `formXxx.php` affiche le formulaire et l'éventuel message ;
+* `traitXxx.php` vérifie les données reçues en `POST`, fait le traitement puis redirige, sans afficher de page.
+
+Le message revient au formulaire dans l'URL, encodé avec `urlencode` et affiché avec `htmlentities` : `msgErreur` pour une erreur (encadré rouge), `msgSucces` pour une réussite (encadré vert, sur `formConnexion.php`). Ce découpage évite qu'un rafraîchissement renvoie le formulaire.
+
+=== Schéma d'enchaînement des pages
+
+Le schéma d'enchaînement des pages (SEP) est un diagramme d'états UML : chaque état est une page, chaque transition est un lien ou une redirection, avec sa condition entre crochets. Il est découpé en deux diagrammes.
+
+.SEP de la partie publique et de l'espace client
+image::sep_innosens_client.png[SEP client,width=100%]
+
+.SEP de la console d'administration
+image::sep_innosens_admin.png[SEP admin,width=100%]
+
+Le SEP décrit le site terminé. Dans cette version, seules ces transitions sont codées :
+
+* navigation du menu entre les pages publiques ;
+* `formConnexion.php` -> `traitConnexion.php` -> `compte.php`, ou retour avec une erreur ;
+* `formInscription.php` -> `traitInscription.php` -> `formConnexion.php`, ou retour avec une erreur ;
+* `compte.php` -> `deconnexion.php` -> `accueil.php` ;
+* page de l'espace client sans session -> `formConnexion.php`.
+
+Deux noms de fichiers diffèrent du SEP à cause d'une faute de frappe : `client/fromAvis.php` au lieu de `formAvis.php`, et `Administrateur/gestionSttocks.php` au lieu de `gestionStocks.php`. Les sources PlantUML des diagrammes sont dans le dossier `images`.
+
+== Charte graphique
+
+=== Identité visuelle
+
+La charte reprend l'identité d'InnoSens décrite dans le cahier des charges : une marque naturelle et haut de gamme, avec des couleurs douces et beaucoup d'espace.
+
+[cols="1,1,3",options="header"]
+|===
+| Variable CSS | Couleur | Utilisation
+| `--inno-creme` | `#f7f3eb` | Fond des zones de contenu (`bg-light`)
+| `--inno-sauge` | `#989c88` | Couleur secondaire : petits titres, textes d'accompagnement
+| `--inno-vert` | `#3a453c` | Texte, titres, boutons, liens du menu
+|===
+
+[cols="1,3",options="header"]
+|===
+| Police | Utilisation
+| Newsreader | Titres (`h1` à `h6`) et nom de la marque
+| DM Sans | Texte courant, menu, boutons, formulaires
+|===
+
+=== Mise en œuvre
+
+`css/style.css` redéfinit des classes de Bootstrap (`bg-light`, `btn-primary`, `nav-link`...) aux couleurs d'InnoSens, déclarées une seule fois en variables dans `:root`. Les formulaires de connexion et d'inscription partagent la même classe, `carte-connexion`.
+
+.Page d'accueil (l'image principale n'est pas encore fournie)
+image::page_accueil.png[Page d'accueil,width=90%]
+
+.Page de connexion
+image::page_connexion.png[Page de connexion,width=90%]
+
+[[bd]]
+== Base de données
+
+=== Conception
+
+Le diagramme de classes, le dictionnaire de données et le schéma relationnel sont dans le link:../../Livrables_BD/CompteRendu_Semaine48-G1A1_InnoSens.pdf[compte rendu de conception]. La base `innosens` contient 27 tables :
+
+[cols="1,2,3",options="header"]
+|===
+| Domaine | Tables | Rôle
+| Clients | `Client`, `Adresse`, `Client_Adresse`, `Carte_Bancaire` | Compte, adresses, carte enregistrée (numéro masqué, une seule par client)
+| Administration | `Admin`, `Ligne_Journal_Action` | Comptes administrateurs et journal de leurs actions
+| Catalogue | `Type_Produit`, `Variante_Produit`, `Produit_Apparente`, `Photos` | Produit (nom, description, conseils), ses variantes vendues (teinte, format, prix, stock), produits proches, photos
+| Classement | `Categorie`, `Categorie_Produit`, `Categorie_Lot`, `Regroupement`, `Produit_Regroupement`, `Lot_Regroupement` | Arborescence des catégories et regroupements (Nouveautés, Soldes...)
+| Articles vendus | `Article`, `Lot_Produits`, `Composition_Lot`, `Personnalisation`, `Arome`, `Ligne_Arome` | Tout ce qui peut être commandé : variante, lot ou parfum personnalisé
+| Ventes | `Commande`, `Ligne_Commande`, `Reglement` | Commandes, leur contenu et leurs paiements
+| Vie du compte | `Favoris`, `Avis` | Produits favoris, notes et commentaires
+|===
+
+Choix de conception à connaître :
+
+* *Héritage* : `Variante_Produit`, `Lot_Produits` et `Personnalisation` ont pour clé primaire l'identifiant d'un `Article`, dont `type_article` donne la nature. `Ligne_Commande` ne référence ainsi qu'une seule table.
+* *Panier* : il n'y a pas de table panier. Le panier est une commande au statut `devis`. Les statuts suivants sont `réglée`, `expédiée` et `livrée`.
+* *Lots* : un lot est composé de variantes, et non de produits. C'est ce qui permet de déduire son contenu du stock.
+* *Catégories* : `id_categorie_parent` pointe sur la catégorie parente (`NULL` pour une catégorie principale). La limite de 4 niveaux du cahier des charges n'est pas contrôlée par la base.
+* *Prix* : `Ligne_Commande.prix_unitaire` garde le prix au moment de l'achat, qui ne change pas si le catalogue évolue.
+* *Avis* : un avis est lié à une commande, avec un seul avis par produit et par commande. Les notes vont de 0 à 4.
+* *RGPD* : `Client` garde le consentement du client et sa date.
+
+=== Contraintes
+
+[cols="1,3",options="header"]
+|===
+| Contrainte | Exemple
+| Clé primaire | `id_client INT PRIMARY KEY AUTO_INCREMENT` , clé composée `(id_commande, id_article)` dans `Ligne_Commande`
+| Clé étrangère | `fk_commande_client` : une commande appartient à un client existant
+| `UNIQUE` | `email` dans `Client` , `uq_avis_commande_produit` dans `Avis`
+| `NOT NULL` / `DEFAULT` | `statut_commande` obligatoire, `devis` par défaut
+| `CHECK` sur une colonne | `quantite >= 0` : le stock ne peut pas devenir négatif
+| `CHECK` sur plusieurs colonnes | `chk_reglement_valide` : un règlement validé a une date et une référence ; `chk_photos_cible_unique` : une photo illustre une variante, un lot ou un avis, et un seul
+|===
+
+[[bd-script]]
+=== Charger la base
+
+Les scripts sont dans `documents/Livrables_BD`. L'ordre compte :
+
+[cols="1,2,4",options="header"]
+|===
+| Ordre | Fichier | Contenu
+| 1 | `script.sql` | Supprime puis recrée la base `innosens` et ses 27 tables
+| 2 | `insertions.sql` | Jeu de données
+| 3 | `procedure.sql` | Fonction `nbImpayesClient`, procédures `bloquerComptes` et `validerCommande`
+| 4 | `triggers.sql` | Triggers de chiffre d'affaires, de stock et de rupture
+| 5 | `triggerImpayés.sql` | Trigger d'impayés, qui utilise la fonction `nbImpayesClient`
+|===
+
+Serveur MariaDB démarré, ouvrir un client depuis le dossier `documents/Livrables_BD` :
+
+[source,powershell]
+----
+..\..\mariadb\bin\mysql.exe -uroot -p --default-character-set=utf8mb4
+----
+
+puis exécuter :
+
+[source,sql]
+----
+SOURCE script.sql
+SOURCE insertions.sql
+SOURCE procedure.sql
+SOURCE triggers.sql
+SOURCE triggerImpayés.sql
+----
+
+[WARNING]
+====
+* `script.sql` commence par `DROP DATABASE` : toutes les données existantes sont perdues.
+* Les triggers sont chargés après les données, pour ne pas s'appliquer aux commandes du jeu de données.
+* `ChartePHP_InnoSens/sql/scriptCreationBDInnoSens.sql` est une ancienne version, incompatible avec `insertions.sql`. Le script à jour est `documents/Livrables_BD/script.sql`.
+====
+
+`verifications.sql` affiche ensuite les volumes et quelques contrôles.
+
+=== Jeu de données
+
+Les données sont produites par trois scripts PHP, à lancer dans cet ordre sur une base vide. `insertions.sql` est l'export du résultat : relancer les générateurs n'est utile que pour changer les données.
+
+[cols="2,4",options="header"]
+|===
+| Script | Données créées
+| `generer_catalogue.php` | 37 catégories dont 10 principales, 44 produits, 95 variantes, 30 couples de produits apparentés, 8 lots, 4 regroupements
+| `generer_donnees.php` | 50 clients répartis dans 23 départements, 104 commandes (561 lignes), 112 règlements, 10 cartes bancaires masquées
+| `generer_avis.php` | 2 administrateurs, 30 avis dont 24 avec une réponse
+|===
+
+[source,bash]
+----
+composer install
+php generer_catalogue.php
+php generer_donnees.php
+php generer_avis.php
+----
+
+Chaque script s'arrête si ses données existent déjà, et travaille dans une transaction : en cas d'erreur, rien n'est enregistré. La connexion se règle avec les variables d'environnement `DB_HOST`, `DB_NAME`, `DB_USER` et `DB_PASS`.
+
+=== Fonction et procédures stockées
+
+*Développeur* : Zainal-Malan MLANAO - *Fichier* : `procedure.sql`
+
+==== Fonction `nbImpayesClient(pIdClient)`
+
+Renvoie le nombre de commandes impayées d'un client. Une commande est impayée si elle n'a aucun règlement validé et qu'elle a :
+
+* un règlement refusé ;
+* ou un règlement en attente alors que la commande date de plus de 7 jours.
+
+Un paiement refusé puis régularisé ne compte donc pas, ni un panier sans aucun règlement.
+
+==== Procédure `bloquerComptes(pIdAdmin, pSeuil, OUT pNbBloques)`
+
+Parcourt les comptes actifs avec un curseur. Elle désactive ceux qui ont au moins `pSeuil` impayés (`compte_actif = FALSE`), écrit une ligne dans le journal des actions pour chacun et renvoie le nombre de comptes bloqués.
+
+[source,sql]
+----
+CALL bloquerComptes(1, 2, @nb);  -- administrateur 1, seuil de 2 impayés
+SELECT @nb;
+----
+
+==== Procédure `validerCommande(pIdCommande, OUT pMontantTotal)`
+
+Fait passer une commande de `devis` à `réglée` après une série de contrôles. Elle recalcule le montant total (somme des lignes et frais de livraison) et le renvoie. Le changement de statut déclenche ensuite les triggers de mise à jour.
+
+==== Erreurs levées
+
+Les deux procédures travaillent dans une transaction : à la moindre erreur, tout est annulé (`ROLLBACK`) et l'erreur est renvoyée à l'appelant (`RESIGNAL`).
+
+[cols="1,2,4",options="header"]
+|===
+| Code | Origine | Message
+| 20010 | `t_b_i_Commande` | Commande refusée : le client a _n_ commande(s) impayée(s) (maximum toléré : 1)
+| 20021 | `bloquerComptes` | Le seuil d'impayés doit être au moins 1
+| 20022 | `bloquerComptes` | Administrateur inexistant
+| 20030 | `validerCommande` | Commande inexistante
+| 20031 | `validerCommande` | Commande déjà au statut "..." : seul un devis peut être validé
+| 20032 | `validerCommande` | Le compte du client est désactivé
+| 20033 | `validerCommande` | La commande ne contient aucun article
+| 20034 | `validerCommande` | La commande contient une personnalisation non validée
+| 20035 | `validerCommande` | Stock insuffisant pour _n_ article(s) de la commande
+| 20036 | `validerCommande` | Aucun règlement validé pour cette commande
+| 1644 | `trg_verif_rupture` | Rupture de stock : ...
+|===
+
+Toutes ces erreurs ont le `SQLSTATE` 45000. En PHP, elles arriveront sous forme de `PDOException` : le code est dans `+$e->errorInfo[1]+` et le message dans `+$e->errorInfo[2]+`.
+
+=== Triggers
+
+[cols="2,2,4,1",options="header"]
+|===
+| Trigger | Déclenchement | Rôle | Développeur
+| `trg_maj_ca_client` | `AFTER UPDATE` sur `Commande` | Ajoute le montant de la commande au chiffre d'affaires cumulé du client | Uriel
+| `trg_maj_stock` | `AFTER UPDATE` sur `Commande` | Retire du stock les variantes achetées, seules ou dans un lot | Uriel
+| `trg_verif_rupture` | `BEFORE INSERT` sur `Ligne_Commande` | Refuse d'ajouter au panier une variante ou un lot dont le stock est insuffisant | Uriel
+| `t_b_i_Commande` | `BEFORE INSERT` sur `Commande` | Refuse une nouvelle commande à un client qui a au moins 2 impayés | Malan
+|===
+
+Les deux triggers de mise à jour n'agissent que si le statut passe de `devis` à `réglée`. Comparer l'ancienne et la nouvelle valeur évite de compter deux fois la commande quand elle devient `expédiée` puis `livrée` :
+
+[source,sql]
+----
+IF OLD.statut_commande = 'devis' AND NEW.statut_commande = 'réglée' THEN
+----
+
+`donnesTestProcedures.sql` contient des données pour tester chaque cas : trois clients avec 0, 1 et 2 impayés, et des commandes valides ou non. La fin du fichier supprime ces données : exécuter la première partie, faire les tests, puis exécuter la suppression. Les traces d'exécution sont dans le link:../../Livrables_BD/CompteRendu_Semaine50-G1A1.pdf[compte rendu des triggers et procédures].
+
+[[pdo]]
+=== Connexion entre PHP et la base
+
+*Développeurs* : Ewen MENEZ, Sacha AYME (TS04.1) - *Fichier* : `include/connectBd.php`
+
+Le fichier crée l'objet PDO `$conn`. Une page qui a besoin de la base l'inclut, puis utilise `$conn` :
+
+[source,php]
+----
+require_once('./include/connectBd.php');
+
+$req = $conn->prepare('SELECT email, mdp_hashe FROM Client WHERE email = :email');
+$req->execute([':email' => $mail]);
+$client = $req->fetch();
+----
+
+* *Requêtes préparées* : les valeurs saisies sont transmises à part, jamais collées dans le texte SQL. C'est la protection contre l'injection SQL, obligatoire dès qu'une donnée vient de l'utilisateur.
+* *Exceptions* : `ERRMODE_EXCEPTION` transforme toute erreur SQL en `PDOException`. Seul l'échec de connexion est intercepté aujourd'hui : il affiche l'erreur et arrête la page.
+
+== Fonctionnalités réalisées
+
+[[us01]]
+=== Inscription d'un client (US01)
+
+*Développeurs* : Ewen MENEZ, Sacha AYME
+
+*Objectif* : un visiteur crée son compte avec son identité, son e-mail, son mot de passe et son adresse.
+
+*Fichiers* : `formInscription.php`, `traitInscription.php`
+
+.Formulaire d'inscription
+image::page_inscription.png[Formulaire d'inscription,width=90%]
+
+==== Déroulement
+
+. Depuis la page de connexion, le visiteur clique sur "Créer un compte" et remplit le formulaire. Les champs marqués d'une étoile rouge sont obligatoires.
+. `traitInscription.php` enlève les espaces au début et à la fin de chaque champ, sauf du mot de passe.
+. Il vérifie que les champs obligatoires sont remplis, puis le format de chaque champ. À la première erreur, retour au formulaire avec un message précis.
+. Il vérifie que l'e-mail n'est pas déjà utilisé.
+. Il enregistre le client, son adresse et le lien entre les deux.
+. Le visiteur est redirigé vers la page de connexion avec "Inscription réussie ! Veuillez vous connecter."
+
+==== Règles de saisie
+
+[cols="2,1,3",options="header"]
+|===
+| Champ | Obligatoire | Format accepté
+| Nom, prénom, ville, pays | Oui | 1 à 50 lettres sans accent, ou espaces
+| E-mail | Oui | Forme nom@domaine.ext, 100 caractères maximum
+| Mot de passe | Oui | Aucune règle de longueur ou de complexité
+| Rue | Oui | 1 à 150 caractères
+| Code postal | Oui | 1 à 10 chiffres
+| Téléphone | Non | 10 chiffres
+| Complément | Non | 150 caractères maximum
+|===
+
+==== Points techniques
+
+* Les formats sont contrôlés en PHP avec des expressions régulières (`preg_match`). Les attributs `required` et `type="email"` du formulaire ne suffisent pas, car ils se contournent.
+* Le mot de passe est haché par `password_hash` : il n'est jamais enregistré en clair.
+* Les trois insertions (`Client`, `Adresse`, `Client_Adresse`) sont dans une transaction. Si l'une échoue, aucune n'est gardée et il ne reste pas de client sans adresse :
++
+[source,php]
+----
+$conn->beginTransaction();
+// INSERT INTO Client, puis Adresse, puis Client_Adresse
+// les identifiants créés sont récupérés avec $conn->lastInsertId()
+$conn->commit();
+----
+* `revenirFormulaire($msg)` et `revenirConnexion($msg)` regroupent la redirection et `exit()`, pour ne pas les répéter à chaque contrôle.
+
+[[us02-1]]
+=== Connexion d'un client (US02.1, US03)
+
+*Développeurs* : Uriel DEGRUGILLIER ELISE (formulaire et cookie), Ewen MENEZ et Sacha AYME (vérification dans la base et session)
+
+*Objectif* : un client se connecte avec son adresse e-mail et son mot de passe. S'il coche "Se souvenir de moi", son adresse est préremplie lors de sa prochaine visite.
+
+*Fichiers* : `formConnexion.php`, `traitConnexion.php`, `client/compte.php`
+
+==== Déroulement
+
+. Depuis l'icône compte, le client saisit son e-mail et son mot de passe sur `formConnexion.php` (e-mail prérempli si le cookie `email` existe).
+. `traitConnexion.php` cherche le client par son e-mail et compare le mot de passe avec le hachage enregistré.
+. Si les identifiants sont faux ou vides, ou en cas d'accès direct à l'URL, retour au formulaire avec un message d'erreur.
+. Sinon, le nom, le prénom, l'e-mail et le téléphone sont enregistrés en session, le cookie est créé (30 jours) ou supprimé selon la case, et le client arrive sur `client/compte.php`.
+
+==== Points techniques
+
+* `password_verify` compare le mot de passe saisi au hachage. Le message d'erreur est le même pour un e-mail inconnu et un mot de passe faux : il ne révèle pas si un compte existe.
+* `session_regenerate_id(true)` change l'identifiant de session à la connexion, contre le vol de session par fixation.
+* `session_start()` est appelé avant tout affichage, et chaque redirection est suivie de `exit()`.
+* `trim` ne s'applique qu'à l'e-mail, car un espace peut faire partie d'un mot de passe.
+* Le cookie ne contient que l'e-mail, jamais le mot de passe.
+
+=== Déconnexion et protection de l'espace client (US02.2)
+
+*Développeurs* : Ewen MENEZ, Sacha AYME
+
+*Fichiers* : `client/deconnexion.php`, `include/verifConnexion.php`
+
+`deconnexion.php` vide la session, la détruit et renvoie vers l'accueil. Elle garde volontairement le cookie `email` : c'est lui qui préremplit la prochaine connexion.
+
+`verifConnexion.php` est inclus en premier par les pages du dossier `client` :
+
+[source,php]
+----
+session_start();
+if (empty($_SESSION['email'])) {
+    header('location: ../formConnexion.php?msgErreur=' . urlencode("Veuillez vous connecter."));
+    exit();
+}
+----
+
+* Toute nouvelle page de l'espace client doit l'inclure, sinon elle est accessible à tous.
+* Il ouvre déjà la session : ne pas rappeler `session_start()` dans la page.
+* Le chemin de redirection commence par `../` : le fichier ne convient qu'aux pages placées dans un sous-dossier du site.
+
+`parfumPerso.php`, accessible librement en V1, est maintenant protégée.
+
+=== Page d'accueil et navigation (US06.1)
+
+*Développeur* : Zainal-Malan MLANAO
+
+*Objectif* : présenter la marque et donner accès aux pages principales depuis tout le site.
+
+*Fichiers* : `index.php`, `visiteur/accueil.php`, `include/header.php`, `include/menu.php`
+
+* L'accueil contient une présentation de la marque avec deux liens (collection et philosophie), un emplacement d'image et un bandeau de quatre atouts.
+* Le menu mène à "Nos produits", "Nos parfums", "Parfum personnalisé" et "Notre philosophie". Un script JavaScript compare l'URL à chaque lien pour souligner la page active.
+* Sous 992 pixels de large, le menu se replie derrière un bouton (classe Bootstrap `navbar-expand-lg`).
+
+== Sécurité
+
+[cols="2,3,1",options="header"]
+|===
+| Risque | Protection | État
+| XSS (injection de code dans la page) | `htmlentities` sur toute donnée venant de l'utilisateur, de la base, d'un cookie ou de l'URL avant affichage | En place
+| Injection SQL | Requêtes préparées avec PDO | En place
+| Vol de mots de passe dans la base | Mots de passe hachés avec `password_hash`, vérifiés avec `password_verify` | En place
+| Mot de passe visible | Formulaires en `POST`, mot de passe jamais stocké dans un cookie ni affiché | En place
+| Accès à l'espace client sans être connecté | `verifConnexion.php` en haut des pages du dossier `client` | En place
+| Fixation de session | `session_regenerate_id(true)` à la connexion | En place
+| Accès direct aux pages de traitement | Test de `isset($_POST['Valider'])` et redirection | En place
+| Connexion d'un compte désactivé | Tester `compte_actif` dans `traitConnexion.php` | À faire
+| Mots de passe trop faibles | Règle de longueur et de complexité à l'inscription | À faire
+| Accès à la console d'administration | Connexion et contrôle de session administrateur (US35) | À faire
+| Formulaire envoyé depuis un autre site (CSRF) | Jeton aléatoire en session, vérifié à chaque traitement | À faire
+| Détails techniques affichés en cas d'erreur SQL | Intercepter les `PDOException` et afficher un message neutre | À faire
+|===
+
+== Tests
+
+Les tests manuels du site sont dans le link:../../cahier_de_recettes/V2/Cahier_de_recettes_InnoSens.adoc[cahier de recettes V2], avec leurs captures d'écran :
+
+[cols="3,1,1,1,1",options="header"]
+|===
+| Fonctionnalité | Tests | OK | KO | Non testé
+| Inscription (IN-01 à IN-13) | 13 | 13 | 0 | 0
+| Connexion et mémorisation (CO-01 à CO-11) | 11 | 11 | 0 | 0
+| Déconnexion (DE-01, DE-02) | 2 | 2 | 0 | 0
+| Accès aux pages protégées (AC-01 à AC-03) | 3 | 3 | 0 | 0
+| Connexion administrateur (AD-01) | 1 | 0 | 0 | 1
+| Navigation (NA-01 à NA-10) | 10 | 9 | 1 | 0
+| *Total* | *40* | *38* | *1* | *1*
+|===
+
+Le test KO (NA-06) concerne les liens Femme / Homme / Mixte du menu, qui ne mènent encore nulle part (issue 46, US08).
+
+Les procédures et les triggers sont testés dans le link:../../Livrables_BD/CompteRendu_Semaine50-G1A1.pdf[compte rendu de base de données].
+
+[[limites]]
+== Limites et suite du projet
+
+=== Anomalies connues
+
+* *Compte désactivé* : `traitConnexion.php` ne vérifie pas `compte_actif`. Un client bloqué par `bloquerComptes` peut donc encore se connecter.
+* *Accents et tirets* : l'inscription les refuse dans le nom, le prénom, la ville et le pays. "Hélène" ou "Saint-Étienne" sont rejetés.
+* *Mot de passe* : aucune règle à l'inscription. La MOA a signalé ce point à la revue du sprint 2.
+* *Saisie perdue* : après une erreur d'inscription, le formulaire revient vide.
+* *Consentement RGPD* : les colonnes existent dans `Client`, mais le formulaire d'inscription ne demande pas le consentement.
+* *Administrateurs absents* : `insertions.sql` ne contient pas les 2 administrateurs, alors que 24 réponses aux avis y font référence. Pour appeler `bloquerComptes`, il faut d'abord en insérer un.
+* *Icône compte* : elle mène toujours à la page de connexion, même pour un client connecté.
+* *Deux scripts de création* : la copie du dossier `ChartePHP_InnoSens/sql` n'est plus à jour. La supprimer ou la remplacer par `script.sql`.
+
+=== Limites de la base
+
+* `trg_verif_rupture` ne contrôle que l'ajout d'un article. Changer la quantité d'une ligne existante n'est pas vérifié : il faudrait le même contrôle en `BEFORE UPDATE`.
+* `validerCommande` ne contrôle pas le stock des lots. Si un composant manque, la commande est bien refusée, mais par la contrainte `CHECK` sur le stock (erreur 4025) et non avec un message clair.
+* Une variante achetée seule et dans un lot est contrôlée séparément à l'ajout au panier. Le cumul n'est bloqué qu'au paiement, par la même contrainte.
+* Les points de fidélité sont calculés dans le jeu de données seulement (1 point par tranche de 10 €). Aucun trigger ne les met à jour.
+
+=== Reste à faire
+
+* *Priorité* : panier, validation de commande et paiement (US22 à US25, US27), avec l'appel de `validerCommande` depuis PHP et la gestion des exceptions SQL.
+* Catalogue : catégories, recherche, filtres, fiche produit et variantes (US08 à US11, US13 à US16).
+* Avis, historique des commandes, adresses et informations du compte (US04, US17, US26, US30, US31).
+* Console d'administration : connexion et gestion des stocks en premier (US35, US37).
+* En-tête : icônes recherche et favoris inactives, icône panier absente. Bandeau de cookies (US05).
+* Accueil : image principale, nouveautés et soldes (US06.2).
+* `page2.php` à `page4.php` sont des pages d'exemple de la charte, qu'aucun lien du site ne permet d'atteindre. Les supprimer.
+* Bootstrap et les polices dépendent d'un CDN : le site s'affiche sans mise en forme hors connexion.
