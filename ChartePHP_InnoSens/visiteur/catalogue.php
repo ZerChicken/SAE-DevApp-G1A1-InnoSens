@@ -148,20 +148,19 @@ if (empty($produits)) {
         echo '<h3 class="h5 mt-1">' . $nom . '</h3>';
         echo '<p class="small text-muted flex-grow-1">' . $desc . '</p>';
         echo '<div class="d-flex justify-content-between align-items-center pt-2 border-top">';
-        echo '<span>' . $prix . '</span>';
         // Avec le filtre Lots, la liste ne contient que des lots
         $page = 'ficheProduit.php';
         if ($checkL !== '') {
             $page = 'ficheLot.php';
             $stockrestant = (int) BD_stock_article($conn, $id);
         }
-        
+
         if ($stockrestant > 0){
              echo '<span>' . $prix . '</span>';
         } else {
              echo '<span> Hors Stock </span>';
         }
-       
+
         echo '<a href="' . $page . '?id=' . $id . '" class="btn btn-primary btn-sm rounded-0">Voir Plus</a>';
         echo '</div></div></div>'; 
 
