@@ -164,6 +164,31 @@ function BD_appliquer_filtre_lots($conn, $produits) {
 }
 
 /**
+ * Renvoie le stock d'un article (variante ou lot), ou false si l'article n'existe pas
+ * Le stock d'un lot est celui de son produit le plus limitant
+ */
+function BD_stock_article($conn, $idArticle) {
+    $stmt = $conn->prepare("SELECT quantite FROM Variante_Produit WHERE id_article = ?");
+    $stmt->execute([$idArticle]);
+    $stock = $stmt->fetchColumn();
+
+    if ($stock === false) {
+        // on cherche un lot
+        $stmt = $conn->prepare("SELECT MIN(FLOOR(V.quantite / CL.quantite))
+                                FROM Composition_Lot CL
+                                JOIN Variante_Produit V ON V.id_article = CL.id_variante
+                                WHERE CL.id_lot = ?");
+        $stmt->execute([$idArticle]);
+        $stock = $stmt->fetchColumn();
+    }
+
+    if ($stock === false || $stock === null) {
+        return false;
+    }
+    return (int) $stock;
+}
+
+/**
  * Renvoie tous les produits vendables
  * @author Ewen
  */
