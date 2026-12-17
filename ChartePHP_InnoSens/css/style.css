@@ -296,6 +296,14 @@ table td img, table td .img, table td .centered {
 .produit-note { color: #6f756c; font-size: 0.78rem; margin-bottom: 1.5rem; }
 .etoiles { color: #8a5a44; font-size: 1.1rem; letter-spacing: 3px; margin-right: 0.4rem; }
 
+/* Produits d'un lot */
+.composants-lot { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid #e5e5e0; }
+.composants-lot h2 { font-size: 1.8rem; margin-bottom: 1.2rem; }
+.composant { display: flex; gap: 1.2rem; padding: 1.2rem 0; border-bottom: 1px solid #e5e5e0; }
+.composant img { width: 110px; height: 130px; object-fit: cover; }
+.composant h3 { font-size: 1.1rem; margin-bottom: 0.4rem; }
+.composant p { color: #6f756c; margin-bottom: 0.4rem; }
+
 /* Liste des avis et photothèque */
 .avis-clients { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid #e5e5e0; }
 .avis-clients h2 { font-size: 1.8rem; margin-bottom: 1.2rem; }

@@ -4,6 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once(__DIR__ . '/../include/connectBd.php');
+require_once(__DIR__ . '/../include/interactionBD.php');
 
 if (!isset($_SESSION['panier'])) {
     $_SESSION['panier'] = [];
@@ -20,9 +21,7 @@ if (isset($_POST['modifier']) && isset($_POST['id_article'])) {
         unset($_SESSION['panier'][$idArticle]);
         $message = "L'article a été retiré du panier.";
     } else {
-        $reqStock = $conn->prepare('SELECT quantite FROM Variante_Produit WHERE id_article = :id');
-        $reqStock->execute([':id' => $idArticle]);
-        $stock = $reqStock->fetchColumn();
+        $stock = BD_stock_article($conn, $idArticle);
 
         if ($stock === false) {
             unset($_SESSION['panier'][$idArticle]);
@@ -68,6 +67,19 @@ if (!empty($_SESSION['panier'])) {
                             WHERE v.id_article IN (' . $marques . ')');
     $reqArt->execute($ids);
     $lignesDb = $reqArt->fetchAll();
+
+    // Les lots du panier : une seule ligne par lot, au prix du lot
+    $reqLot = $conn->prepare("SELECT id_article, nom_lot AS nom_produit, 'Lot' AS nom_variante,
+                                     prix_vente AS prix_initial,
+                                     COALESCE(prix_solde, prix_vente) AS prix,
+                                     ROUND((1 - COALESCE(prix_solde, prix_vente) / prix_vente) * 100) AS pourcentage_solde
+                              FROM Lot_Produits
+                              WHERE id_article IN (" . $marques . ")");
+    $reqLot->execute($ids);
+    foreach ($reqLot->fetchAll() as $lot) {
+        $lot['stock'] = BD_stock_article($conn, $lot['id_article']);
+        $lignesDb[] = $lot;
+    }
 
     foreach ($lignesDb as $row) {
         $idArt = (int) $row['id_article'];

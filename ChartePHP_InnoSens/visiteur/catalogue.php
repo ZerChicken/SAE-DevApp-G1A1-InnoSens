@@ -149,8 +149,10 @@ if (empty($produits)) {
         } else {
              echo '<span> Hors Stock </span>';
         }
-       
-        echo '<a href="ficheProduit.php?id=' . $id . '" class="btn btn-primary btn-sm rounded-0">Voir Plus</a>';
+        
+        // Avec le filtre Lots, la liste ne contient que des lots
+        $page = ($checkL !== '') ? 'ficheLot.php' : 'ficheProduit.php';
+        echo '<a href="' . $page . '?id=' . $id . '" class="btn btn-primary btn-sm rounded-0">Voir Plus</a>';
         echo '</div></div></div>'; 
 
         // --- Fin Carte --- 
