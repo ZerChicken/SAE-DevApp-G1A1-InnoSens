@@ -144,12 +144,13 @@ if (empty($produits)) {
         echo '<h3 class="h5 mt-1">' . $nom . '</h3>';
         echo '<p class="small text-muted flex-grow-1">' . $desc . '</p>';
         echo '<div class="d-flex justify-content-between align-items-center pt-2 border-top">';
-
         if ($stockrestant > 0){
              echo '<span>' . $prix . '</span>';
         } else {
              echo '<span> Hors Stock </span>';
         }
+        
+        // Avec le filtre Lots, la liste ne contient que des lots
         $page = ($checkL !== '') ? 'ficheLot.php' : 'ficheProduit.php';
         echo '<a href="ficheProduit.php?id=' . $id . '" class="btn btn-primary btn-sm rounded-0">Voir Plus</a>';
         echo '</div></div></div>'; 
