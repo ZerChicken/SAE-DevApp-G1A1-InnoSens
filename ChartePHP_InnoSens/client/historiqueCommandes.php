@@ -25,6 +25,7 @@ require_once(__DIR__ . '/../include/header.php');
 <main class="flex-grow-1 bg-light py-5">
     <div class="container">
         <h1 class="h3 mb-4">Mes commandes</h1>
+        <?php if (isset($_GET['msgErreur'])) { echo '<div class="alert alert-danger">' . htmlentities($_GET['msgErreur']) . '</div>'; } ?>
 
         <?php if (empty($commandes)) { ?>
             <p>Vous n'avez pas encore passé de commande.</p>
@@ -57,6 +58,9 @@ require_once(__DIR__ . '/../include/header.php');
                         Frais de livraison : <?= number_format($cmd['frais_livraison'], 2, ',', ' ') ?> €<br>
                         <strong>Total : <?= number_format($cmd['montant_total'], 2, ',', ' ') ?> €</strong>
                     </p>
+                    <?php if ($cmd['statut_commande'] === 'livrée') { ?>
+                        <a href="fromAvis.php?commande=<?= (int) $cmd['id_commande'] ?>" class="btn btn-outline-secondary rounded-0">Donner mon avis</a>
+                    <?php } ?>
                 </div>
             </div>
         <?php } } ?>

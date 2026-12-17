@@ -427,3 +427,6 @@ FodyWeavers.xsd
 
 
 mariadb/
+
+# Photos envoyées par les clients avec leurs avis
+ChartePHP_InnoSens/images/avis/
