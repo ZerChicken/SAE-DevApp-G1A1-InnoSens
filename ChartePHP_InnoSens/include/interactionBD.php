@@ -174,8 +174,7 @@ function BD_stock_article($conn, $idArticle) {
     if ($stock === false) {
         // on cherche un lot
         $stmt = $conn->prepare("SELECT MIN(FLOOR(V.quantite / CL.quantite))
-                                FROM Composition_Lot CL
-                                JOIN Variante_Produit V ON V.id_article = CL.id_variante
+                                FROM Composition_Lot CL INNER JOIN Variante_Produit V ON V.id_article = CL.id_variante
                                 WHERE CL.id_lot = ?");
         $stmt->execute([$idArticle]);
         $stock = $stmt->fetchColumn();
