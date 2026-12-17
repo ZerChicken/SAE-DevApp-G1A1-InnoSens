@@ -143,7 +143,7 @@ Note : les livrables ont pour date le vendredi quand le rendu est demandé le we
 | 14-18/12/2026 | Java : QCM commun | _passé_
 | 16/12/2026 9h30 | Python : Contrôle sur table (QCM et questions ouvertes) | _passé_
 | 16/12/2026 | Gestion de projet : Suivi de projet, évaluation des dépôts Github/backlog/documentation/tests/release | _arrivé_
-| 16/12/26 23h | PHP : code et trace d'exécution pour pages des US prioritaires (avec requêtes préparées) |  link:documents/Livrables_PHP/G1A1_InnoSens_-_US prioritaires_S50.pdf[User Stories Prioritaires]
+| 16/12/26 23h | PHP : code et trace d'exécution pour pages des US prioritaires (avec requêtes préparées) |  link:documents/Livrables_PHP/G1A1_InnoSens_-_US_prioritaires_S50.pdf[User Stories Prioritaires]
 | 20/12/26 23h | PHP : cahier recette + code et trace exécution pour appel Proc. Stock BD depuis PHP, gestion en PHP des exceptions SQL, code PHP restant |
 | 04-08/01/2027 : créneau EdT | PHP : évaluation du site web |
 | 08/01/2027 | Gestion de projet : Suivi de projet, évaluation des dépôts Github/backlog/documentation/tests/release |
