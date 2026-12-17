@@ -10,7 +10,8 @@ function BD_produits_par_categorie($conn, $idCategorie = null) {
                                 MAX(vp.pourcentage_solde) AS solde_max,
                                 MAX(p.chemin_photo) AS chemin_photo,
                                 MAX(p.alt_photo) AS alt_photo,
-                                MIN(vp.prix_initial) AS prix_initial
+                                MIN(vp.prix_initial) AS prix_initial,
+                                MAX(vp.quantite) AS stock_restant
                             FROM Type_Produit tp
                             JOIN Categorie_Produit cp ON tp.id_type_produit = cp.id_type_produit
                             JOIN Categorie c1 ON cp.id_categorie = c1.id_categorie
@@ -196,7 +197,8 @@ function BD_tous_les_produits($conn) {
                                 MIN(ROUND(vp.prix_initial * (1 - vp.pourcentage_solde / 100), 2)) AS prix_min,
                                 MAX(vp.pourcentage_solde) AS solde_max,
                                 MAX(p.chemin_photo) AS chemin_photo,
-                                MAX(p.alt_photo) AS alt_photo
+                                MAX(p.alt_photo) AS alt_photo,
+                                MAX(vp.quantite) AS stock_restant
                             FROM Type_Produit tp
                             JOIN Categorie_Produit cp ON tp.id_type_produit = cp.id_type_produit
                             LEFT JOIN Variante_Produit vp ON tp.id_type_produit = vp.id_type_produit
