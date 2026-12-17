@@ -11,6 +11,7 @@
                 <p class="hero-desc">Envie de se ressourcer ? Trouvez le naturel qui vous correspond : <a href="../visiteur/catalogue.php">Nos Produits</a></p>
                 <a href="mesInformations.php">Mes informations et sécurité</a>
                 <a href="mesAdresses.php">Mes adresses</a>
+                <a href="historiqueCommandes.php">Mes commandes</a>
             </div>
         </div>
 
