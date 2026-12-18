@@ -1,0 +1,1675 @@
+= Cahier de recettes - Site e-commerce InnoSens
+:toc: macro
+:toc-title: Sommaire
+:toclevels: 2
+:sectnums:
+:icons: font
+
+*Groupe G1A1* - IUT de Blagnac, BUT Informatique 2e année - SAE S3.A.01
+
+*Équipe* : DEGRUGILLIER ELISE Uriel, MLANAO Zainal-Malan, MENEZ Ewen, AYME Sacha
+
+*Auteur du cahier* : DEGRUGILLIER ELISE Uriel
+
+*Client (MOA)* : InnoSens, groupe 1B
+
+[cols="1,1,3",options="header"]
+|===
+| Version | Date | Modifications
+| V1 | 03/12/2026 | Création : méthode, environnement, recette de la connexion client (US02.1 et mémorisation de l'identifiant)
+| V2 | 14/12/2026 | Connexion client mise à jour pour la base de données, ajout de l'inscription (US01.1), de la navigation, de la déconnexion, de l'accès aux pages protégées et de la connexion administrateur
+| V3 | 17/12/2026 | Ajout des fonctionnalités du sprint 3 : catégories, filtres, recherche, fiche produit et variantes, rupture, lots, avis, panier, commande et paiement, connexion administrateur, gestion des stocks, mes informations, adresses et bandeau de cookies. Environnement mis à jour (base rechargée avec `reconstruire_bd.bat`), navigation mise à jour pour le nouveau menu
+|===
+
+toc::[]
+
+== Introduction
+
+Ce cahier de recettes liste les tests à dérouler pour vérifier que le site répond aux critères d'acceptation du backlog produit. Il sert à l'équipe pendant le développement, puis à la recette finale du site avec l'enseignant et le client.
+
+Chaque fonctionnalité livrée ajoute sa partie. Une fonctionnalité n'est considérée comme terminée que lorsque tous ses tests ont le statut OK.
+
+== Méthode
+
+=== Déroulement d'un test
+
+. Se placer dans la situation décrite dans *Prérequis*.
+. Faire l'*Action* avec les *Données* indiquées.
+. Comparer ce qui se passe avec le *Résultat attendu*.
+. Noter le *Résultat obtenu* si différent, le *Statut*, la date et le testeur, puis faire une capture d'écran (trace d'exécution).
+
+=== Statuts
+
+[cols="1,4",options="header"]
+|===
+| Statut | Signification
+| OK | Le résultat obtenu est identique au résultat attendu
+| KO | Le résultat obtenu est différent : ouvrir une issue GitHub de type bug et noter son numéro
+| NT | Non testé (fonctionnalité pas encore livrée ou test impossible)
+|===
+
+=== Environnement de test
+
+[cols="1,3",options="header"]
+|===
+| Élément | Valeur
+| Serveur | PHP (version à noter), lancé avec `lancer_site.bat` ou `php -S localhost:8000` depuis `ChartePHP_InnoSens`
+| Base de données | MariaDB du dossier `mariadb`, base `innosens` chargée avec `reconstruire_bd.bat` (scripts `scriptCreationBDInnoSens.sql` puis `scriptInsertionsBDInnoSens.sql` du dossier `ChartePHP_InnoSens/sql`), puis `documents/Livrables_BD/donnees_test_admin.sql` pour le compte administrateur
+| Navigateurs | Firefox et Chrome, dernière version
+| Données | Compte client créé par le test IN-01 : recette@innosens.fr / Recette2026. Compte administrateur : admin@innosens.fr / Admin2026
+|===
+
+Avant chaque série de tests :
+
+* recharger la base avec `reconstruire_bd.bat`, puis charger `donnees_test_admin.sql`, pour partir des mêmes données ;
+* supprimer les cookies du site (outils de développement du navigateur, onglet Stockage ou Application) ;
+* sur la première page ouverte, cliquer sur "Accepter" dans le bandeau de cookies, sauf pour les tests CK qui portent sur ce bandeau ;
+* vider le panier s'il contient des articles d'une série précédente.
+
+Les tests d'inscription sont à dérouler en premier : ils créent le compte utilisé par les autres tests.
+
+Les tests MI sont à dérouler en dernier : MI-10 change le mot de passe du compte de recette, qui devient Recette2027!.
+
+Les quantités en stock données dans les tests sont celles du jeu de données d'origine. Les tests qui les modifient indiquent comment les remettre.
+
+== Récapitulatif
+
+[cols="3,1,1,1,1,1",options="header"]
+|===
+| Fonctionnalité | Responsable | Nb tests | OK | KO | NT
+| Inscription (US01.1) | Ewen | 13 | 13 | 0 | 0
+| Connexion client (US02.1) et mémorisation de l'identifiant | Uriel | 11 | 11 | 0 | 0
+| Déconnexion | Sacha | 2 | 2 | 0 | 0
+| Accès aux pages protégées | Sacha | 3 | 3 | 0 | 0
+| Navigation et pages publiques | Malan | 7 | 7 | 0 | 0
+| Navigation par catégories (US08) | Ewen | 9 | 0 | 0 | 9
+| Filtres du catalogue (US11 et US10) | Ewen | 10 | 0 | 0 | 10
+| Recherche par mot-clé (US09) | Ewen | 7 | 0 | 0 | 7
+| Fiche produit et variantes (US14 et US15) | Malan | 10 | 0 | 0 | 10
+| Produits en rupture (US13) | Ewen | 4 | 0 | 0 | 4
+| Lots (US16) | Malan | 6 | 0 | 0 | 6
+| Avis et note moyenne (US17) | Malan | 6 | 0 | 0 | 6
+| Panier (US22 et US23) | Sacha | 13 | 0 | 0 | 13
+| Commande, paiement et historique (US24, US27 et US30) | Sacha | 15 | 0 | 0 | 15
+| Connexion administrateur (US35) | Uriel | 8 | 0 | 0 | 8
+| Gestion des stocks (US37) | Uriel | 9 | 0 | 0 | 9
+| Mes informations et sécurité (US04) | Uriel | 11 | 0 | 0 | 11
+| Gérer ses adresses (US26) | Uriel | 8 | 0 | 0 | 8
+| Bandeau de cookies (US05) | Uriel | 9 | 0 | 0 | 9
+| *Total* | | *161* | *36* | *0* | *125*
+|===
+
+
+== Inscription (US01.1)
+
+*Critères d'acceptation (backlog)* : création d'un compte avec nom, prénom, e-mail, mot de passe et adresse ; contrôle du format des champs ; e-mail unique ; mot de passe haché en base.
+
+*Responsable* : Ewen MENEZ
+
+=== Création du compte
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| IN-01
+| Base rechargée, page de connexion ouverte
+| Cliquer sur "Créer un compte", remplir le formulaire et cliquer sur "S'inscrire"
+| Recette / Jean / recette@innosens.fr / Recette2026 / 12 rue des Lilas / 31100 / Toulouse / France, sans téléphone ni complément
+| Retour sur la page de connexion avec le message vert "Inscription réussie ! Veuillez vous connecter."
+| Message vert affiché sur la page de connexion
+| OK
+
+| IN-02
+| Avoir fait IN-01
+| Dans le client MariaDB, chercher le client créé
+| `SELECT email, mdp_hashe FROM Client WHERE email = 'recette@innosens.fr';`
+| Une ligne. La colonne `mdp_hashe` contient une empreinte qui commence par `$2y$` et ne contient pas "Recette2026"
+| Une ligne, empreinte commençant par `$2y$10$`, mot de passe absent
+| OK
+
+| IN-03
+| Avoir fait IN-01
+| Dans le client MariaDB, chercher l'adresse du client
+| `SELECT a.* FROM Adresse a JOIN Client_Adresse ca ON ca.id_adresse = a.id_adresse JOIN Client c ON c.id_client = ca.id_client WHERE c.email = 'recette@innosens.fr';`
+| Une ligne avec 12 rue des Lilas, 31100, Toulouse, France
+| Une ligne : 12 rue des Lilas, 31100, Toulouse, France
+| OK
+
+| IN-04
+| Avoir fait IN-01
+| Se connecter avec le nouveau compte
+| recette@innosens.fr / Recette2026
+| Arrivée sur l'espace client avec "Bienvenue, Jean !"
+| Espace client affiché avec "Bienvenue, Jean !"
+| OK
+
+| IN-05
+| Avoir fait IN-01
+| Refaire une inscription avec le même e-mail
+| recette@innosens.fr, autres champs valides
+| Retour sur le formulaire avec le message "L'Email : "recette@innosens.fr" est déjà utilisé par un compte ; veuillez vous connecter." Aucun nouveau client en base
+| Message affiché, `SELECT COUNT(*)` sur cet e-mail renvoie 1
+| OK
+|===
+
+=== Contrôle des champs
+
+Pour chaque test, tous les autres champs sont remplis avec les valeurs valides de IN-01 (et un e-mail encore jamais utilisé).
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| IN-06
+| Formulaire d'inscription ouvert
+| Laisser le nom vide et cliquer sur "S'inscrire"
+| nom vide
+| Le navigateur bloque l'envoi et indique que le champ est obligatoire
+| Envoi bloqué, "Veuillez renseigner ce champ."
+| OK
+
+| IN-07
+| Formulaire d'inscription ouvert
+| Saisir un nom avec un chiffre
+| Jean2
+| Message "Le nom doit être composé de 1 à 50 lettres (sans accent) ."
+| Message affiché
+| OK
+
+| IN-08
+| Formulaire d'inscription ouvert
+| Saisir un prénom avec un accent
+| Hélène
+| Message "Le prenom doit être composé de 1 à 50 lettres (sans accent) ." (comportement actuel du code, voir la remarque ci-dessous)
+| Message affiché
+| OK
+
+| IN-09
+| Formulaire d'inscription ouvert
+| Saisir un e-mail sans point après le @ (accepté par le navigateur)
+| jean@innosens
+| Message "L'email est invalide."
+| Message affiché
+| OK
+
+| IN-10
+| Formulaire d'inscription ouvert
+| Saisir un code postal avec une lettre
+| 31A00
+| Message "Le code postal doit se constituer de 1 à 10 chiffres."
+| Message affiché
+| OK
+
+| IN-11
+| Formulaire d'inscription ouvert
+| Saisir un téléphone de 9 chiffres
+| 061234567
+| Message "Le numéro doit se composer d'uniquement 10 chiffres."
+| Message affiché
+| OK
+
+| IN-12
+| Formulaire d'inscription ouvert
+| Saisir une ville avec un tiret
+| Saint-Orens
+| Message "La ville doit être composée de 1 à 50 lettres (sans accent) ou espaces." (comportement actuel du code, voir la remarque ci-dessous)
+| Message affiché
+| OK
+
+| IN-13
+| Aucun
+| Ouvrir directement l'adresse de la page de traitement
+| localhost:8000/traitInscription.php
+| Retour sur le formulaire d'inscription avec le message "Erreur d'identification... Recommencez"
+| Retour sur le formulaire avec le message attendu
+| OK
+|===
+
+[NOTE]
+====
+IN-08 et IN-12 : le code refuse aujourd'hui les accents et les tirets dans le nom, le prénom et la ville, alors que des noms comme Hélène ou Saint-Étienne sont courants. À valider avec l'équipe et la MOA : si ces valeurs doivent être acceptées, ces tests passent en KO et une issue est ouverte.
+====
+
+== Connexion client (US02.1)
+
+*Critères d'acceptation (backlog)* : connexion par identifiant et mot de passe ; message si identifiants incorrects ; session ouverte à la connexion ; case "se souvenir de moi" ; identifiant stocké dans un cookie ; aucun mot de passe stocké dans le cookie.
+
+*Responsable* : Uriel DEGRUGILLIER
+
+*Prérequis commun* : le compte recette@innosens.fr a été créé par IN-01.
+
+=== Connexion
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| CO-01
+| Être sur une page du site
+| Cliquer sur l'icône compte de l'en-tête
+| -
+| La page de connexion s'affiche avec les champs e-mail et mot de passe, la case "Se souvenir de moi", le bouton "Se connecter" et le lien "Créer un compte"
+| Page de connexion affichée avec les deux champs, la case, le bouton et le lien
+| OK
+
+| CO-02
+| Page de connexion ouverte
+| Saisir les identifiants et cliquer sur "Se connecter"
+| recette@innosens.fr / Recette2026
+| Redirection vers l'espace client (`client/compte.php`) avec "Bienvenue, Jean !"
+| Espace client affiché avec "Bienvenue, Jean !"
+| OK
+
+| CO-03
+| Page de connexion ouverte
+| Saisir l'e-mail avec des espaces avant et après, puis se connecter
+| "  recette@innosens.fr  " / Recette2026
+| Connexion réussie : les espaces sont ignorés
+| Connexion réussie, espaces ignorés
+| OK
+
+| CO-04
+| Page de connexion ouverte
+| Saisir un mauvais mot de passe et se connecter
+| recette@innosens.fr / recette2026 (minuscule)
+| Retour sur la page de connexion avec le message rouge "Le mot de passe ou l'email est incorrect."
+| Retour sur la page de connexion avec le message rouge attendu
+| OK
+
+| CO-05
+| Page de connexion ouverte
+| Saisir un e-mail inconnu et se connecter
+| inconnu@innosens.fr / Recette2026
+| Même message d'erreur que CO-04. Le message ne précise pas si c'est l'e-mail ou le mot de passe qui est faux
+| Même message que CO-04
+| OK
+
+| CO-06
+| Page de connexion ouverte
+| Laisser un champ vide et cliquer sur "Se connecter"
+| e-mail vide, puis mot de passe vide
+| Le navigateur bloque l'envoi et indique que le champ est obligatoire
+| Envoi bloqué avec "Veuillez renseigner ce champ." pour l'e-mail vide puis pour le mot de passe vide
+| OK
+
+| CO-07
+| Page de connexion ouverte
+| Saisir un e-mail sans @ et se connecter
+| recette.innosens.fr / Recette2026
+| Le navigateur bloque l'envoi et indique que l'adresse e-mail n'est pas valide
+| Envoi bloqué, le navigateur signale le "@" manquant
+| OK
+
+| CO-08
+| Aucun
+| Ouvrir directement l'adresse de la page de traitement
+| localhost:8000/traitConnexion.php
+| Retour sur la page de connexion avec le message "Erreur d'identification... Recommencez"
+| Retour sur la page de connexion avec "Erreur d'identification... Recommencez"
+| OK
+|===
+
+=== Mémorisation de l'identifiant
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| CO-09
+| Cookies du site supprimés, puis "Accepter" dans le bandeau de cookies
+| Se connecter en cochant "Se souvenir de moi", puis revenir sur la page de connexion
+| recette@innosens.fr / Recette2026
+| Le champ e-mail est prérempli. Dans les outils de développement, le cookie `email` existe, expire dans 30 jours et ne contient que l'adresse e-mail
+| E-mail prérempli. Cookie `email` = recette%40innosens.fr, expiration le 13/01/2027 (30 jours)
+| OK
+
+| CO-10
+| Avoir fait CO-09
+| Se connecter sans cocher "Se souvenir de moi", puis revenir sur la page de connexion
+| recette@innosens.fr / Recette2026
+| Le champ e-mail est vide et le cookie `email` a disparu
+| Champ e-mail vide, cookie `email` supprimé
+| OK
+|===
+
+=== Sécurité
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| CO-11
+| Aucun
+| Ouvrir la page de connexion avec un script dans le message d'erreur de l'URL
+| formConnexion.php?msgErreur=<script>alert(1)</script>
+| Le texte `<script>alert(1)</script>` s'affiche dans l'encadré rouge. Aucune fenêtre d'alerte ne s'ouvre
+| Texte du script affiché dans l'encadré rouge, aucune alerte
+| OK
+|===
+
+[NOTE]
+====
+Depuis l'US05, le cookie `email` n'est déposé que si le visiteur a accepté les cookies de préférences. Le prérequis de CO-09 a été mis à jour en V3 ; le cas où les cookies sont refusés est testé par CK-05.
+====
+
+== Déconnexion
+
+*Responsable* : Sacha AYME
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| DE-01
+| Être connecté (CO-02)
+| Sur l'espace client, cliquer sur "Déconnexion", puis ouvrir `client/compte.php`
+| -
+| Retour sur la page d'accueil. L'ouverture de `client/compte.php` renvoie vers la page de connexion : la session est bien fermée
+| Retour sur l'accueil. `client/compte.php` renvoie ensuite vers la connexion avec "Veuillez vous connecter."
+| OK
+
+| DE-02
+| Être connecté en ayant coché "Se souvenir de moi" (CO-09)
+| Se déconnecter, puis ouvrir la page de connexion
+| -
+| Le champ e-mail est toujours prérempli : la déconnexion ferme la session mais garde le cookie `email`
+| E-mail toujours prérempli après la déconnexion (même déroulé que CO-09)
+| OK
+|===
+
+== Accès aux pages protégées
+
+*Responsable* : Sacha AYME
+
+Les pages du dossier `client` commencent par `include/verifConnexion.php`, qui renvoie vers la page de connexion si aucune session n'est ouverte.
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| AC-01
+| Ne pas être connecté
+| Ouvrir directement l'espace client
+| localhost:8000/client/compte.php
+| Retour sur la page de connexion avec le message "Veuillez vous connecter."
+| Page de connexion avec "Veuillez vous connecter."
+| OK
+
+| AC-02
+| Ne pas être connecté
+| Ouvrir directement l'historique des commandes
+| localhost:8000/client/historiqueCommandes.php
+| Même résultat que AC-01
+| Même résultat que AC-01
+| OK
+
+| AC-03
+| Être connecté (CO-02)
+| Ouvrir directement l'espace client dans un nouvel onglet
+| localhost:8000/client/compte.php
+| L'espace client s'affiche avec "Bienvenue, Jean !"
+| Espace client affiché avec "Bienvenue, Jean !"
+| OK
+|===
+
+== Navigation et pages publiques
+
+*Responsable* : Zainal-Malan MLANAO
+
+*Critères d'acceptation (backlog)* : menu présent sur toutes les pages ; accès aux pages principales du site ; page active mise en évidence ; menu repliable sur mobile.
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| NA-01
+| Aucun
+| Ouvrir l'adresse du site sans nom de page
+| localhost:8000/
+| Redirection automatique vers la page d'accueil (`visiteur/accueil.php`)
+| Redirection vers `visiteur/accueil.php`
+| OK
+
+| NA-02
+| Être sur une page du site autre que l'accueil
+| Cliquer sur le logo "InnoSens" en haut à gauche
+| -
+| Retour sur la page d'accueil
+| Retour sur la page d'accueil
+| OK
+
+| NA-03
+| Être sur la page d'accueil
+| Cliquer sur "Nos produits" dans le menu
+| -
+| La page "Nos produits" (`visiteur/catalogue.php`) s'affiche et "Nos produits" est souligné dans le menu
+| Page "Nos produits" affichée, lien souligné dans le menu
+| OK
+
+| NA-07
+| Ne pas être connecté
+| Cliquer sur "Parfum personnalisé" dans le menu
+| -
+| Retour sur la page de connexion avec le message "Veuillez vous connecter." : la création d'un parfum demande un compte
+| Page de connexion avec "Veuillez vous connecter."
+| OK
+
+| NA-08
+| Être sur la page d'accueil
+| Cliquer sur "Notre philosophie" dans le menu
+| -
+| La page "Notre philosophie" (`visiteur/philosophie.php`) s'affiche et "Notre philosophie" est souligné dans le menu
+| Page "Notre philosophie" affichée, lien souligné dans le menu
+| OK
+
+| NA-09
+| Être sur une page du site
+| Réduire la largeur de la fenêtre (ou mode mobile des outils de développement), puis cliquer sur le bouton du menu
+| largeur inférieure à 992 pixels
+| Le menu est remplacé par un bouton à trois traits. Un clic sur ce bouton affiche les liens du menu
+| Menu remplacé par le bouton à trois traits ; le clic affiche les liens du menu. Remarque : les liens s'affichent à droite du bouton et repoussent les icônes en dessous
+| OK
+
+| NA-10
+| Aucun
+| Ouvrir successivement l'accueil, "Nos produits" et "Notre philosophie"
+| -
+| Sur chaque page : même en-tête (logo, menu, icônes) et pied de page "© 2026 InnoSens" collé en bas de la fenêtre
+| En-tête et pied de page identiques sur les trois pages (voir les captures NA-01, NA-03 et NA-08)
+| OK
+|===
+
+[NOTE]
+====
+NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femme, Homme, Mixte n'existent plus. Ils sont remplacés par le menu des catégories de l'US08 (tests CA-01 à CA-03), ce qui règle l'issue #46 relevée par NA-06.
+====
+
+== Navigation par catégories (US08)
+
+*Critères d'acceptation (backlog)* : menu des catégories construit à partir de la base, jusqu'à 4 niveaux ; affichage des produits d'une catégorie et de ses sous-catégories ; fil d'Ariane cliquable.
+
+*Responsable* : Ewen MENEZ
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| CA-01
+| Être sur une page du site, fenêtre en grand
+| Passer la souris sur "Nos produits" sans cliquer
+| -
+| Un menu déroulant s'ouvre avec les 5 catégories principales par ordre alphabétique : Cheveux et accessoires, Coffrets et lots, Maquillage, Parfums, Soins de la peau. Une flèche indique les catégories qui ont des sous-catégories
+| 
+| NT
+
+| CA-02
+| Avoir fait CA-01
+| Passer sur "Parfums", puis sur "Parfums mixtes"
+| -
+| Le sous-menu de Parfums affiche Parfum personnalisé, Parfums femme, Parfums homme et Parfums mixtes. Celui de Parfums mixtes affiche Boisés et ambrés, Floraux et fruités, Hespéridés et frais
+| 
+| NT
+
+| CA-03
+| Avoir fait CA-02
+| Cliquer sur "Boisés et ambrés"
+| -
+| La page `catalogue.php?id_cat=16` s'affiche avec le titre "Boisés et ambrés" et 3 produits : Eau de parfum Ambre doux, Eau de parfum Équinoxe, Eau de parfum Santal
+| 
+| NT
+
+| CA-04
+| Aucun
+| Dans le menu, cliquer sur "Parfums"
+| -
+| Titre "Parfums" et 15 produits : les produits des sous-catégories (parfums mixtes, femme et homme) sont affichés avec ceux de la catégorie
+| 
+| NT
+
+| CA-05
+| Avoir fait CA-03
+| Lire le fil d'Ariane au-dessus du catalogue
+| -
+| Le fil d'Ariane affiche "Produits > Parfums > Parfums mixtes > Boisés et ambrés"
+| 
+| NT
+
+| CA-06
+| Avoir fait CA-05
+| Cliquer sur "Parfums mixtes" dans le fil d'Ariane, puis sur "Produits"
+| -
+| La catégorie Parfums mixtes s'affiche avec ses 9 produits, puis "Produits" ramène à tout le catalogue
+| 
+| NT
+
+| CA-07
+| Aucun
+| Cliquer sur "Nos produits"
+| -
+| Titre "Tous nos produits" et 44 produits. Les articles qui ne sont pas vendus seuls (Trousse en coton bio, Miroir de poche en bambou) n'apparaissent pas
+| 
+| NT
+
+| CA-08
+| Aucun
+| Dans le menu, cliquer sur "Coffrets et lots"
+| -
+| Les coffrets de la boutique s'affichent
+| 
+| NT
+
+| CA-09
+| Aucun
+| Ouvrir une catégorie qui n'existe pas
+| localhost:8000/visiteur/catalogue.php?id_cat=999
+| Le message "Aucun produit disponible pour cette catégorie avec les filtres sélectionnés." s'affiche, sans message d'erreur PHP
+| 
+| NT
+|===
+
+[NOTE]
+====
+CA-08 : les coffrets sont rattachés aux catégories par la table `Categorie_Lot`, que le catalogue ne lit pas. Si la page affiche "Aucun produit disponible", le test est KO.
+====
+
+== Filtres du catalogue (US11 et US10)
+
+*Critères d'acceptation (backlog)* : filtres Nouveautés, Soldes et Lots (US11) ; filtre par prix minimum et maximum et par note moyenne minimale (US10) ; filtres cumulables et réinitialisables.
+
+*Responsable* : Ewen MENEZ
+
+*Prérequis commun* : page "Nos produits" ouverte (CA-07). Chaque filtre est appliqué avec le bouton "Appliquer".
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| FI-01
+| Aucun filtre
+| Cocher "Nouveautés" et appliquer
+| -
+| 6 produits : CC crème, Eau de parfum Équinoxe, Eau de parfum Obsidienne, Gel coiffant au lin, Highlighter, Sérum contour des yeux. La case reste cochée
+| 
+| NT
+
+| FI-02
+| Aucun filtre
+| Cocher "Soldes" et appliquer
+| -
+| 4 produits : Blush crème, Crème de nuit régénérante, Highlighter, Shampoing bio. Chaque carte affiche le badge de réduction (par exemple -20% sur Blush crème) et l'ancien prix barré
+| 
+| NT
+
+| FI-03
+| Aucun filtre
+| Cocher "Lots" et appliquer
+| -
+| Les 8 coffrets s'affichent (Coffret Bonne mine, Coffret Regard intense, Coffret Teint parfait, Duo Elle & Lui, Kit Boucles définies, Routine visage hydratation, Rituel démaquillage, Trio Découverte parfums mixtes). "Voir Plus" ouvre la fiche du lot (`ficheLot.php`)
+| 
+| NT
+
+| FI-04
+| Aucun filtre
+| Cocher "Nouveautés" et "Soldes" et appliquer
+| -
+| 1 seul produit : Highlighter, le seul produit à la fois nouveau et soldé
+| 
+| NT
+
+| FI-05
+| Aucun filtre
+| Saisir un prix minimum et maximum et appliquer
+| Min 10, Max 15
+| 6 produits : Bonnet de nuit en satin, Crayon à lèvres, Crayon à sourcils, Crème pieds réparatrice, Démêlant léger, Gel coiffant au lin. Les deux prix restent saisis
+| 
+| NT
+
+| FI-06
+| Aucun filtre
+| Saisir seulement un prix minimum et appliquer
+| Min 80
+| Aucun produit ne commence à plus de 80 € : message "Aucun produit disponible pour cette catégorie avec les filtres sélectionnés."
+| 
+| NT
+
+| FI-07
+| Aucun filtre
+| Choisir une note minimale et appliquer
+| 4 / 4
+| 9 produits : BB crème, CC crème, Crème de nuit régénérante, Eau de parfum Brume, Eau de parfum Éveil, Eau de parfum Horizon, Huile démaquillante, Masque cheveux nutrition, Sérum anti-imperfections
+| 
+| NT
+
+| FI-08
+| Aucun filtre
+| Choisir une note minimale et appliquer
+| 3 / 4 et +
+| 14 produits. Eau de parfum Ambre doux (moyenne 3,5) apparaît, Eau de parfum Rosée (moyenne 1,5) n'apparaît pas
+| 
+| NT
+
+| FI-09
+| Catégorie Parfums ouverte (CA-04)
+| Choisir la note minimale et appliquer
+| 4 / 4
+| Le titre reste "Parfums" et 3 produits s'affichent : Eau de parfum Brume, Eau de parfum Éveil, Eau de parfum Horizon. Le filtre s'applique dans la catégorie
+| 
+| NT
+
+| FI-10
+| Avoir fait FI-04
+| Cliquer sur "Réinitialiser"
+| -
+| Les cases sont décochées et les 44 produits s'affichent de nouveau
+| 
+| NT
+|===
+
+== Recherche par mot-clé (US09)
+
+*Critères d'acceptation (backlog)* : champ de recherche ; affichage des produits correspondants ; message quand aucun produit ne correspond.
+
+*Responsable* : Ewen MENEZ
+
+*Prérequis commun* : page "Nos produits" ouverte. Le mot est saisi dans le champ "Recherche" du panneau de filtres, puis appliqué.
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| RE-01
+| Aucun filtre
+| Rechercher un nom de produit en minuscules
+| santal
+| 1 produit : Eau de parfum Santal. La recherche ne tient pas compte des majuscules
+| 
+| NT
+
+| RE-02
+| Aucun filtre
+| Rechercher un mot présent dans plusieurs noms
+| crème
+| 8 produits : BB crème, Blush crème, Bronzer crème, CC crème, Crème de jour hydratante, Crème de nuit régénérante, Crème mains nourrissante, Crème pieds réparatrice
+| 
+| NT
+
+| RE-03
+| Aucun filtre
+| Rechercher un mot qui n'existe pas
+| xyz
+| Message "Aucun produit disponible pour cette catégorie avec les filtres sélectionnés." et bouton "Voir tout le catalogue"
+| 
+| NT
+
+| RE-04
+| Aucun filtre
+| Rechercher un mot avec des espaces avant et après
+| "  santal  "
+| Même résultat que RE-01 : les espaces sont ignorés
+| 
+| NT
+
+| RE-05
+| Aucun filtre
+| Rechercher un mot présent seulement dans la description d'un produit
+| résineux
+| Eau de parfum Ambre doux s'affiche : sa description contient "aux accents résineux"
+| 
+| NT
+
+| RE-06
+| Aucun filtre
+| Rechercher un caractère spécial
+| (
+| Message "Aucun produit disponible..." sans message d'erreur PHP
+| 
+| NT
+
+| RE-07
+| Catégorie Parfums femme ouverte
+| Rechercher le nom d'un parfum d'une autre catégorie
+| santal
+| Aucun produit : la recherche se fait dans la catégorie ouverte
+| 
+| NT
+|===
+
+[NOTE]
+====
+RE-05 et RE-06 : dans `BD_appliquer_filtre_recherche`, la deuxième boucle relit `nom_produit` au lieu de la description, et le mot saisi est placé tel quel dans l'expression régulière. Ces deux tests risquent d'être KO.
+====
+
+== Fiche produit et choix d'une variante (US14 et US15)
+
+*Critères d'acceptation (backlog)* : fiche détaillée avec photos, description, prix et note ; choix d'une variante (contenance ou teinte) qui met à jour la photo, le prix et le stock.
+
+*Responsable* : Zainal-Malan MLANAO
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| FP-01
+| Catégorie Boisés et ambrés ouverte (CA-03)
+| Cliquer sur "Voir Plus" sous Eau de parfum Ambre doux
+| -
+| La fiche `ficheProduit.php?id=15` s'affiche : fil d'Ariane "Accueil / Nos produits / Boisés et ambrés / Eau de parfum Ambre doux", "Boisés et ambrés · INNOSENS", titre, photo, description, prix "39,90 € · 30 ml", "Choisir une variante : 30 ml", "En stock" et bouton "Ajouter au panier"
+| 
+| NT
+
+| FP-02
+| Avoir fait FP-01
+| Cliquer sur la variante "100 ml"
+| -
+| L'adresse se termine par `&variante=43`. Prix "89,90 € · 100 ml", "Choisir une variante : 100 ml", la variante 100 ml est mise en évidence et la photo est celle du flacon de 100 ml
+| 
+| NT
+
+| FP-03
+| Avoir fait FP-01
+| Regarder la variante 50 ml
+| -
+| "50 ml (rupture)" est grisé et ne peut pas être cliqué
+| 
+| NT
+
+| FP-04
+| Aucun
+| Ouvrir la fiche d'un produit de maquillage
+| localhost:8000/visiteur/ficheProduit.php?id=2
+| Le titre est la teinte ("Sable doré") et le sous-titre le produit ("Bronzer crème"). "Choisir une teinte : Sable doré" et une pastille de couleur pour chaque teinte : Sable doré, Terre cuivrée, Brun profond
+| 
+| NT
+
+| FP-05
+| Avoir fait FP-04
+| Cliquer sur la teinte "Brun profond"
+| -
+| Titre "Brun profond" et disponibilité "Plus que 8 en stock" (stock de 8 sous le seuil de 15)
+| 
+| NT
+
+| FP-06
+| Aucun
+| Ouvrir la fiche d'une variante soldée
+| localhost:8000/visiteur/ficheProduit.php?id=3&variante=7
+| Badge "Soldes" sur la photo, prix "15,12 €", ancien prix "18,90 €" barré et "-20 %"
+| 
+| NT
+
+| FP-07
+| Fiche d'un produit avec plusieurs miniatures sous la grande photo
+| Cliquer sur une autre miniature
+| -
+| La grande photo est remplacée par celle de la miniature, qui est mise en évidence
+| 
+| NT
+
+| FP-08
+| Avoir fait FP-01
+| Cliquer sur "+" jusqu'à ce que la quantité ne bouge plus, puis sur "-" jusqu'en bas
+| -
+| La quantité s'arrête à 11 (stock de la variante 30 ml) et ne descend pas sous 1
+| 
+| NT
+
+| FP-09
+| Aucun
+| Demander dans l'adresse une variante en rupture
+| localhost:8000/visiteur/ficheProduit.php?id=15&variante=42
+| La variante en rupture n'est pas sélectionnée : la fiche affiche la variante 30 ml
+| 
+| NT
+
+| FP-10
+| Aucun
+| Ouvrir la fiche d'un produit qui n'existe pas
+| localhost:8000/visiteur/ficheProduit.php?id=999
+| "Produit introuvable" et un lien "Retour aux produits"
+| 
+| NT
+|===
+
+== Produits en rupture (US13)
+
+*Critères d'acceptation (backlog)* : mention "rupture" sur les produits et variantes sans stock ; ajout au panier impossible.
+
+*Responsable* : Ewen MENEZ
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| RU-01
+| Aucun
+| Ouvrir la fiche Eau de parfum Éveil
+| localhost:8000/visiteur/ficheProduit.php?id=11
+| La variante "50 ml (rupture)" est grisée, la variante 30 ml reste disponible et sélectionnée
+| 
+| NT
+
+| RU-02
+| Toutes les variantes d'Eau de parfum Ambre doux à 0 : page "Gérer les stocks" (ST-03) ou SQL
+| Ouvrir la catégorie Boisés et ambrés
+| `UPDATE Variante_Produit SET quantite = 0 WHERE id_article IN (41, 43);`
+| La carte Eau de parfum Ambre doux affiche "Hors Stock" à la place du prix
+| 
+| NT
+
+| RU-03
+| Avoir fait RU-02
+| Ouvrir la fiche Eau de parfum Ambre doux
+| localhost:8000/visiteur/ficheProduit.php?id=15
+| "Choisir une variante : aucune disponible", les 3 variantes sont grisées avec "(rupture)", disponibilité "Rupture de stock" et bouton grisé "Rupture de stock" qui ne peut pas être cliqué
+| 
+| NT
+
+| RU-04
+| Avoir fait RU-02
+| Remettre les stocks d'origine
+| `UPDATE Variante_Produit SET quantite = 11 WHERE id_article = 41; UPDATE Variante_Produit SET quantite = 29 WHERE id_article = 43;`
+| La fiche affiche de nouveau la variante 30 ml "En stock"
+| 
+| NT
+|===
+
+== Lots (US16)
+
+*Critères d'acceptation (backlog)* : fiche d'un lot avec ses produits ; prix du lot ; stock du lot calculé à partir du produit le plus limitant ; ajout du lot au panier.
+
+*Responsable* : Zainal-Malan MLANAO
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| LO-01
+| Filtre "Lots" appliqué (FI-03)
+| Cliquer sur "Voir Plus" sous Coffret Bonne mine
+| -
+| La fiche `ficheLot.php?id=102` s'affiche : "Lot · INNOSENS", titre "Coffret Bonne mine", description, prix "53,91 €" avec "59,90 €" barré et "-10 %", "En stock : 34 lots disponibles"
+| 
+| NT
+
+| LO-02
+| Avoir fait LO-01
+| Lire la partie "Dans ce lot"
+| -
+| 4 produits sans prix ni lien : Blush crème - Pêche, Bronzer crème - Sable doré, Highlighter - Or rose, Miroir de poche en bambou - Naturel. Chacun affiche "Quantité dans le lot : 1" et son stock
+| 
+| NT
+
+| LO-03
+| Aucun
+| Ouvrir la fiche du lot Kit Boucles définies
+| localhost:8000/visiteur/ficheLot.php?id=107
+| "En stock : 11 lots disponibles" : le stock du lot est celui de son produit le plus limitant (Bonnet de nuit en satin Sauge, 11 en stock)
+| 
+| NT
+
+| LO-04
+| Stock du Highlighter Or rose mis à 0 (ST-03 ou SQL)
+| Ouvrir la fiche du Coffret Bonne mine
+| `UPDATE Variante_Produit SET quantite = 0 WHERE id_article = 22;`
+| "Rupture de stock : un produit du lot n'est plus disponible", la ligne Highlighter affiche "Rupture de stock" et le bouton "Ajouter le lot au panier" est grisé. Remettre ensuite le stock à 34
+| 
+| NT
+
+| LO-05
+| Avoir fait LO-01
+| Choisir la quantité 2 et cliquer sur "Ajouter le lot au panier"
+| quantité 2
+| Message vert "Le produit a bien été ajouté à votre panier." avec "Voir mon panier". Dans le panier : "Coffret Bonne mine - Lot", 53,91 €, quantité 2, sous-total 107,82 €
+| 
+| NT
+
+| LO-06
+| Aucun
+| Ouvrir la fiche d'un lot qui n'existe pas
+| localhost:8000/visiteur/ficheLot.php?id=999
+| "Lot introuvable" et un lien "Retour aux produits"
+| 
+| NT
+|===
+
+== Avis et note moyenne (US17)
+
+*Critères d'acceptation (backlog)* : note moyenne en étoiles et nombre d'avis ; liste des avis avec la réponse de la boutique ; photos déposées par les clients ; avis masqués non affichés.
+
+*Responsable* : Zainal-Malan MLANAO
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| AV-01
+| Aucun
+| Ouvrir la fiche Eau de parfum Ambre doux et lire la note sous le titre
+| localhost:8000/visiteur/ficheProduit.php?id=15
+| 4 étoiles pleines (moyenne 3,5 arrondie) et "3,5/4 (2 avis)"
+| 
+| NT
+
+| AV-02
+| Avoir fait AV-01
+| Descendre à la partie "Avis des clients"
+| -
+| 2 avis, du plus récent au plus ancien : "Très bien" de Jade puis "Parfait" d'Anaïs. Chaque avis affiche ses étoiles, son titre, le prénom et la date, le texte et la "Réponse d'InnoSens" avec sa date
+| 
+| NT
+
+| AV-03
+| Avoir fait AV-02
+| Regarder les photos des clients, puis cliquer sur une photo
+| -
+| "Photos des clients" affiche 2 photos, et chaque photo est aussi sous son avis. Le clic ouvre la photo en grand dans un nouvel onglet
+| 
+| NT
+
+| AV-04
+| Aucun
+| Ouvrir la fiche d'un produit sans avis
+| localhost:8000/visiteur/ficheProduit.php?id=14
+| "Aucun avis pour le moment" sous le titre et dans la partie "Avis des clients", sans photothèque
+| 
+| NT
+
+| AV-05
+| Aucun
+| Ouvrir la fiche d'un produit dont l'avis n'a pas de titre
+| localhost:8000/visiteur/ficheProduit.php?id=2
+| L'avis s'affiche sans titre, avec 2 étoiles pleines sur 4, le prénom, la date, le texte et ses 2 photos
+| 
+| NT
+
+| AV-06
+| Avis 22 masqué en SQL
+| Ouvrir la fiche Eau de parfum Ambre doux
+| `UPDATE Avis SET masque = TRUE WHERE id_avis = 22;`
+| "3,0/4 (1 avis)" : l'avis "Parfait" et sa photo n'apparaissent plus. Remettre ensuite `masque = FALSE`
+| 
+| NT
+|===
+
+== Panier (US22 et US23)
+
+*Critères d'acceptation (backlog)* : ajout d'un produit au panier depuis sa fiche ; quantité limitée au stock ; modification et suppression d'une ligne ; total du panier ; connexion demandée pour commander.
+
+*Responsable* : Sacha AYME
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| PA-01
+| Panier vide
+| Ouvrir le panier
+| localhost:8000/visiteur/panier.php
+| "Mon panier", "Votre panier est vide." et le bouton "Voir le catalogue"
+| 
+| NT
+
+| PA-02
+| Fiche Eau de parfum Ambre doux, variante 30 ml (FP-01)
+| Choisir la quantité 2 et cliquer sur "Ajouter au panier"
+| quantité 2
+| Retour sur la fiche avec le message vert "Le produit a bien été ajouté à votre panier." et le bouton "Voir mon panier"
+| 
+| NT
+
+| PA-03
+| Avoir fait PA-02
+| Cliquer sur "Voir mon panier"
+| -
+| Ligne "Eau de parfum Ambre doux - 30 ml", prix unitaire 39,90 €, quantité 2, sous-total 79,80 € et "Total : 79,80 €"
+| 
+| NT
+
+| PA-04
+| Avoir fait PA-02
+| Sur la fiche, ajouter encore 10 flacons de la même variante
+| quantité 10
+| Message "L'article a été ajouté (quantité limitée au stock disponible)." et quantité 11 dans le panier (stock de la variante)
+| 
+| NT
+
+| PA-05
+| Panier de PA-03
+| Ajouter un produit soldé
+| localhost:8000/visiteur/ficheProduit.php?id=3&variante=7, quantité 1
+| Nouvelle ligne avec "18,90 €" barré et 15,12 €. Le total est la somme des sous-totaux (94,92 €)
+| 
+| NT
+
+| PA-06
+| Panier de PA-03
+| Mettre la quantité à 3 et cliquer sur "OK"
+| 3
+| Message "Quantité mise à jour." et sous-total 119,70 €
+| 
+| NT
+
+| PA-07
+| Panier de PA-03
+| Mettre une quantité supérieure au stock et cliquer sur "OK"
+| 50
+| Message rouge "La quantité a été ajustée au stock disponible (11)." et quantité 11
+| 
+| NT
+
+| PA-08
+| Panier de PA-03
+| Mettre la quantité à 0 et cliquer sur "OK"
+| 0
+| Message "L'article a été retiré du panier." et la ligne disparaît
+| 
+| NT
+
+| PA-09
+| Panier de PA-03
+| Cliquer sur "Supprimer" sur la ligne
+| -
+| Message "L'article a été supprimé du panier." et la ligne disparaît
+| 
+| NT
+
+| PA-10
+| Panier avec au moins deux lignes
+| Cliquer sur "Vider le panier"
+| -
+| Message "Le panier a été vidé." puis "Votre panier est vide."
+| 
+| NT
+
+| PA-11
+| Ne pas être connecté, panier non vide
+| Regarder le bas du panier
+| -
+| Boutons "Se connecter" et "Créer un compte pour commander", pas de bouton "Valider mon panier"
+| 
+| NT
+
+| PA-12
+| Avoir fait PA-11
+| Se connecter (CO-02), puis rouvrir le panier
+| recette@innosens.fr / Recette2026
+| Les articles ajoutés avant la connexion sont toujours là et le bouton "Valider mon panier" s'affiche
+| 
+| NT
+
+| PA-13
+| Panier avec 5 flacons d'Ambre doux 30 ml, puis stock de la variante mis à 2 (ST-03 ou SQL)
+| Recharger le panier
+| `UPDATE Variante_Produit SET quantite = 2 WHERE id_article = 41;`
+| "Stock max : 2" en rouge sur la ligne, message "Une quantité dépasse le stock disponible. Modifiez votre panier avant de continuer." et pas de bouton "Valider mon panier". Remettre ensuite le stock à 11
+| 
+| NT
+|===
+
+== Commande, paiement et historique (US24, US27 et US30)
+
+*Critères d'acceptation (backlog)* : validation du panier avec choix des adresses de livraison et de facturation ; commande enregistrée au statut devis et stock décrémenté (US24) ; choix du mode de paiement et enregistrement du règlement (US27) ; liste et détail des commandes du client (US30).
+
+*Responsable* : Sacha AYME
+
+*Prérequis commun* : être connecté avec le compte de recette (CO-02).
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| CM-01
+| Aucune commande passée
+| Ouvrir l'historique des commandes
+| localhost:8000/client/historiqueCommandes.php
+| "Mes commandes" et "Vous n'avez pas encore passé de commande."
+| 
+| NT
+
+| CM-02
+| Ne pas être connecté
+| Ouvrir directement la validation de commande
+| localhost:8000/client/validationCommande.php
+| Retour sur la page de connexion avec "Veuillez vous connecter."
+| 
+| NT
+
+| CM-03
+| Panier : 2 flacons d'Ambre doux 30 ml (PA-03)
+| Cliquer sur "Valider mon panier"
+| -
+| Page "Valider ma commande" : articles, "Total : 79,80 €", listes "Adresse de livraison" et "Adresse de facturation" avec "12 rue des Lilas, 31100 Toulouse", lien "Gérer mes adresses" et bouton "Valider ma commande" actif
+| 
+| NT
+
+| CM-04
+| Avoir fait CM-03
+| Cliquer sur "Valider ma commande"
+| -
+| Page "Merci, votre commande est enregistrée" avec le numéro, la date, "Statut : devis", les deux adresses, les articles et le total. Le panier est vide
+| 
+| NT
+
+| CM-05
+| Avoir fait CM-04
+| Dans le client MariaDB, chercher la commande et ses lignes
+| `SELECT c.statut_commande, c.montant_total, lc.id_article, lc.quantite_commandee FROM Commande c JOIN Ligne_Commande lc ON lc.id_commande = c.id_commande JOIN Client cl ON cl.id_client = c.id_client WHERE cl.email = 'recette@innosens.fr';`
+| Une ligne : statut devis, montant 79.80, article 41, quantité 2
+| 
+| NT
+
+| CM-06
+| Avoir fait CM-04
+| Vérifier le stock de la variante commandée
+| `SELECT quantite FROM Variante_Produit WHERE id_article = 41;`
+| 9 (11 moins les 2 flacons commandés)
+| 
+| NT
+
+| CM-07
+| Avoir fait CM-04
+| Cliquer sur "Procéder au paiement"
+| -
+| Page "Paiement de la commande #..." avec "Statut actuel : devis", le montant à régler et les modes Carte bancaire (CB), PayPal et Virement bancaire
+| 
+| NT
+
+| CM-08
+| Avoir fait CM-07
+| Cliquer sur "Valider le paiement" sans choisir de mode
+| -
+| Le navigateur bloque l'envoi et demande de choisir une option
+| 
+| NT
+
+| CM-09
+| Avoir fait CM-07
+| Choisir "Carte bancaire (CB)" et valider le paiement
+| CB
+| Page de confirmation avec "Statut : réglée". En base, un règlement "validé", méthode CB, avec une référence qui commence par TRX-
+| 
+| NT
+
+| CM-10
+| Nouvelle commande au statut devis (CM-03 et CM-04)
+| Payer par virement
+| Virement bancaire
+| La commande reste au statut "devis". En base, un règlement "en attente", sans référence
+| 
+| NT
+
+| CM-11
+| Aucun
+| Ouvrir le paiement d'une commande d'un autre client
+| localhost:8000/client/paiement.php?id_commande=1
+| Retour sur "Mes commandes" : un client ne peut pas payer la commande d'un autre
+| 
+| NT
+
+| CM-12
+| Avoir fait CM-09
+| Ouvrir l'historique des commandes
+| localhost:8000/client/historiqueCommandes.php
+| La commande s'affiche avec son numéro, sa date, son statut, ses articles, les frais de livraison et le total
+| 
+| NT
+
+| CM-13
+| Panier : Coffret Bonne mine (LO-05)
+| Cliquer sur "Valider mon panier"
+| -
+| Le coffret apparaît dans le récapitulatif de la commande avec son prix
+| 
+| NT
+
+| CM-14
+| Avoir fait CM-12
+| Ouvrir le détail d'une commande (US30.2)
+| localhost:8000/client/detailCommande.php
+| Le détail de la commande s'affiche
+| 
+| NT
+
+| CM-15
+| Commande impayée du client (US24.3)
+| Ouvrir la validation de commande
+| -
+| Message "Vous avez un ou plusieurs impayés en cours : la validation de commande est bloquée tant que la situation n'est pas régularisée." et bouton grisé
+| 
+| NT
+|===
+
+[NOTE]
+====
+* CM-04 à CM-06 : dans `traitCommande.php`, les variables `$idLivraison`, `$idFacturation` et `$idClient` sont utilisées sans être définies, et la boucle d'insertion parcourt `$lignes` (vide) au lieu de `$lignesAInserer`. La redirection vers `confirmationCommande.php` ne transmet pas non plus l'identifiant de la commande. Ces tests risquent d'être KO.
+* CM-13 : `validationCommande.php` ne lit que la table `Variante_Produit`, les lots du panier ne sont donc pas repris.
+* CM-14 : `detailCommande.php` ne contient encore que l'en-tête (US30.2 en cours).
+* CM-15 : le code cherche le statut `impaye`, que la contrainte CHECK de la table `Commande` n'autorise pas (devis, réglée, expédiée, livrée). Le test ne peut pas être préparé tant que la règle des impayés n'est pas revue avec la fonction `nbImpayesClient` de la base.
+====
+
+== Connexion administrateur (US35)
+
+*Critères d'acceptation (backlog)* : connexion de l'administrateur avec son e-mail et son mot de passe ; message si identifiants incorrects ; pages du back-office protégées ; déconnexion.
+
+*Responsable* : Uriel DEGRUGILLIER
+
+Les pages du dossier `Administrateur` commencent par `include/verifConnexionAdmin.php`, qui renvoie vers la connexion administrateur si aucun administrateur n'est connecté.
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| AD-01
+| Aucun
+| Ouvrir la page de connexion administrateur
+| localhost:8000/formConnexionAdmin.php
+| Le formulaire "Connexion Administrateur" s'affiche avec les champs e-mail et mot de passe et le bouton "Se connecter"
+| 
+| NT
+
+| AD-02
+| Base rechargée avec le compte administrateur
+| Saisir les identifiants et cliquer sur "Se connecter"
+| admin@innosens.fr / Admin2026
+| Arrivée sur le tableau de bord (`Administrateur/tableauBordAdmin.php`) avec "Bienvenue, Test !", le lien "Gérer les stocks" et le lien "Déconnexion"
+| 
+| NT
+
+| AD-03
+| Page de connexion administrateur ouverte
+| Saisir un mauvais mot de passe et se connecter
+| admin@innosens.fr / admin2026
+| Retour sur la page de connexion administrateur avec le message rouge "Le mot de passe ou l'email est incorrect."
+| 
+| NT
+
+| AD-04
+| Page de connexion administrateur ouverte
+| Se connecter avec le compte d'un client
+| recette@innosens.fr / Recette2026
+| Même message que AD-03 : un compte client ne donne pas accès au back-office
+| 
+| NT
+
+| AD-05
+| Aucun
+| Ouvrir directement l'adresse de la page de traitement
+| localhost:8000/traitConnexionAdmin.php
+| Retour sur la page de connexion administrateur avec le message "Erreur d'identification... Recommencez"
+| 
+| NT
+
+| AD-06
+| Aucun administrateur connecté
+| Ouvrir directement une page du back-office
+| localhost:8000/Administrateur/gestionSttocks.php
+| Retour sur la page de connexion administrateur avec le message "Veuillez vous connecter."
+| 
+| NT
+
+| AD-07
+| Être connecté en tant que client (CO-02), pas en administrateur
+| Ouvrir directement le tableau de bord
+| localhost:8000/Administrateur/tableauBordAdmin.php
+| Même résultat que AD-06 : la session d'un client ne donne pas accès au back-office
+| 
+| NT
+
+| AD-08
+| Être connecté en administrateur (AD-02)
+| Cliquer sur "Déconnexion", puis ouvrir le tableau de bord
+| localhost:8000/Administrateur/tableauBordAdmin.php
+| Retour sur la page de connexion administrateur après la déconnexion. L'ouverture du tableau de bord renvoie vers la connexion avec "Veuillez vous connecter."
+| 
+| NT
+|===
+
+
+== Gestion des stocks (US37)
+
+*Critères d'acceptation (backlog)* : tableau des stocks de toutes les variantes ; alerte quand le stock passe sous le stock minimum ; mise à jour du stock et du stock minimum par l'administrateur.
+
+*Responsable* : Uriel DEGRUGILLIER
+
+*Prérequis commun* : être connecté en administrateur (AD-02).
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| ST-01
+| Aucun
+| Sur le tableau de bord, cliquer sur "Gérer les stocks"
+| -
+| Page "Gestion des stocks" : tableau des 99 variantes triées par produit, colonnes Produit, Variante, Stock actuel, Stock minimum et État, et message jaune "7 variante(s) sous le stock minimum : pensez au réapprovisionnement."
+| 
+| NT
+
+| ST-02
+| Avoir fait ST-01
+| Repérer trois lignes
+| Eau de parfum Ambre doux 50 ml, Bronzer crème Brun profond, Eau de parfum Santal 30 ml
+| Ambre doux 50 ml : stock 0, badge rouge "Rupture", ligne en rouge. Brun profond : 8 pour un minimum de 15, badge jaune "Sous le minimum", ligne en rouge. Santal 30 ml : badge vert "OK"
+| 
+| NT
+
+| ST-03
+| Avoir fait ST-01
+| Sur la ligne Eau de parfum Santal 30 ml, saisir un stock sous le minimum et cliquer sur "Enregistrer"
+| Stock actuel 2, Stock minimum 10
+| Message vert "Le stock de la variante 30 ml a bien été mis à jour.", badge "Sous le minimum" sur la ligne et message jaune qui passe à 8 variantes
+| 
+| NT
+
+| ST-04
+| Avoir fait ST-03
+| Ouvrir la fiche Eau de parfum Santal, variante 30 ml
+| localhost:8000/visiteur/ficheProduit.php?id=14
+| Disponibilité "Plus que 2 en stock" : la fiche utilise le nouveau stock
+| 
+| NT
+
+| ST-05
+| Avoir fait ST-01
+| Saisir un stock négatif et cliquer sur "Enregistrer"
+| -3
+| Le navigateur bloque l'envoi avec "La valeur doit être supérieure ou égale à 0."
+| 
+| NT
+
+| ST-06
+| Avoir fait ST-01
+| Avec les outils de développement, retirer l'attribut `min` du champ, saisir un stock négatif et enregistrer
+| -3
+| Message rouge "Le stock et le stock minimum doivent être des nombres entiers supérieurs ou égaux à 0." et stock inchangé : le contrôle est aussi fait côté serveur
+| 
+| NT
+
+| ST-07
+| Avoir fait ST-01
+| Vider le champ du stock minimum et cliquer sur "Enregistrer"
+| champ vide
+| Le navigateur bloque l'envoi et indique que le champ est obligatoire
+| 
+| NT
+
+| ST-08
+| Être connecté en administrateur
+| Ouvrir directement la page de traitement
+| localhost:8000/Administrateur/traitStocks.php
+| Retour sur la gestion des stocks avec le message "Erreur lors de l'envoi du formulaire."
+| 
+| NT
+
+| ST-09
+| Avoir fait ST-03
+| Remettre le stock d'origine de la ligne Santal 30 ml
+| Stock actuel 130, Stock minimum 5
+| Message de confirmation et badge "OK". Le message jaune revient à 7 variantes
+| 
+| NT
+|===
+
+== Mes informations et sécurité (US04)
+
+*Critères d'acceptation (backlog)* : consultation et modification du nom, du prénom, de l'e-mail et du téléphone ; contrôle des champs et e-mail unique ; changement du mot de passe avec vérification de l'ancien et règles de sécurité.
+
+*Responsable* : Uriel DEGRUGILLIER
+
+*Prérequis commun* : être connecté avec le compte de recette (CO-02). Ces tests sont à dérouler en dernier (voir l'environnement de test).
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| MI-01
+| Aucun
+| Sur l'espace client, cliquer sur "Mes informations et sécurité"
+| -
+| Partie "Mes informations" avec le formulaire prérempli (Recette, Jean, recette@innosens.fr, téléphone vide) et partie "Sécurité" avec les trois champs de mot de passe
+| 
+| NT
+
+| MI-02
+| Avoir fait MI-01
+| Saisir un téléphone et cliquer sur "Enregistrer"
+| 0612345678
+| Message vert "Vos informations ont bien été modifiées." et le téléphone reste affiché après rechargement de la page
+| 
+| NT
+
+| MI-03
+| Avoir fait MI-01
+| Saisir un nom avec un chiffre et enregistrer
+| Recette2
+| Message rouge "Le nom doit être composé de 1 à 50 lettres (sans accent)." et nom inchangé en base
+| 
+| NT
+
+| MI-04
+| Avoir fait MI-01
+| Saisir un téléphone de 9 chiffres et enregistrer
+| 061234567
+| Message "Le numéro doit se composer d'uniquement 10 chiffres."
+| 
+| NT
+
+| MI-05
+| Avoir fait MI-01
+| Saisir l'e-mail d'un autre client et enregistrer
+| camille.martin@exemple.fr
+| Message "Cet e-mail est déjà utilisé par un autre compte."
+| 
+| NT
+
+| MI-06
+| Avoir fait MI-01
+| Changer l'e-mail, se déconnecter et se reconnecter avec le nouvel e-mail, puis remettre l'ancien
+| recette2@innosens.fr / Recette2026
+| Message de confirmation, la connexion fonctionne avec le nouvel e-mail, puis l'ancien e-mail est remis sans erreur
+| 
+| NT
+
+| MI-07
+| Avoir fait MI-01
+| Dans "Sécurité", saisir un mauvais mot de passe actuel
+| Faux2026! / Recette2027! / Recette2027!
+| Message rouge "Le mot de passe actuel est incorrect." dans la partie Sécurité
+| 
+| NT
+
+| MI-08
+| Avoir fait MI-01
+| Saisir un nouveau mot de passe trop simple
+| Recette2026 / recette / recette
+| Message "Le nouveau mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial."
+| 
+| NT
+
+| MI-09
+| Avoir fait MI-01
+| Saisir deux nouveaux mots de passe différents
+| Recette2026 / Recette2027! / Recette2028!
+| Message "Les deux nouveaux mots de passe ne correspondent pas."
+| 
+| NT
+
+| MI-10
+| Avoir fait MI-01
+| Changer le mot de passe, se déconnecter, puis se connecter avec l'ancien puis avec le nouveau
+| Recette2026 / Recette2027! / Recette2027!
+| Message vert "Votre mot de passe a bien été modifié.". La connexion avec Recette2026 est refusée, celle avec Recette2027! fonctionne
+| 
+| NT
+
+| MI-11
+| Ne pas être connecté
+| Ouvrir directement la page
+| localhost:8000/client/mesInformations.php
+| Retour sur la page de connexion avec "Veuillez vous connecter."
+| 
+| NT
+|===
+
+== Gérer ses adresses (US26)
+
+*Critères d'acceptation (backlog)* : liste des adresses du client ; ajout, modification et suppression d'une adresse ; contrôle des champs ; une adresse utilisée par une commande en cours ne peut pas être supprimée.
+
+*Responsable* : Uriel DEGRUGILLIER
+
+*Prérequis commun* : être connecté avec le compte de recette (CO-02), qui a l'adresse créée par IN-01.
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| AR-01
+| Aucun
+| Sur l'espace client, cliquer sur "Mes adresses"
+| -
+| Page "Mes adresses" avec l'adresse 12 rue des Lilas, 31100 Toulouse, France, ses boutons "Modifier" et "Supprimer", et le bouton "Ajouter une adresse"
+| 
+| NT
+
+| AR-02
+| Avoir fait AR-01
+| Cliquer sur "Ajouter une adresse", remplir le formulaire et enregistrer
+| 5 allee des Pins / Bat B / 31500 / Toulouse / France
+| Retour sur "Mes adresses" avec le message vert "L'adresse a bien été ajoutée." et deux adresses dans la liste
+| 
+| NT
+
+| AR-03
+| Formulaire "Ajouter une adresse" ouvert
+| Saisir une ville avec un tiret
+| Saint-Orens
+| Message "La ville doit être composée de 1 à 50 lettres (sans accent) ou espaces."
+| 
+| NT
+
+| AR-04
+| Formulaire "Ajouter une adresse" ouvert
+| Saisir un code postal avec une lettre
+| 31A00
+| Message "Le code postal doit se constituer de 1 à 10 chiffres."
+| 
+| NT
+
+| AR-05
+| Avoir fait AR-02
+| Cliquer sur "Modifier" sous la nouvelle adresse, changer le code postal et enregistrer
+| 31200
+| Formulaire "Modifier une adresse" prérempli, puis message "L'adresse a bien été modifiée." et code postal 31200 dans la liste
+| 
+| NT
+
+| AR-06
+| Aucun
+| Ouvrir la modification d'une adresse d'un autre client
+| localhost:8000/client/formAdresse.php?id=1
+| Retour sur "Mes adresses" avec le message rouge "Adresse introuvable."
+| 
+| NT
+
+| AR-07
+| Avoir fait AR-02
+| Cliquer sur "Supprimer" sous la nouvelle adresse et confirmer
+| -
+| Une fenêtre demande confirmation, puis message "L'adresse a bien été supprimée." et l'adresse disparaît
+| 
+| NT
+
+| AR-08
+| Commande au statut devis avec l'adresse 12 rue des Lilas (CM-04)
+| Cliquer sur "Supprimer" sous cette adresse et confirmer
+| -
+| Message rouge "Cette adresse est utilisée par une commande en cours : elle ne pourra être supprimée qu'après la livraison." et l'adresse reste dans la liste
+| 
+| NT
+|===
+
+== Bandeau de cookies (US05)
+
+*Critères d'acceptation (backlog)* : bandeau à la première visite avec Accepter, Refuser et Personnaliser ; aucun cookie non essentiel avant le consentement ; choix mémorisé ; choix modifiable à tout moment.
+
+*Responsable* : Uriel DEGRUGILLIER
+
+*Prérequis commun* : cookies du site supprimés avant chaque test, sauf indication contraire. Les cookies se lisent dans les outils de développement (F12), onglet Application, Cookies.
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| CK-01
+| Aucun
+| Ouvrir le site
+| localhost:8000
+| Un bandeau s'affiche en bas de la page avec le texte sur les cookies et les boutons "Accepter", "Refuser" et "Personnaliser"
+| 
+| NT
+
+| CK-02
+| Avoir fait CK-01
+| Cliquer sur "Personnaliser"
+| -
+| Le bandeau s'agrandit avec "Cookies essentiels (toujours actifs)" coché et grisé, les cases Préférences et Statistiques, et le bouton "Enregistrer mes choix"
+| 
+| NT
+
+| CK-03
+| Avoir fait CK-01
+| Cliquer sur "Accepter", puis changer de page
+| -
+| Le bandeau disparaît et ne revient pas. Le cookie `consentement_cookies` contient preferences 1 et statistiques 1 et expire dans 6 mois
+| 
+| NT
+
+| CK-04
+| Avoir fait CK-01
+| Cliquer sur "Refuser"
+| -
+| Le bandeau disparaît. Le cookie `consentement_cookies` contient preferences 0 et statistiques 0
+| 
+| NT
+
+| CK-05
+| Avoir fait CK-04
+| Se connecter en cochant "Se souvenir de moi"
+| recette@innosens.fr / Recette2026
+| Seuls les cookies `PHPSESSID` et `consentement_cookies` sont présents : aucun cookie `email`
+| 
+| NT
+
+| CK-06
+| Avoir fait CK-02
+| Cocher seulement "Préférences" et cliquer sur "Enregistrer mes choix"
+| -
+| Le bandeau disparaît. Le cookie `consentement_cookies` contient preferences 1 et statistiques 0
+| 
+| NT
+
+| CK-07
+| Cookie `email` présent (CO-09)
+| Cliquer sur "Gérer mes cookies" dans le pied de page, puis sur "Refuser"
+| -
+| Le bandeau réapparaît avec les choix actuels cochés. Après "Refuser", le cookie `email` est supprimé
+| 
+| NT
+
+| CK-08
+| Avoir fait CK-01
+| Ouvrir une catégorie (CA-03), puis cliquer sur "Accepter"
+| -
+| Retour sur la même page (`catalogue.php?id_cat=16`) et non sur l'accueil
+| 
+| NT
+
+| CK-09
+| Avoir fait CK-01
+| Avec les outils de développement, remplacer la valeur du champ caché `retour` par une adresse externe, puis cliquer sur "Accepter"
+| https://exemple.com
+| Le visiteur reste sur le site (redirection vers la racine) : le retour n'accepte que les pages du site
+| 
+| NT
+|===
