@@ -365,9 +365,15 @@ require_once(__DIR__ . '/../include/header.php');
         </div>
     </div>
     <!-- Avis des clients -->
-    <section class="avis-clients">
+    <section class="avis-clients" id="avis">
         <h2>Avis des clients</h2>
         <?php
+            // Message de confirmation après le dépôt d'un avis
+            if (isset($_SESSION['msgAvis'])) {
+                echo '<div class="alert alert-success">' . verifieTexte($_SESSION['msgAvis']) . '</div>';
+                unset($_SESSION['msgAvis']);
+            }
+
             // La photothèque : toutes les photos des clients
             if (count($photosAvis) > 0) {
                 echo '<h3>Photos des clients</h3>';
