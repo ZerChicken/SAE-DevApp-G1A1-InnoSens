@@ -144,7 +144,7 @@ Note : les livrables ont pour date le vendredi quand le rendu est demandé le we
 | 16/12/2026 9h30 | Python : Contrôle sur table (QCM et questions ouvertes) | _passé_
 | 16/12/2026 | Gestion de projet : Suivi de projet, évaluation des dépôts Github/backlog/documentation/tests/release | link:documents/Documentation_Technique/V2/Documentation_Technique_InnoSens.adoc[Documentation technique], link:documents/Documentation_Utilisateur/V1/Documentation_Utilisateur_Admin_InnoSens.adoc[Documentation utilisateur (admin)], link:documents/cahier_de_recettes/V2/Cahier_de_recettes_InnoSens.adoc[Cahier de recettes], link:https://github.com/ZerChicken/SAE-DevApp-G1A1-InnoSens/releases/tag/Sprint2[Release v0.2.0]
 | 16/12/26 23h | PHP : code et trace d'exécution pour pages des US prioritaires (avec requêtes préparées) |  link:documents/Livrables_PHP/G1A1_InnoSens_-_US_prioritaires_S50.pdf[User Stories Prioritaires]
-| 20/12/26 23h | PHP : cahier recette + code et trace exécution pour appel Proc. Stock BD depuis PHP, gestion en PHP des exceptions SQL, code PHP restant |
+| 23/12/26 23h | PHP : cahier recette + code et trace exécution pour appel Proc. Stock BD depuis PHP, gestion en PHP des exceptions SQL, code PHP restant |
 | 04-08/01/2027 : créneau EdT | PHP : évaluation du site web |
 | 08/01/2027 | Gestion de projet : Suivi de projet, évaluation des dépôts Github/backlog/documentation/tests/release |
 | 08/01/2027 | CR de réunion avec analyse du Sprint passé chaque Sprint et post-mortem : une note commune /20 |
