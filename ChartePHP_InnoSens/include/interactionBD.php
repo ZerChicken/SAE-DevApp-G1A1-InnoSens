@@ -141,6 +141,45 @@ function BD_appliquer_filtre_nouveautes($conn, $produits) {
 }
 
 /**
+ * Renvoie la liste de produits triée par prix, les produits sans prix à la fin
+ * @author Ewen
+ */
+function BD_appliquer_tri_prix($conn, $produits, $ordre) {
+    usort($produits, function ($a, $b) use ($ordre) {
+        if ($a['prix_min'] === null || $b['prix_min'] === null) {
+            return ($a['prix_min'] === null) <=> ($b['prix_min'] === null);
+        }
+        $res = (float) $a['prix_min'] <=> (float) $b['prix_min'];
+        return ($ordre === 'desc') ? -$res : $res;
+    });
+    return $produits;
+}
+
+/**
+ * Renvoie la liste de produits triée par note moyenne, les produits sans avis à la fin
+ * @author Ewen
+ */
+function BD_appliquer_tri_note($conn, $produits, $ordre) {
+    $stmt = $conn->prepare("SELECT id_type_produit, AVG(note) AS moyenne
+                            FROM Avis
+                            WHERE masque = FALSE
+                            GROUP BY id_type_produit");
+    $stmt->execute();
+    $notes = array_column($stmt->fetchAll(), 'moyenne', 'id_type_produit');
+
+    usort($produits, function ($a, $b) use ($notes, $ordre) {
+        $noteA = $notes[$a['id_type_produit']] ?? null;
+        $noteB = $notes[$b['id_type_produit']] ?? null;
+        if ($noteA === null || $noteB === null) {
+            return ($noteA === null) <=> ($noteB === null);
+        }
+        $res = (float) $noteA <=> (float) $noteB;
+        return ($ordre === 'desc') ? -$res : $res;
+    });
+    return $produits;
+}
+
+/**
 * Renvoie uniquement les lots
 * @author Ewen
  */
