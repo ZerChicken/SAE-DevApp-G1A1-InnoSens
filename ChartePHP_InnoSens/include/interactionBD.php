@@ -279,5 +279,31 @@ function BD_fil_ariane($conn, $idcategorie) {
     return array_reverse($chemin);
 }
 
+/** Vérifie si la connexion est valide.
+ *  Le mail est vérifié comme existant dans la base
+ *  la validité du mot de passe est vérifié une fois haché
+ * @author Ewen
+ */
+function BD_connexion_valide($conn,$mailsaisi, $mdpsaisi): bool{
+    $req = $conn->prepare('SELECT email, mdp_hashe FROM Client WHERE email = :email');
+    $req->execute([':email' => $mailsaisi]);
+    $client = $req->fetch();
+
+    $emailtrouve = !empty($client['email']);
+    $mdpcorrect = password_verify($mdpsaisi, $client['mdp_hashe']);
+
+    return $emailtrouve && $mdpcorrect;
+}
+
+/**Récupère les informations stockées dans la BD sur le client
+ * 
+ * @author Ewen 
+ */
+function BD_recuperer_infos_client($conn, $email){
+    $stmt = $conn->prepare("SELECT * FROM Client WHERE email = ?");
+    $stmt -> execute([$email]);
+    $client = $stmt->fetch();
+    return $client;
+}
 
 ?>

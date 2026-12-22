@@ -2,16 +2,16 @@
 session_start();
 require_once('./include/connectBd.php');
 require_once('./include/cookies.php');
+require_once('./include/connectBd.php');
+require_once('./include/interactionBD.php');
 
 function stocker_infos_clients_dans_session($conn, $email){
-    $stmt = $conn->prepare("SELECT * FROM Client WHERE email = ?");
-    $stmt -> execute([$email]);
-    $res = $stmt->fetch();
+    $client = BD_recuperer_infos_client($conn, $email);
 
-    $_SESSION["nom"] = $res['nom'];
-    $_SESSION["prenom"] = $res['prenom'];
-    $_SESSION["email"] = $res['email'];
-    $_SESSION["telephone"] = $res['telephone'];
+    $_SESSION["nom"] = $client['nom'];
+    $_SESSION["prenom"] = $client['prenom'];
+    $_SESSION["email"] = $client['email'];
+    $_SESSION["telephone"] = $client['telephone'];
 }
 
 if (isset($_POST['Valider'])) {
@@ -19,12 +19,11 @@ if (isset($_POST['Valider'])) {
     $mdp  = $_POST['mdp'];
 
     if (!empty($mail) && !empty($mdp)) {
-        $req = $conn->prepare('SELECT email, mdp_hashe FROM Client WHERE email = :email');
-        $req->execute([':email' => $mail]);
-        $client = $req->fetch();
-        if (!empty($client['email']) && password_verify($mdp, $client['mdp_hashe'])) {
+        $connexion_validee = BD_connexion_valide($conn, $mail, $mdp);
+        if ($connexion_validee) {
             session_regenerate_id(true);
             stocker_infos_clients_dans_session($conn, $mail);
+
             // Cookie de préférence : déposé uniquement si le visiteur a accepté les cookies de préférences (US05)
             if (isset($_POST['SeSouvenir']) && cookieAccepte('preferences')) {
                 setcookie("email", $mail, time() + 30*24*3600);    // valide 30j
