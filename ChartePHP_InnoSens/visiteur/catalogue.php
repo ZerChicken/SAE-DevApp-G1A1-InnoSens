@@ -40,6 +40,9 @@ if (!empty($_POST)){
     }
 }
 
+// --- APPLICATION DES TRIS SUR LES PRODUITS --- 
+
+
 echo '<main role="main" class="container py-4 flex-grow-1">';
 
 // --- Fil d'Ariane ---
