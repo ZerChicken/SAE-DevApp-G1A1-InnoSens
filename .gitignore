@@ -430,3 +430,7 @@ mariadb/
 
 # Photos envoyées par les clients avec leurs avis
 ChartePHP_InnoSens/images/avis/
+
+# Tests unitaires : PHPUnit (a telecharger, voir README) et son cache
+phpunit.phar
+.phpunit.cache/
