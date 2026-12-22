@@ -1,0 +1,22 @@
+= Documentation utilisateur - Site InnoSens
+:toc: macro
+:toc-title: Sommaire
+:sectnums:
+
+*Groupe G1A1* - IUT de Blagnac, BUT Informatique 2e année - SAE S3.A.01
+
+*Destinataires* : visiteurs et clients du site
+
+toc::[]
+
+== Trier les produits
+
+Sur la page "Nos produits" ou dans une catégorie, la liste située au-dessus des produits, à droite, permet de les trier :
+
+* *Aucun tri* : ordre alphabétique (choix par défaut) ;
+* *Prix* : du moins cher au plus cher ;
+* *Note* : de la moins bien notée à la mieux notée. Les produits sans avis sont placés à la fin.
+
+La flèche à côté de la liste inverse l'ordre : ∧ pour croissant, ∨ pour décroissant.
+
+Le tri conserve la catégorie, la recherche et les filtres choisis. Avec le filtre "Lots", le tri par note est sans effet.
