@@ -18,7 +18,7 @@
 | Version | Date | Modifications
 | V1 | 03/12/2026 | Création : méthode, environnement, recette de la connexion client (US02.1 et mémorisation de l'identifiant)
 | V2 | 14/12/2026 | Connexion client mise à jour pour la base de données, ajout de l'inscription (US01.1), de la navigation, de la déconnexion, de l'accès aux pages protégées et de la connexion administrateur
-| V3 | 17/12/2026 | Ajout des fonctionnalités du sprint 3 : catégories, filtres, recherche, fiche produit et variantes, rupture, lots, avis, panier, commande et paiement, connexion administrateur, gestion des stocks, mes informations, adresses et bandeau de cookies. Environnement mis à jour (base rechargée avec `reconstruire_bd.bat`), navigation mise à jour pour le nouveau menu
+| V3 | 17/12/2026 | Ajout des fonctionnalités du sprint 3 : catégories, filtres, recherche, fiche produit et variantes, rupture, lots, avis, panier, commande et paiement, connexion administrateur, gestion des stocks, mes informations, adresses, bandeau de cookies et tri des résultats. Environnement mis à jour (base rechargée avec `reconstruire_bd.bat`), navigation mise à jour pour le nouveau menu
 |===
 
 toc::[]
@@ -85,6 +85,7 @@ Les quantités en stock données dans les tests sont celles du jeu de données d
 | Navigation par catégories (US08) | Ewen | 9 | 0 | 0 | 9
 | Filtres du catalogue (US11 et US10) | Ewen | 10 | 0 | 0 | 10
 | Recherche par mot-clé (US09) | Ewen | 7 | 0 | 0 | 7
+| Tri des résultats (US12) | Ewen | 9 | 9 | 0 | 0
 | Fiche produit et variantes (US14 et US15) | Malan | 10 | 0 | 0 | 10
 | Produits en rupture (US13) | Ewen | 4 | 0 | 0 | 4
 | Lots (US16) | Malan | 6 | 0 | 0 | 6
@@ -96,7 +97,7 @@ Les quantités en stock données dans les tests sont celles du jeu de données d
 | Mes informations et sécurité (US04) | Uriel | 11 | 0 | 0 | 11
 | Gérer ses adresses (US26) | Uriel | 8 | 0 | 0 | 8
 | Bandeau de cookies (US05) | Uriel | 9 | 0 | 0 | 9
-| *Total* | | *161* | *36* | *0* | *125*
+| *Total* | | *170* | *45* | *0* | *125*
 |===
 
 
@@ -738,6 +739,140 @@ CA-08 : les coffrets sont rattachés aux catégories par la table `Categorie_Lot
 [NOTE]
 ====
 RE-05 et RE-06 : dans `BD_appliquer_filtre_recherche`, la deuxième boucle relit `nom_produit` au lieu de la description, et le mot saisi est placé tel quel dans l'expression régulière. Ces deux tests risquent d'être KO.
+====
+
+== Tri des résultats (US12)
+
+*Critères d'acceptation (backlog)* : tri par prix ou par note, croissant ou décroissant, critère actif indiqué ; tri sur l'ensemble des résultats en conservant filtres, recherche et catégorie ; produits sans note en dernier ; valeur invalide : tri par défaut.
+
+*Responsable* : Ewen MENEZ
+
+*Date d'exécution* : 22/12/2026
+
+*Prérequis commun* : catégorie "Parfums" ouverte (`catalogue.php?id_cat=13`), base rechargée. La liste de tri et la flèche sont au-dessus des produits, à droite.
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| TR-01
+| Aucun filtre, aucun tri
+| Choisir "Prix" dans la liste de tri
+| -
+| La page se recharge, "Prix" reste affiché avec la flèche ∧. 15 produits (noms sans "Eau de parfum") : d'abord ceux à 39,90 € (Ambre doux, Brume, Écume, Équinoxe, Éveil, Figuier, Néroli, Rosée, Santal), puis ceux à 59,90 € (Atlas, Aube, Horizon, Obsidienne, Pétale, Velours)
+| Conforme pour l'ordre : 16 produits, 39,90 € puis 59,90 €. En plus : "Eau de parfum Thé blanc" (Hors Stock), présent dans la base locale, classé avec les 59,90 €
+| OK
+
+| TR-02
+| Avoir fait TR-01
+| Cliquer sur la flèche
+| -
+| La flèche devient ∨. D'abord les produits à 59,90 € (Atlas, Aube, Horizon, Obsidienne, Pétale, Velours), puis ceux à 39,90 € (Ambre doux, Brume, Écume, Équinoxe, Éveil, Figuier, Néroli, Rosée, Santal)
+| Conforme pour l'ordre : flèche ∨, 59,90 € puis 39,90 €. En plus : "Eau de parfum Thé blanc" (Hors Stock), présent dans la base locale, classé avec les 59,90 €
+| OK
+
+| TR-03
+| Aucun filtre, flèche ∧
+| Choisir "Note" dans la liste de tri
+| -
+| Ordre : Rosée (1,5), Obsidienne (3), Ambre doux (3,5), Brume, Éveil, Horizon (4), puis les produits sans note : Atlas, Aube, Écume, Équinoxe, Figuier, Néroli, Pétale, Santal, Velours
+| Conforme : ordre des notes attendu. En plus : "Eau de parfum Thé blanc" (Hors Stock), présent dans la base locale, classé avec les produits sans note
+| OK
+
+| TR-04
+| Avoir fait TR-03
+| Cliquer sur la flèche
+| -
+| Ordre : Brume, Éveil, Horizon (4), Ambre doux (3,5), Obsidienne (3), Rosée (1,5). Les produits sans note restent à la fin : Atlas, Aube, Écume, Équinoxe, Figuier, Néroli, Pétale, Santal, Velours
+| Conforme : ordre des notes attendu. En plus : "Eau de parfum Thé blanc" (Hors Stock), présent dans la base locale, classé avec les produits sans note
+| OK
+
+| TR-05
+| Avoir fait TR-04
+| Choisir "Aucun tri"
+| -
+| Les 15 produits reviennent dans l'ordre alphabétique
+| Conforme : ordre alphabétique, mais 16 produits au lieu de 15. En plus : "Eau de parfum Thé blanc" (Hors Stock), présent dans la base locale
+| OK
+
+| TR-06
+| Aucun tri, flèche ∧
+| Choisir la note minimale, cliquer sur "Appliquer", puis choisir le tri "Prix"
+| Note : 3 / 4 et +
+| 5 produits : Ambre doux, Brume, Éveil (39,90 €), puis Horizon, Obsidienne (59,90 €). Le filtre reste sélectionné
+| Conforme
+| OK
+
+| TR-07
+| Aucun tri, flèche ∧
+| Saisir les données, cliquer sur "Appliquer", choisir le tri "Prix", puis cliquer sur la flèche
+| Recherche : eau ; Max : 40
+| 9 produits à 39,90 € : Ambre doux, Brume, Écume, Équinoxe, Éveil, Figuier, Néroli, Rosée, Santal. La recherche, le prix maximum et la catégorie sont conservés
+| Conforme
+| OK
+
+| TR-08
+| Page `catalogue.php?id_cat=20` (Parfum personnalisé)
+| Choisir le tri "Prix"
+| -
+| Message "Aucun produit disponible pour cette catégorie avec les filtres sélectionnés.", sans erreur PHP
+| Conforme
+| OK
+
+| TR-09
+| Aucun tri, outils de développement ouverts
+| Remplacer `value="prix"` par `value="abc"` dans la liste de tri, puis choisir "Prix"
+| tri = abc
+| Tri par défaut : "Aucun tri" affiché, ordre alphabétique, sans erreur PHP
+| Conforme
+| OK
+|===
+
+=== Captures d'écran
+
+.TR-01 - Tri par prix croissant
+====
+image::images/TR-01.png[TR-01]
+====
+
+.TR-02 - Tri par prix décroissant
+====
+image::images/TR-02.png[TR-02]
+====
+
+.TR-03 - Tri par note croissante
+====
+image::images/TR-03.png[TR-03]
+====
+
+.TR-04 - Tri par note décroissante
+====
+image::images/TR-04.png[TR-04]
+====
+
+.TR-05 - Retour sans tri
+====
+image::images/TR-05.png[TR-05]
+====
+
+.TR-06 - Tri avec filtre de note
+====
+image::images/TR-06.png[TR-06]
+====
+
+.TR-07 - Tri avec recherche et prix maximum
+====
+image::images/TR-07.png[TR-07]
+====
+
+.TR-08 - Catégorie vide
+====
+image::images/TR-08.png[TR-08]
+====
+
+.TR-09 - Paramètre de tri invalide
+====
+image::images/TR-09.png[TR-09]
 ====
 
 == Fiche produit et choix d'une variante (US14 et US15)
