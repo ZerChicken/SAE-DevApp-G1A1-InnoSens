@@ -225,6 +225,7 @@ function BD_trouver_nom_categorie($conn, $idcategorie) {
 
 /**
  * Récupère toutes les catégories de la base et les organise en arbre (4 niveaux max)
+ * @author Ewen
  */
 function BD_trouver_arbre_categories($conn) {
     $stmt = $conn->prepare("SELECT * FROM Categorie ORDER BY nom_categorie ASC");
@@ -237,6 +238,7 @@ function BD_trouver_arbre_categories($conn) {
 
 /*
  * Construis récursivement l'arbre des catégories avec 4 niveaux max
+ * @author Ewen
  */
 function construire_arbre_categories($categories, $idParent, $profondeur) {
     if ($profondeur > 4) {
