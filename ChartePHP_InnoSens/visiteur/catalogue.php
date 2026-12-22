@@ -41,6 +41,20 @@ if (!empty($_POST)){
 }
 
 // --- APPLICATION DES TRIS SUR LES PRODUITS --- 
+$tri   = $_POST['tri'] ?? '';
+$ordre = (($_POST['ordre'] ?? '') === 'desc') ? 'desc' : 'asc';
+
+switch ($tri) {
+    case 'prix':
+        $produits = BD_appliquer_tri_prix($conn, $produits, $ordre);
+        break;
+    case 'note':
+        // les lots n'ont pas d'avis
+        if (empty($_POST['filtreL'])) {
+            $produits = BD_appliquer_tri_note($conn, $produits, $ordre);
+        }
+        break;
+}
 
 
 echo '<main role="main" class="container py-4 flex-grow-1">';
@@ -67,7 +81,7 @@ echo " </nav>";
     $recherche =    (isset($_POST['recherche']))  ? htmlentities($_POST['recherche'])      : '';
     ?>
 
-    <form method="POST" action="<?php echo $lienReset; ?>" class="panneau-filtres">
+    <form method="POST" action="<?php echo $lienReset; ?>" class="panneau-filtres" id="form-filtres">
         <h3>Filtrer</h3>
 
         <p class="filtre-titre">Recherche</p>
@@ -103,6 +117,17 @@ echo '<div class="col-md-9">';
 
 echo '<p class="hero-eyebrow text-muted mb-1">Catalogue</p>';
 echo '<h2 class="mb-4">' . $titre . '</h2>';
+?>
+<div class="d-flex justify-content-end gap-1 mb-3">
+    <select name="tri" form="form-filtres" class="form-select form-select-sm rounded-0 w-auto" aria-label="Trier par" onchange="this.form.submit()">
+        <option value="">Aucun tri</option>
+        <option value="prix" <?php if ($tri === 'prix') echo 'selected'; ?>>Prix</option>
+        <option value="note" <?php if ($tri === 'note') echo 'selected'; ?>>Note</option>
+    </select>
+    <input type="hidden" name="ordre" form="form-filtres" value="<?php echo $ordre; ?>">
+    <button type="submit" name="ordre" form="form-filtres" value="<?php echo ($ordre === 'asc') ? 'desc' : 'asc'; ?>" class="btn btn-sm btn-outline-secondary rounded-0" title="<?php echo ($ordre === 'asc') ? 'Croissant' : 'Décroissant'; ?>"><?php echo ($ordre === 'asc') ? '&and;' : '&or;'; ?></button>
+</div>
+<?php
 
 if (empty($produits)) {
     echo '<div class="p-4 bg-light text-center">';
