@@ -248,7 +248,7 @@ CREATE TABLE Commande (
     id_commande INT PRIMARY KEY AUTO_INCREMENT,
     date_commande DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     statut_commande VARCHAR(20) NOT NULL DEFAULT 'devis'
-        CHECK (statut_commande IN ('devis', 'réglée', 'expédiée', 'livrée')),
+        CHECK (statut_commande IN ('devis', 'réglée', 'expédiée', 'livrée', 'impaye')),
     frais_livraison DECIMAL(6, 2) NOT NULL DEFAULT 0.00 CHECK (frais_livraison >= 0),
     montant_total DECIMAL(10, 2) NOT NULL DEFAULT 0.00 CHECK (montant_total >= 0),
     id_client INT NOT NULL,
