@@ -295,8 +295,7 @@ function BD_connexion_valide($conn,$mailsaisi, $mdpsaisi): bool{
     return $emailtrouve && $mdpcorrect;
 }
 
-/**Récupère les informations stockées dans la BD sur le client
- * 
+/** Récupère les informations stockées dans la BD sur le client
  * @author Ewen 
  */
 function BD_recuperer_infos_client($conn, $email){
@@ -304,6 +303,77 @@ function BD_recuperer_infos_client($conn, $email){
     $stmt -> execute([$email]);
     $client = $stmt->fetch();
     return $client;
+}
+
+/** Trouve si l'email saisi est disponible (n'existe pas déjà) pour un compte client.
+ *  @author Ewen
+ */
+function BD_email_pour_compte_client_disponible($conn, $mail) : bool{
+    $reqMail = $conn->prepare('SELECT email FROM Client WHERE email = :email');
+    $reqMail->execute([':email' => $mail]);
+    $res = $reqMail->fetch();
+
+    return empty($res['email']);
+}
+
+
+/** Enregistrement d'un client dans la BD 
+ *  - Debut transaction
+ *  - Enregistrement du client
+ *  - Enregistrement de l'adresse saisie
+ *  - Enregistrement du lien Client-Adresse
+ *  - Fin transaction
+ *  Renvoie vrai si tout s'est bien déroulé et faux sinon.
+ * 
+ */
+function BD_enregistrement_client($conn,
+                                  $nom, $prenom, $mail, $mdp, $tel,
+                                  $rue, $complement, $code_postal, $ville, $pays) : bool{
+
+    // pour que les données soient commitées uniquement en cas de réussite COMPLETE
+    $conn -> beginTransaction();
+    try {
+        // --- ENREGISTREMENT DU CLIENT DANS Client DANS LA BASE ---
+        $reqClient = $conn->prepare('INSERT INTO Client (nom, prenom, email, mdp_hashe, telephone) 
+                                VALUES (:nom, :prenom, :email, :mdp_hashe, :telephone)');
+        $reqClient->execute([
+            ':nom' => $nom,
+            ':prenom' => $prenom,
+            ':email' => $mail,
+            ':mdp_hashe' => password_hash($mdp, PASSWORD_DEFAULT),
+            ':telephone' => $tel,
+        ]);
+        $idClient = $conn->lastInsertId();
+
+        // --- ENREGISTREMENT DE L'ADRESSE DU CLIENT DANS Adresse ---
+        $reqAdr = $conn->prepare('INSERT INTO Adresse (rue, complement, code_postal, ville, pays) 
+                                VALUES (:rue, :complement, :code_postal, :ville, :pays)');
+        $reqAdr->execute([
+            ':rue' => $rue,
+            ':complement' => $complement,
+            ':code_postal' => $code_postal,
+            ':ville' => $ville,
+            ':pays' => $pays
+        ]);
+        $idAdr = $conn->lastInsertId();
+
+        // --- ON RELIE LE CLIENT ET SON ADRESSE DANS Client_Adresse ---
+        $reqClientAdr = $conn->prepare('INSERT INTO Client_Adresse (id_client, id_adresse) 
+                                        VALUES (:id_client, :id_adresse)');
+        $reqClientAdr->execute([
+            ':id_client' => $idClient,
+            ':id_adresse' => $idAdr
+        ]);
+
+        // FIN
+        // là c'est bon, tout s'est déroulé sans erreur alors commit
+        $conn->commit();
+        return true;
+    } catch (PDOException $e){
+        // erreur inconnue : on remballe et on signale
+        $conn->rollBack();
+        return false;
+    }
 }
 
 ?>

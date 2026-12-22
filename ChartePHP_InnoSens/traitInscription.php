@@ -11,6 +11,7 @@
 
     session_start();
     require_once('./include/connectBd.php');
+    require_once('./include/interactionBD.php');
 
 
     if (!isset($_POST['Valider'])) {
@@ -53,50 +54,17 @@
     }
 
     // --- Vérification que l'email n'est pas déjà utilisé par un autre compte (unicité de email dans Client)
-    $reqMail = $conn->prepare('SELECT email FROM Client WHERE email = :email');
-    $reqMail->execute([':email' => $mail]);
-    $res = $reqMail->fetch();
-
-    if (!empty($res['email'])) {
-        revenirFormulaire("L'Email : \"".$mail."\" est déjà utilisé par un compte ; veuillez vous connecter.");
+    
+    $emaildispo = BD_email_pour_compte_client_disponible($conn, $mail);
+    if (!$emaildispo) {
+        revenirFormulaire("L'Email : \"".htmlentities($mail)."\" est déjà utilisé par un compte ; veuillez vous connecter.");
     }
 
-    // pour que les données soient commitées uniquement en cas de réussite COMPLETE
-    $conn -> beginTransaction();
-
-    // --- ENREGISTREMENT DU CLIENT DANS Client DANS LA BASE ---
-    $reqClient = $conn->prepare('INSERT INTO Client (nom, prenom, email, mdp_hashe, telephone) 
-                             VALUES (:nom, :prenom, :email, :mdp_hashe, :telephone)');
-    $reqClient->execute([
-        ':nom' => $nom,
-        ':prenom' => $prenom,
-        ':email' => $mail,
-        ':mdp_hashe' => password_hash($mdp, PASSWORD_DEFAULT),
-        ':telephone' => $tel,
-    ]);
-    $idClient = $conn->lastInsertId();
-
-    // --- ENREGISTREMENT DE L'ADRESSE DU CLIENT DANS Adresse ---
-    $reqAdr = $conn->prepare('INSERT INTO Adresse (rue, complement, code_postal, ville, pays) 
-                              VALUES (:rue, :complement, :code_postal, :ville, :pays)');
-    $reqAdr->execute([
-        ':rue' => $rue,
-        ':complement' => $complement,
-        ':code_postal' => $code_postal,
-        ':ville' => $ville,
-        ':pays' => $pays
-    ]);
-    $idAdr = $conn->lastInsertId();
-
-    // --- ON RELIE LE CLIENT ET SON ADRESSE DANS Client_Adresse ---
-    $reqClientAdr = $conn->prepare('INSERT INTO Client_Adresse (id_client, id_adresse) 
-                                    VALUES (:id_client, :id_adresse)');
-    $reqClientAdr->execute([
-        ':id_client' => $idClient,
-        ':id_adresse' => $idAdr
-    ]);
-
-    // là c'est bon, tout s'est déroulé sans erreur alors commit
-    $conn->commit();
-    revenirConnexion("Inscription réussie ! Veuillez vous connecter.");
+    $reussite = BD_enregistrement_client($conn, $nom, $prenom, $mail, $mdp, $tel,$rue, $complement, $code_postal, $ville, $pays);
+    
+    if ($reussite){
+        revenirConnexion("Inscription réussie ! Veuillez vous connecter.");
+    } else {
+        revenirFormulaire("Erreur inconnue lors de l'inscription ; veuillez réessayer ou contacter notre support client.");
+    }
 ?>
