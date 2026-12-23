@@ -18,13 +18,7 @@
 | Version | Date | Modifications
 | V1 | 03/12/2026 | Création : méthode, environnement, recette de la connexion client (US02.1 et mémorisation de l'identifiant)
 | V2 | 14/12/2026 | Connexion client mise à jour pour la base de données, ajout de l'inscription (US01.1), de la navigation, de la déconnexion, de l'accès aux pages protégées et de la connexion administrateur
-| V3 | 17/12/2026 | Ajout des fonctionnalités du sprint 3 : catégories, filtres, recherche, fiche produit et variantes, rupture, lots, avis, panier, commande et paiement, connexion administrateur, gestion des stocks, mes informations, adresses, bandeau de cookies et tri des résultats. Environnement mis à jour (base rechargée avec `reconstruire_bd.bat`), navigation mise à jour pour le nouveau menu
-| V3 | 23/12/2026 | Ajout du dépôt d'un avis (US31), de la modération des avis (US41), de la page Notre philosophie (US07) et du blocage des mauvais payeurs (TS16.3). `reconstruire_bd.bat` charge aussi les procédures stockées, le trigger des avis et le compte administrateur. Règle du mot de passe mise à jour (MI-08)
-| V3 | 23/12/2026 | Ajout de la recette du parfum personnalisé (US32)
-| V3 | 23/12/2026 | Ajout de la recette de la composition des lots (US39)
-| V3 | 23/12/2026 | Ajout de la recette de la gestion des catégories (US38)
-| V3 | 23/12/2026 | Ajout des recettes des favoris (US34), de la gestion des produits (US36), du journal des actions (US42) et du contenu des pages (US43)
-| V3 | 23/12/2026 | Résultats des tests US08 à US11 et US13, suppression des sections en double (US40 et US44), récapitulatif corrigé
+| V3 | 23/12/2026 | Ajout des recettes du sprint 3 : catalogue (catégories, filtres, recherche, tri, fiche produit, rupture, lots, avis), panier, commande et paiement, espace client (informations, adresses, favoris, parfum personnalisé, dépôt d'avis), administration (connexion, stocks, produits, lots, catégories, clients, commandes, modération, mauvais payeurs, journal, contenu des pages), bandeau de cookies et page Notre philosophie. Environnement, navigation et règle du mot de passe mis à jour. Résultats obtenus renseignés et récapitulatif à jour
 |===
 
 toc::[]
@@ -520,7 +514,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Passer la souris sur "Nos produits" sans cliquer
 | -
 | Un menu déroulant s'ouvre avec les 5 catégories principales par ordre alphabétique : Cheveux et accessoires, Coffrets et lots, Maquillage, Parfums, Soins de la peau. Une flèche indique les catégories qui ont des sous-catégories
-| 
+| Menu ouvert au survol avec les 5 catégories dans l'ordre alphabétique et leurs flèches
 | OK
 
 | CA-02
@@ -528,7 +522,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Passer sur "Parfums", puis sur "Parfums mixtes"
 | -
 | Le sous-menu de Parfums affiche Parfum personnalisé, Parfums femme, Parfums homme et Parfums mixtes. Celui de Parfums mixtes affiche Boisés et ambrés, Floraux et fruités, Hespéridés et frais
-| 
+| Les deux sous-menus affichent les catégories attendues
 | OK
 
 | CA-03
@@ -536,7 +530,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Cliquer sur "Boisés et ambrés"
 | -
 | La page `catalogue.php?id_cat=16` s'affiche avec le titre "Boisés et ambrés" et 3 produits : Eau de parfum Ambre doux, Eau de parfum Équinoxe, Eau de parfum Santal
-| 
+| Titre "Boisés et ambrés" et les 3 produits attendus
 | OK
 
 | CA-04
@@ -544,7 +538,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Dans le menu, cliquer sur "Parfums"
 | -
 | Titre "Parfums" et 15 produits : les produits des sous-catégories (parfums mixtes, femme et homme) sont affichés avec ceux de la catégorie
-| 
+| Titre "Parfums" et 15 produits
 | OK
 
 | CA-05
@@ -552,7 +546,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Lire le fil d'Ariane au-dessus du catalogue
 | -
 | Le fil d'Ariane affiche "Produits > Parfums > Parfums mixtes > Boisés et ambrés"
-| 
+| "Produits > Parfums > Parfums mixtes > Boisés et ambrés"
 | OK
 
 | CA-06
@@ -560,7 +554,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Cliquer sur "Parfums mixtes" dans le fil d'Ariane, puis sur "Produits"
 | -
 | La catégorie Parfums mixtes s'affiche avec ses 9 produits, puis "Produits" ramène à tout le catalogue
-| 
+| 9 produits dans Parfums mixtes, puis les 44 produits du catalogue
 | OK
 
 | CA-07
@@ -568,7 +562,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Cliquer sur "Nos produits"
 | -
 | Titre "Tous nos produits" et 44 produits. Les articles qui ne sont pas vendus seuls (Trousse en coton bio, Miroir de poche en bambou) n'apparaissent pas
-| 
+| Titre "Tous nos produits", 44 produits, sans la trousse ni le miroir
 | OK
 
 | CA-08
@@ -576,7 +570,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Dans le menu, cliquer sur "Coffrets et lots"
 | -
 | Les coffrets de la boutique s'affichent
-| 
+| Les 8 coffrets s'affichent et renvoient vers leur fiche
 | OK
 
 | CA-09
@@ -584,7 +578,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Ouvrir une catégorie qui n'existe pas
 | localhost:8000/visiteur/catalogue.php?id_cat=999
 | Le message "Aucun produit disponible pour cette catégorie avec les filtres sélectionnés." s'affiche, sans message d'erreur PHP
-| 
+| Message "Aucun produit disponible...", sans erreur PHP
 | OK
 |===
 
@@ -605,7 +599,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Cocher "Nouveautés" et appliquer
 | -
 | 6 produits : CC crème, Eau de parfum Équinoxe, Eau de parfum Obsidienne, Gel coiffant au lin, Highlighter, Sérum contour des yeux. La case reste cochée
-| 
+| Les 6 produits attendus, case toujours cochée
 | OK
 
 | FI-02
@@ -613,7 +607,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Cocher "Soldes" et appliquer
 | -
 | 4 produits : Blush crème, Crème de nuit régénérante, Highlighter, Shampoing bio. Chaque carte affiche le badge de réduction (par exemple -20% sur Blush crème) et l'ancien prix barré
-| 
+| Les 4 produits avec badge de réduction et ancien prix barré
 | OK
 
 | FI-03
@@ -621,7 +615,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Cocher "Lots" et appliquer
 | -
 | Les 8 coffrets s'affichent (Coffret Bonne mine, Coffret Regard intense, Coffret Teint parfait, Duo Elle & Lui, Kit Boucles définies, Routine visage hydratation, Rituel démaquillage, Trio Découverte parfums mixtes). "Voir Plus" ouvre la fiche du lot (`ficheLot.php`)
-| 
+| Les 8 coffrets ; "Voir Plus" ouvre ficheLot.php
 | OK
 
 | FI-04
@@ -629,7 +623,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Cocher "Nouveautés" et "Soldes" et appliquer
 | -
 | 1 seul produit : Highlighter, le seul produit à la fois nouveau et soldé
-| 
+| 1 produit : Highlighter
 | OK
 
 | FI-05
@@ -637,7 +631,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Saisir un prix minimum et maximum et appliquer
 | Min 10, Max 15
 | 6 produits : Bonnet de nuit en satin, Crayon à lèvres, Crayon à sourcils, Crème pieds réparatrice, Démêlant léger, Gel coiffant au lin. Les deux prix restent saisis
-| 
+| Les 6 produits attendus, prix 10 et 15 conservés
 | OK
 
 | FI-06
@@ -645,7 +639,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Saisir seulement un prix minimum et appliquer
 | Min 80
 | Aucun produit ne commence à plus de 80 € : message "Aucun produit disponible pour cette catégorie avec les filtres sélectionnés."
-| 
+| Aucun produit : message affiché
 | OK
 
 | FI-07
@@ -653,7 +647,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Choisir une note minimale et appliquer
 | 4 / 4
 | 9 produits : BB crème, CC crème, Crème de nuit régénérante, Eau de parfum Brume, Eau de parfum Éveil, Eau de parfum Horizon, Huile démaquillante, Masque cheveux nutrition, Sérum anti-imperfections
-| 
+| Les 9 produits attendus
 | OK
 
 | FI-08
@@ -661,7 +655,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Choisir une note minimale et appliquer
 | 3 / 4 et +
 | 14 produits. Eau de parfum Ambre doux (moyenne 3,5) apparaît, Eau de parfum Rosée (moyenne 1,5) n'apparaît pas
-| 
+| 14 produits, avec Ambre doux et sans Rosée
 | OK
 
 | FI-09
@@ -669,7 +663,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Choisir la note minimale et appliquer
 | 4 / 4
 | Le titre reste "Parfums" et 3 produits s'affichent : Eau de parfum Brume, Eau de parfum Éveil, Eau de parfum Horizon. Le filtre s'applique dans la catégorie
-| 
+| Titre "Parfums" et les 3 parfums attendus
 | OK
 
 | FI-10
@@ -677,7 +671,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Cliquer sur "Réinitialiser"
 | -
 | Les cases sont décochées et les 44 produits s'affichent de nouveau
-| 
+| Cases décochées, 44 produits
 | OK
 |===
 
@@ -698,15 +692,15 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Rechercher un nom de produit en minuscules
 | santal
 | 1 produit : Eau de parfum Santal. La recherche ne tient pas compte des majuscules
-| 
+| 1 produit : Eau de parfum Santal
 | OK
 
 | RE-02
 | Aucun filtre
 | Rechercher un mot présent dans plusieurs noms
 | crème
-| 8 produits : BB crème, Blush crème, Bronzer crème, CC crème, Crème de jour hydratante, Crème de nuit régénérante, Crème mains nourrissante, Crème pieds réparatrice
-| 
+| 9 produits : BB crème, Blush crème, Bronzer crème, CC crème, Crème de jour hydratante, Crème de nuit régénérante, Crème mains nourrissante, Crème pieds réparatrice, puis Highlighter, dont seule la description contient le mot
+| 9 produits : les 8 noms avec "crème", puis Highlighter (mot dans sa description)
 | OK
 
 | RE-03
@@ -714,7 +708,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Rechercher un mot qui n'existe pas
 | xyz
 | Message "Aucun produit disponible pour cette catégorie avec les filtres sélectionnés." et bouton "Voir tout le catalogue"
-| 
+| Message affiché avec le bouton "Voir tout le catalogue"
 | OK
 
 | RE-04
@@ -722,7 +716,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Rechercher un mot avec des espaces avant et après
 | "  santal  "
 | Même résultat que RE-01 : les espaces sont ignorés
-| 
+| 1 produit : Eau de parfum Santal
 | OK
 
 | RE-05
@@ -730,7 +724,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Rechercher un mot présent seulement dans la description d'un produit
 | résineux
 | Eau de parfum Ambre doux s'affiche : sa description contient "aux accents résineux"
-| 
+| Eau de parfum Ambre doux s'affiche
 | OK
 
 | RE-06
@@ -738,7 +732,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Rechercher un caractère spécial
 | (
 | Message "Aucun produit disponible..." sans message d'erreur PHP
-| 
+| Message "Aucun produit disponible...", sans erreur PHP
 | OK
 
 | RE-07
@@ -746,7 +740,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Rechercher le nom d'un parfum d'une autre catégorie
 | santal
 | Aucun produit : la recherche se fait dans la catégorie ouverte
-| 
+| Aucun produit : message affiché
 | OK
 |===
 
@@ -943,7 +937,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Ouvrir la fiche Eau de parfum Éveil
 | localhost:8000/visiteur/ficheProduit.php?id=11
 | La variante "50 ml (rupture)" est grisée, la variante 30 ml reste disponible et sélectionnée
-| 
+| "50 ml (rupture)" grisée, 30 ml sélectionnée et "En stock"
 | OK
 
 | RU-02
@@ -951,7 +945,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Ouvrir la catégorie Boisés et ambrés
 | `UPDATE Variante_Produit SET quantite = 0 WHERE id_article IN (41, 43);`
 | La carte Eau de parfum Ambre doux affiche "Hors Stock" à la place du prix
-| 
+| La carte Ambre doux affiche "Hors Stock"
 | OK
 
 | RU-03
@@ -959,7 +953,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Ouvrir la fiche Eau de parfum Ambre doux
 | localhost:8000/visiteur/ficheProduit.php?id=15
 | "Choisir une variante : aucune disponible", les 3 variantes sont grisées avec "(rupture)", disponibilité "Rupture de stock" et bouton grisé "Rupture de stock" qui ne peut pas être cliqué
-| 
+| 3 variantes grisées, bouton "Rupture de stock" désactivé
 | OK
 
 | RU-04
@@ -967,7 +961,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Remettre les stocks d'origine
 | `UPDATE Variante_Produit SET quantite = 11 WHERE id_article = 41; UPDATE Variante_Produit SET quantite = 29 WHERE id_article = 43;`
 | La fiche affiche de nouveau la variante 30 ml "En stock"
-| 
+| Variante 30 ml de nouveau "En stock"
 | OK
 |===
 
@@ -1688,7 +1682,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Ouvrir la page des lots
 | Administrateur/gestionLots.php
 | Redirection vers la connexion administrateur
-|
+| Redirection vers la connexion avec "Veuillez vous connecter."
 | OK
 
 | GL-02
@@ -1696,7 +1690,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Cliquer sur "Gérer les lots" au tableau de bord
 | -
 | Liste des lots avec nombre de produits, prix, prix soldé et actions
-|
+| 8 lots listés avec les colonnes et actions attendues
 | OK
 
 | GL-03
@@ -1704,7 +1698,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Enregistrer sans aucun produit
 | Nom et prix valides
 | Message "Un lot doit contenir au moins 2 produits distincts.", rien n'est créé
-|
+| Message affiché, aucun lot créé
 | OK
 
 | GL-04
@@ -1712,7 +1706,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Ne choisir qu'un produit
 | Quantité 3
 | Même message, rien n'est créé
-|
+| Message affiché, aucun lot créé
 | OK
 
 | GL-05
@@ -1720,7 +1714,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Choisir deux variantes du même produit
 | Quantités 1 et 1
 | Même message, rien n'est créé
-|
+| Message affiché, aucun lot créé
 | OK
 
 | GL-06
@@ -1728,7 +1722,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Saisir une quantité nulle ou décimale
 | 0 puis 1.5
 | Message "Chaque quantité doit être un nombre entier supérieur ou égal à 1."
-|
+| Message affiché pour 0 et pour 1.5
 | OK
 
 | GL-07
@@ -1736,7 +1730,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Saisir un prix invalide
 | 0 puis abc
 | Message "Le prix doit être un nombre supérieur à 0."
-|
+| Message affiché pour 0 et pour abc
 | OK
 
 | GL-08
@@ -1744,7 +1738,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Saisir un prix soldé égal ou supérieur au prix
 | Prix 30, solde 30 puis 45
 | Message "Le prix soldé doit être supérieur à 0 et inférieur au prix."
-|
+| Message affiché pour 30 et pour 45
 | OK
 
 | GL-09
@@ -1752,7 +1746,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Reprendre le nom d'un lot existant
 | Nom existant
 | Message "Un autre lot porte déjà ce nom."
-|
+| Message "Un autre lot porte déjà ce nom."
 | OK
 
 | GL-10
@@ -1760,7 +1754,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Laisser le nom vide (espaces)
 | 3 espaces
 | Message "Le nom est obligatoire, 100 caractères maximum."
-|
+| Message "Le nom est obligatoire, 100 caractères maximum."
 | OK
 
 | GL-11
@@ -1768,7 +1762,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Créer un lot valide
 | Prix 30,50, solde 25, deux produits (1 et 2)
 | Message de succès ; lot et composition enregistrés
-|
+| "Le lot Test lot a été ajouté.", prix et composition en base
 | OK
 
 | GL-12
@@ -1776,7 +1770,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Ouvrir la fiche publique du lot
 | visiteur/ficheLot.php?id=…
 | La fiche du nouveau lot s'affiche
-|
+| Fiche affichée : 25,00 € au lieu de 30,50 €, 2 produits
 | OK
 
 | GL-13
@@ -1784,7 +1778,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Modifier le prix, retirer le solde et changer un produit
 | Prix 40
 | Formulaire prérempli ; prix et composition mis à jour
-|
+| Formulaire prérempli ; prix 40,00 € sans solde et composition mise à jour
 | OK
 
 | GL-14
@@ -1792,7 +1786,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Supprimer le lot et confirmer
 | -
 | Lot supprimé de la liste et de la base
-|
+| Confirmation demandée, puis lot et composition supprimés
 | OK
 
 | GL-15
@@ -1800,7 +1794,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Supprimer le lot
 | -
 | Message indiquant que le lot a déjà été commandé ; il est conservé
-|
+| Message "... a déjà été commandé", lot conservé
 | OK
 |===
 
@@ -1819,7 +1813,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Ouvrir la page des catégories
 | Administrateur/gestionCategories.php
 | Redirection vers la connexion administrateur
-|
+| Redirection vers la connexion avec "Veuillez vous connecter."
 | OK
 
 | CG-02
@@ -1827,7 +1821,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Cliquer sur "Gérer les catégories" au tableau de bord
 | -
 | Toutes les catégories sont listées avec leur niveau
-|
+| Les 44 catégories sont listées
 | OK
 
 | CG-03
@@ -1835,7 +1829,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Créer une catégorie principale
 | Nom "ZT un"
 | Message de succès ; la catégorie apparaît dans le menu
-|
+| "La catégorie ZT un a été ajoutée.", visible dans le menu
 | OK
 
 | CG-04
@@ -1843,7 +1837,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Créer des sous-catégories jusqu'au niveau 4
 | ZT deux, ZT trois, ZT quatre
 | Les 3 sont créées et visibles dans le menu
-|
+| Les 3 sous-catégories sont créées et dans le menu
 | OK
 
 | CG-05
@@ -1851,7 +1845,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Créer une catégorie sous le niveau 4
 | ZT cinq sous ZT quatre
 | Message "Impossible : les catégories sont limitées à 4 niveaux.", rien n'est créé
-|
+| Message des 4 niveaux, rien n'est créé
 | OK
 
 | CG-06
@@ -1859,7 +1853,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Enregistrer sans nom (espaces)
 | 3 espaces
 | Message "Le nom est obligatoire, 100 caractères maximum."
-|
+| Message "Le nom est obligatoire..."
 | OK
 
 | CG-07
@@ -1867,7 +1861,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Reprendre un nom existant sous le même parent (ou à la racine)
 | ZT deux sous ZT un, puis ZT un à la racine
 | Message "Ce nom existe déjà dans la même catégorie parente."
-|
+| Message "Ce nom existe déjà..." dans les deux cas
 | OK
 
 | CG-08
@@ -1875,7 +1869,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Reprendre un nom sous un autre parent
 | ZT deux à la racine
 | La catégorie est créée
-|
+| La catégorie ZT deux est créée à la racine
 | OK
 
 | CG-09
@@ -1883,7 +1877,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Cliquer sur "Modifier" et renommer
 | ZT quatre devient ZT renommee
 | Formulaire prérempli ; nouveau nom dans le menu
-|
+| Formulaire prérempli, nouveau nom dans le menu
 | OK
 
 | CG-10
@@ -1891,7 +1885,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Choisir la catégorie elle-même comme parent
 | ZT un sous ZT un
 | Message de refus "sous elle-même ou sous l'une de ses sous-catégories"
-|
+| Message de refus, rien n'est modifié
 | OK
 
 | CG-11
@@ -1899,7 +1893,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Déplacer une catégorie sous un de ses descendants
 | ZT un sous ZT trois
 | Même message, rien n'est modifié
-|
+| Message de refus, rien n'est modifié
 | OK
 
 | CG-12
@@ -1907,7 +1901,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Déplacer ZT b au niveau 4
 | ZT b sous ZT trois
 | Message limitant à 4 niveaux, rien n'est modifié
-|
+| Message des 4 niveaux, rien n'est modifié
 | OK
 
 | CG-13
@@ -1915,7 +1909,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Déplacer ZT b au niveau 3
 | ZT b sous ZT deux
 | Message de succès ; la catégorie change de parent
-|
+| "La catégorie ZT b a été modifiée.", parent changé
 | OK
 
 | CG-14
@@ -1923,7 +1917,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Supprimer une catégorie qui a des sous-catégories
 | ZT un
 | Message "... a des produits ou des sous-catégories", elle est conservée
-|
+| Suppression refusée avec message, catégorie conservée
 | OK
 
 | CG-15
@@ -1931,7 +1925,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Supprimer cette catégorie
 | ZT renommee
 | Même message, elle est conservée
-|
+| Suppression refusée avec message, catégorie conservée
 | OK
 
 | CG-16
@@ -1939,7 +1933,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Supprimer et confirmer
 | ZT renommee
 | Message de succès ; elle disparaît de la liste et du menu
-|
+| "La catégorie ZT renommee a été supprimée.", absente de la liste et du menu
 | OK
 
 | CG-17
@@ -1947,7 +1941,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | Consulter le journal des actions
 | -
 | Les trois actions sont enregistrées
-|
+| Créations, modifications et suppressions présentes au journal
 | OK
 |===
 
