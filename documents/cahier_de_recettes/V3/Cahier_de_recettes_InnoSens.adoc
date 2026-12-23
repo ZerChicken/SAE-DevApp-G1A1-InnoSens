@@ -22,6 +22,7 @@
 | V3 | 23/12/2026 | Ajout du dépôt d'un avis (US31), de la modération des avis (US41), de la page Notre philosophie (US07) et du blocage des mauvais payeurs (TS16.3). `reconstruire_bd.bat` charge aussi les procédures stockées, le trigger des avis et le compte administrateur. Règle du mot de passe mise à jour (MI-08)
 | V3 | 23/12/2026 | Ajout de la recette du parfum personnalisé (US32)
 | V3 | 23/12/2026 | Ajout de la recette de la composition des lots (US39)
+| V3 | 23/12/2026 | Ajout de la recette de la gestion des catégories (US38)
 |===
 
 toc::[]
@@ -97,6 +98,7 @@ Les quantités en stock données dans les tests sont celles du jeu de données d
 | Commande, paiement et historique (US24, US27 et US30) | Sacha | 15 | 0 | 0 | 15
 | Parfum personnalisé (US32) | Ewen | 22 | 22 | 0 | 0
 | Composition des lots (US39) | Ewen | 15 | 15 | 0 | 0
+| Gestion des catégories (US38) | Ewen | 17 | 17 | 0 | 0
 | Connexion administrateur (US35) | Uriel | 8 | 8 | 0 | 0
 | Gestion des stocks (US37) | Uriel | 9 | 9 | 0 | 0
 | Mes informations et sécurité (US04) | Uriel | 11 | 11 | 0 | 0
@@ -106,7 +108,7 @@ Les quantités en stock données dans les tests sont celles du jeu de données d
 | Dépôt d'un avis (US31) | Uriel | 14 | 14 | 0 | 0
 | Modération des avis (US41) | Uriel | 10 | 10 | 0 | 0
 | Blocage des mauvais payeurs (TS16.3) | Uriel | 6 | 6 | 0 | 0
-| *Total* | | *242* | *162* | *0* | *80*
+| *Total* | | *259* | *179* | *0* | *80*
 |===
 
 
@@ -1800,6 +1802,153 @@ RE-05 et RE-06 : dans `BD_appliquer_filtre_recherche`, la deuxième boucle relit
 | Supprimer le lot
 | -
 | Message indiquant que le lot a déjà été commandé ; il est conservé
+|
+| OK
+|===
+
+== Gestion des catégories (US38)
+
+*Critères d'acceptation (backlog)* : création, modification et suppression sur 4 niveaux maximum ; nom obligatoire et unique au sein de son parent ; suppression refusée si la catégorie a des produits ou des sous-catégories ; déplacement sous un descendant interdit ; menu à jour immédiatement.
+
+*Responsable* : Ewen MENEZ
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| CG-01
+| Ne pas être connecté en admin
+| Ouvrir la page des catégories
+| Administrateur/gestionCategories.php
+| Redirection vers la connexion administrateur
+|
+| OK
+
+| CG-02
+| Être connecté en admin
+| Cliquer sur "Gérer les catégories" au tableau de bord
+| -
+| Toutes les catégories sont listées avec leur niveau
+|
+| OK
+
+| CG-03
+| Formulaire "Ajouter une catégorie"
+| Créer une catégorie principale
+| Nom "ZT un"
+| Message de succès ; la catégorie apparaît dans le menu
+|
+| OK
+
+| CG-04
+| Formulaire "Ajouter une catégorie"
+| Créer des sous-catégories jusqu'au niveau 4
+| ZT deux, ZT trois, ZT quatre
+| Les 3 sont créées et visibles dans le menu
+|
+| OK
+
+| CG-05
+| Avoir fait CG-04
+| Créer une catégorie sous le niveau 4
+| ZT cinq sous ZT quatre
+| Message "Impossible : les catégories sont limitées à 4 niveaux.", rien n'est créé
+|
+| OK
+
+| CG-06
+| Formulaire "Ajouter une catégorie"
+| Enregistrer sans nom (espaces)
+| 3 espaces
+| Message "Le nom est obligatoire, 100 caractères maximum."
+|
+| OK
+
+| CG-07
+| Formulaire "Ajouter une catégorie"
+| Reprendre un nom existant sous le même parent (ou à la racine)
+| ZT deux sous ZT un, puis ZT un à la racine
+| Message "Ce nom existe déjà dans la même catégorie parente."
+|
+| OK
+
+| CG-08
+| Formulaire "Ajouter une catégorie"
+| Reprendre un nom sous un autre parent
+| ZT deux à la racine
+| La catégorie est créée
+|
+| OK
+
+| CG-09
+| Avoir fait CG-04
+| Cliquer sur "Modifier" et renommer
+| ZT quatre devient ZT renommee
+| Formulaire prérempli ; nouveau nom dans le menu
+|
+| OK
+
+| CG-10
+| Avoir fait CG-04
+| Choisir la catégorie elle-même comme parent
+| ZT un sous ZT un
+| Message de refus "sous elle-même ou sous l'une de ses sous-catégories"
+|
+| OK
+
+| CG-11
+| Avoir fait CG-04
+| Déplacer une catégorie sous un de ses descendants
+| ZT un sous ZT trois
+| Même message, rien n'est modifié
+|
+| OK
+
+| CG-12
+| ZT b avec une sous-catégorie
+| Déplacer ZT b au niveau 4
+| ZT b sous ZT trois
+| Message limitant à 4 niveaux, rien n'est modifié
+|
+| OK
+
+| CG-13
+| ZT b avec une sous-catégorie
+| Déplacer ZT b au niveau 3
+| ZT b sous ZT deux
+| Message de succès ; la catégorie change de parent
+|
+| OK
+
+| CG-14
+| Avoir fait CG-04
+| Supprimer une catégorie qui a des sous-catégories
+| ZT un
+| Message "... a des produits ou des sous-catégories", elle est conservée
+|
+| OK
+
+| CG-15
+| Un produit rangé dans ZT renommee
+| Supprimer cette catégorie
+| ZT renommee
+| Même message, elle est conservée
+|
+| OK
+
+| CG-16
+| Catégorie sans produit ni sous-catégorie
+| Supprimer et confirmer
+| ZT renommee
+| Message de succès ; elle disparaît de la liste et du menu
+|
+| OK
+
+| CG-17
+| Avoir créé, modifié et supprimé
+| Consulter le journal des actions
+| -
+| Les trois actions sont enregistrées
 |
 | OK
 |===
