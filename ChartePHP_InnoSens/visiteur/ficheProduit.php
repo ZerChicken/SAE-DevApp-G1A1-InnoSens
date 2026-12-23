@@ -19,17 +19,10 @@ if (isset($_GET['variante'])) {
 }
 
 // Le produit et sa catégorie 
-$req = $conn->prepare("SELECT TP.*, C.nom_categorie
-                       FROM Type_Produit TP LEFT JOIN Categorie_Produit CP ON CP.id_type_produit = TP.id_type_produit
-                                            LEFT JOIN Categorie C ON C.id_categorie = CP.id_categorie
-                       WHERE TP.id_type_produit = :id");
-$req->execute(['id' => $idProduit]);
-$produit = $req->fetch(PDO::FETCH_ASSOC);
+$produit = BD_fiche_produit($conn, $idProduit);
 
 // Toutes les variantes du produit 
-$req = $conn->prepare("SELECT * FROM Variante_Produit WHERE id_type_produit = :id ORDER BY id_article");
-$req->execute(['id' => $idProduit]);
-$variantes = $req->fetchAll(PDO::FETCH_ASSOC);
+$variantes = BD_variantes_produit($conn, $idProduit);
 
 // Produit inconnu ou retiré de la vente : message d'erreur et fin de la page
 if (!$produit || !$variantes || !$produit['actif']) {
@@ -55,39 +48,19 @@ foreach ($variantes as $v) {
 }
 
 // Les photos de la variante, la principale en premier 
-$req = $conn->prepare("SELECT chemin_photo, alt_photo FROM Photos
-                       WHERE id_variante = :id ORDER BY photo_principale DESC, id_photo");
-$req->execute(['id' => $variante['id_article']]);
-$photos = $req->fetchAll(PDO::FETCH_ASSOC);
+$photos = BD_photos_variante($conn, $variante['id_article']);
 
 // Le badge (Nouveautés, Soldes, ...) 
-$req = $conn->prepare("SELECT R.nom_regroupement
-                       FROM Regroupement R INNER JOIN Produit_Regroupement PR ON PR.id_regroupement = R.id_regroupement
-                       WHERE PR.id_type_produit = :id");
-$req->execute(['id' => $idProduit]);
-$badge = $req->fetchColumn();
+$badge = BD_badge_produit($conn, $idProduit);
 
 //  La note moyenne 
-$req = $conn->prepare("SELECT COUNT(*) AS nb, AVG(note) AS moyenne FROM Avis
-                       WHERE id_type_produit = :id AND masque = FALSE");
-$req->execute(['id' => $idProduit]);
-$avis = $req->fetch(PDO::FETCH_ASSOC);
+$avis = BD_note_produit($conn, $idProduit);
 
 // La liste des avis, du plus récent au plus ancien
-$req = $conn->prepare("SELECT A.*, C.prenom
-                       FROM Avis A INNER JOIN Client C ON C.id_client = A.id_client
-                       WHERE A.id_type_produit = :id AND A.masque = FALSE
-                       ORDER BY A.date_avis DESC, A.id_avis DESC");
-$req->execute(['id' => $idProduit]);
-$listeAvis = $req->fetchAll(PDO::FETCH_ASSOC);
+$listeAvis = BD_avis_produit($conn, $idProduit);
 
 // Les photos déposées par les clients, sauf celles des avis masqués
-$req = $conn->prepare("SELECT P.id_avis, P.chemin_photo, P.alt_photo
-                       FROM Photos P INNER JOIN Avis A ON A.id_avis = P.id_avis
-                       WHERE A.id_type_produit = :id AND A.masque = FALSE
-                       ORDER BY A.date_avis DESC, A.id_avis DESC, P.id_photo");
-$req->execute(['id' => $idProduit]);
-$photosAvis = $req->fetchAll(PDO::FETCH_ASSOC);
+$photosAvis = BD_photos_avis_produit($conn, $idProduit);
 
 // On vérifie si le client connecté a déjà ce produit en favori
 $estFavori = false;

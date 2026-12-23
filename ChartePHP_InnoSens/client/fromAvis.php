@@ -3,26 +3,15 @@
 // Exemple : fromAvis.php?commande=14 ou fromAvis.php?commande=14&produit=3
 require_once(__DIR__ . '/../include/verifConnexion.php');
 require_once(__DIR__ . '/../include/connectBd.php');
+require_once(__DIR__ . '/../include/interactionBD.php');
 
 $idCommande = (int) ($_GET['commande'] ?? 0);
 
 // La commande doit appartenir au client connecté et être livrée
-$req = $conn->prepare("SELECT C.id_commande
-                       FROM Commande C INNER JOIN Client CL ON CL.id_client = C.id_client
-                       WHERE C.id_commande = :id AND CL.email = :email AND C.statut_commande = 'livrée'");
-$req->execute(['id' => $idCommande, 'email' => $_SESSION['email']]);
-$commande = $req->fetch(PDO::FETCH_ASSOC);
+$commande = BD_commande_livree($conn, $idCommande, $_SESSION['email']);
 
 // Les produits de la commande (achetés seuls ou dans un lot) qui n'ont pas encore d'avis
-$req = $conn->prepare("SELECT DISTINCT TP.id_type_produit, TP.nom_produit
-                       FROM Ligne_Commande LC LEFT JOIN Composition_Lot CO ON CO.id_lot = LC.id_article
-                                              INNER JOIN Variante_Produit V ON V.id_article = LC.id_article OR V.id_article = CO.id_variante
-                                              INNER JOIN Type_Produit TP ON TP.id_type_produit = V.id_type_produit
-                       WHERE LC.id_commande = :id
-                         AND TP.id_type_produit NOT IN (SELECT id_type_produit FROM Avis WHERE id_commande = :id2)
-                       ORDER BY TP.nom_produit");
-$req->execute(['id' => $idCommande, 'id2' => $idCommande]);
-$produits = $req->fetchAll(PDO::FETCH_ASSOC);
+$produits = BD_produits_a_noter($conn, $idCommande);
 
 // Après une erreur, on remet ce que le client avait saisi
 // Le produit peut être déjà choisi depuis le détail de la commande (avec le lien "Laisser un avis")
