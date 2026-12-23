@@ -531,4 +531,14 @@ function BD_actions_journal($conn) {
     return $stmt->fetchAll();
 }
 
+/** Renvoie tous les aromes présents dans la BD
+ *  @author Ewen
+ */
+function BD_get_aromes($conn){
+    $stmt = $conn->prepare("SELECT id_arome, nom_arome, famille_olfactive FROM Arome
+                            ORDER BY famille_olfactive DESC");
+    $stmt->execute();
+    return $stmt->fetchAll();
+}
+
 ?>
