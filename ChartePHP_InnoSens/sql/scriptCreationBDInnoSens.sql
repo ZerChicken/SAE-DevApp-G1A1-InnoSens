@@ -84,7 +84,8 @@ CREATE TABLE Type_Produit (
     temps_pose VARCHAR(50) NULL,
     niveau_fixation VARCHAR(50) NULL,
     matiere VARCHAR(100) NULL,
-    vendable_seul BOOLEAN NOT NULL DEFAULT TRUE
+    vendable_seul BOOLEAN NOT NULL DEFAULT TRUE,
+    actif BOOLEAN NOT NULL DEFAULT TRUE -- FALSE : produit retiré de la vente
 );
 
 CREATE TABLE Produit_Apparente (

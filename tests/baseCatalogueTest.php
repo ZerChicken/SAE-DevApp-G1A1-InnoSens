@@ -34,7 +34,7 @@ class baseCatalogueTest extends TestCase
 
         $this->conn->exec("
             CREATE TABLE Categorie (id_categorie INTEGER PRIMARY KEY, nom_categorie TEXT, id_categorie_parent INTEGER);
-            CREATE TABLE Type_Produit (id_type_produit INTEGER PRIMARY KEY, nom_produit TEXT, description_generale TEXT, vendable_seul INTEGER);
+            CREATE TABLE Type_Produit (id_type_produit INTEGER PRIMARY KEY, nom_produit TEXT, description_generale TEXT, vendable_seul INTEGER, actif INTEGER);
             CREATE TABLE Categorie_Produit (id_categorie INTEGER, id_type_produit INTEGER);
             CREATE TABLE Variante_Produit (id_article INTEGER PRIMARY KEY, id_type_produit INTEGER, prix_initial REAL, pourcentage_solde REAL, quantite INTEGER);
             CREATE TABLE Photos (id_variante INTEGER, id_lot INTEGER, chemin_photo TEXT, alt_photo TEXT, photo_principale INTEGER);
@@ -43,7 +43,7 @@ class baseCatalogueTest extends TestCase
             CREATE TABLE Composition_Lot (id_lot INTEGER, id_variante INTEGER, quantite INTEGER);
 
             INSERT INTO Categorie VALUES (1, 'Parfums', NULL), (2, 'Parfums mixtes', 1), (3, 'Maquillage', NULL);
-            INSERT INTO Type_Produit VALUES (1, 'Santal', 'Boisé', 1), (2, 'Ambre', 'Chaud', 1), (3, 'Blush', 'Satiné', 1), (4, 'Flacon vide', 'Composant', 0);
+            INSERT INTO Type_Produit VALUES (1, 'Santal', 'Boisé', 1, 1), (2, 'Ambre', 'Chaud', 1, 1), (3, 'Blush', 'Satiné', 1, 1), (4, 'Flacon vide', 'Composant', 0, 1);
             INSERT INTO Categorie_Produit VALUES (2, 1), (1, 2), (3, 3), (2, 4);
             INSERT INTO Variante_Produit VALUES (10, 1, 40.0, 0, 7), (11, 1, 30.0, 50, 3), (20, 2, 25.0, 0, 0), (30, 3, 18.0, 0, 5), (40, 4, 2.0, 0, 9);
             INSERT INTO Photos VALUES (10, NULL, 'images/santal.png', 'Santal', 1), (NULL, 100, 'images/coffret.png', 'Coffret', 1);
