@@ -1,4 +1,10 @@
 <?php
+    session_start();
+    // un client déjà connecté va directement sur son compte
+    if (!empty($_SESSION['email'])) {
+        header('Location: client/compte.php');
+        exit();
+    }
     require_once(__DIR__ . '/include/head.php');
     require_once(__DIR__ . '/include/header.php');
 ?>
