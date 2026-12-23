@@ -357,6 +357,14 @@ require_once(__DIR__ . '/../include/header.php');
                         echo '<li><span>◇</span><div><strong>Composition transparente</strong>' . verifieTexte($produit['composition_inci']) . '</div></li>';
                     }
 
+                    if ($produit['aspects_techniques']) {
+                        echo '<li><span>⚙</span><div><strong>Aspects techniques</strong>' . verifieTexte($produit['aspects_techniques']) . '</div></li>';
+                    }
+
+                    if ($produit['commentaire_entretien']) {
+                        echo '<li><span>♺</span><div><strong>Entretien</strong>' . verifieTexte($produit['commentaire_entretien']) . '</div></li>';
+                    }
+
                     if (count($variantes) > 1) {
                         echo '<li><span>♡</span><div><strong>Une beauté qui vous ressemble</strong>' . count($variantes) . ' ' . $motVariantes . ' au choix.</div></li>';
                     }
