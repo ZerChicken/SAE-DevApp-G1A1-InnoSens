@@ -26,7 +26,7 @@ $adresses = $reqAdr->fetchAll();
 
 $ids = array_map('intval', array_keys($_SESSION['panier']));
 $marques = implode(',', array_fill(0, count($ids), '?'));
-$reqArt = $conn->prepare('SELECT v.id_article, v.quantite AS stock, tp.nom_produit, v.nom_variante,
+$reqArt = $conn->prepare('SELECT v.id_article, v.quantite * tp.actif AS stock, tp.nom_produit, v.nom_variante,
                                  ROUND(v.prix_initial * (1 - v.pourcentage_solde / 100), 2) AS prix
                           FROM Variante_Produit v
                           JOIN Type_Produit tp ON tp.id_type_produit = v.id_type_produit

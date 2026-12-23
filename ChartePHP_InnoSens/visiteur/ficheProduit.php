@@ -31,8 +31,8 @@ $req = $conn->prepare("SELECT * FROM Variante_Produit WHERE id_type_produit = :i
 $req->execute(['id' => $idProduit]);
 $variantes = $req->fetchAll(PDO::FETCH_ASSOC);
 
-// Produit inconnu : message d'erreur et fin de la page
-if (!$produit || !$variantes) {
+// Produit inconnu ou retiré de la vente : message d'erreur et fin de la page
+if (!$produit || !$variantes || !$produit['actif']) {
     http_response_code(404);
     require_once(__DIR__ . '/../include/head.php');
     require_once(__DIR__ . '/../include/header.php');

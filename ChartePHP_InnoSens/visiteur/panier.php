@@ -58,7 +58,7 @@ if (!empty($_SESSION['panier'])) {
     $ids = array_map('intval', array_keys($_SESSION['panier']));
     $marques = implode(',', array_fill(0, count($ids), '?'));
 
-    $reqArt = $conn->prepare('SELECT v.id_article, v.quantite AS stock, v.nom_variante,
+    $reqArt = $conn->prepare('SELECT v.id_article, v.quantite * tp.actif AS stock, v.nom_variante,
                                    v.prix_initial, v.pourcentage_solde,
                                    ROUND(v.prix_initial * (1 - v.pourcentage_solde / 100), 2) AS prix,
                                    tp.nom_produit
