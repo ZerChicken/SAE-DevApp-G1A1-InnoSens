@@ -1,6 +1,7 @@
 <?php
     require_once(__DIR__ . '/../include/verifConnexionAdmin.php');
     require_once(__DIR__ . '/../include/connectBd.php');
+    require_once(__DIR__ . '/../include/interactionBD.php');
 
     function revenir($type, $msg){
         header('Location: gestionSttocks.php?' . $type . '=' . urlencode($msg));
@@ -34,6 +35,10 @@
         ':seuil'    => (int) $seuil,
         ':id'       => $id
     ]);
+
+    // On enregistre l'action dans le journal
+    $element = 'stock de la variante ' . $variante['nom_variante'] . ' (article n°' . $id . ') : quantité ' . (int) $quantite . ', stock minimum ' . (int) $seuil;
+    BD_ajouter_action_journal($conn, $_SESSION['id_admin'], 'Modification', $element);
 
     revenir('msgSucces', "Le stock de la variante " . $variante['nom_variante'] . " a bien été mis à jour.");
 ?>

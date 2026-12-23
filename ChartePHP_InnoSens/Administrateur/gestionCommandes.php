@@ -1,6 +1,7 @@
 <?php
 require_once(__DIR__ . '/../include/verifConnexionAdmin.php');
 require_once(__DIR__ . '/../include/connectBd.php');
+require_once(__DIR__ . '/../include/interactionBD.php');
 
 $messageOk = '';
 $messageErreur = '';
@@ -42,6 +43,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id_commande'])) {
                     ':statut' => $prochainStatut,
                     ':id'     => $idCommande,
                 ]);
+
+                // On enregistre l'action dans le journal
+                $element = 'commande n°' . $idCommande . ' passée de ' . $statutActuel . ' à ' . $prochainStatut;
+                BD_ajouter_action_journal($conn, $_SESSION['id_admin'], 'Modification', $element);
+
                 $messageOk = "Commande #" . $idCommande . " passée de « " . $statutActuel . " » à « " . $prochainStatut . " ».";
             }
         }
@@ -92,8 +98,8 @@ require_once(__DIR__ . '/../include/header.php');
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
             <div>
-                <a href="tableauBordAdmin.php" class="text-decoration-none small">&larr; Tableau de bord</a>
-                <h1 class="h3 mt-1 mb-0">Gestion des commandes</h1>
+                <a href="tableauBordAdmin.php" class="btn btn-primary btn-sm rounded-0">&larr; Tableau de bord</a>
+                <h1 class="h3 mt-3 mb-0">Gestion des commandes</h1>
             </div>
 
             <form method="get" class="d-flex align-items-center gap-2">

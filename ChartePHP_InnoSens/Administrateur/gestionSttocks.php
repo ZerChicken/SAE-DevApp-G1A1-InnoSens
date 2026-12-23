@@ -82,7 +82,7 @@
                 </tbody>
             </table>
         </div>
-        <a href="tableauBordAdmin.php">Retour au tableau de bord</a>
+        <a href="tableauBordAdmin.php" class="btn btn-primary btn-sm rounded-0">Retour au tableau de bord</a>
     </div>
 </main>
 

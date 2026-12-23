@@ -1,6 +1,7 @@
 <?php
 require_once(__DIR__ . '/../include/verifConnexionAdmin.php');
 require_once(__DIR__ . '/../include/connectBd.php');
+require_once(__DIR__ . '/../include/interactionBD.php');
 
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -22,6 +23,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($action === 'toggle_actif') {
             $stmt = $conn->prepare('UPDATE Client SET compte_actif = NOT compte_actif WHERE id_client = :id');
             $stmt->execute([':id' => $idClient]);
+
+            // On enregistre l'action dans le journal, seulement si un compte a été modifié
+            if ($stmt->rowCount() > 0) {
+                BD_ajouter_action_journal($conn, $_SESSION['id_admin'], 'Modification', 'statut du compte du client n°' . $idClient);
+            }
             $messageOk = "Le statut du compte client #" . $idClient . " a été mis à jour.";
         } elseif ($action === 'supprimer') {
             $stmtCmd = $conn->prepare('SELECT COUNT(*) FROM Commande WHERE id_client = :id');
@@ -42,6 +48,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $conn->prepare('DELETE FROM Carte_Bancaire WHERE id_client = :id')->execute([':id' => $idClient]);
                     $stmtDel = $conn->prepare('DELETE FROM Client WHERE id_client = :id');
                     $stmtDel->execute([':id' => $idClient]);
+
+                    // On enregistre l'action dans le journal, seulement si un client a été supprimé
+                    if ($stmtDel->rowCount() > 0) {
+                        BD_ajouter_action_journal($conn, $_SESSION['id_admin'], 'Suppression', 'client n°' . $idClient);
+                    }
                     $conn->commit();
                     $messageOk = "Client #" . $idClient . " supprimé.";
                 } catch (Throwable $e) {
@@ -103,8 +114,8 @@ require_once(__DIR__ . '/../include/header.php');
 <main class="flex-grow-1 bg-light py-5">
     <div class="container">
         <div class="mb-4">
-            <a href="tableauBordAdmin.php" class="text-decoration-none small">&larr; Tableau de bord</a>
-            <h1 class="h3 mt-1 mb-0">Gestion des comptes clients</h1>
+            <a href="tableauBordAdmin.php" class="btn btn-primary btn-sm rounded-0">&larr; Tableau de bord</a>
+            <h1 class="h3 mt-3 mb-0">Gestion des comptes clients</h1>
         </div>
 
         <?php if ($messageOk !== '') { ?>
