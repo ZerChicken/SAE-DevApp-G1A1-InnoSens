@@ -504,4 +504,30 @@ function BD_favoris_client($conn, $idClient) {
     return $stmt->fetchAll();
 }
 
+/**
+ * Enregistre une action de l'administrateur dans le journal
+ * La date et l'heure sont ajoutées automatiquement par la base
+ * $type vaut 'Création', 'Modification' ou 'Suppression'
+ * $element décrit ce qui a été modifié, par exemple 'commande n°12'
+ * @author Malan
+ */
+function BD_ajouter_action_journal($conn, $idAdmin, $type, $element) {
+    $description = $type . ' : ' . $element;
+    $stmt = $conn->prepare("INSERT INTO Ligne_Journal_Action (description, id_admin) VALUES (?, ?)");
+    $stmt->execute([$description, $idAdmin]);
+}
+
+/**
+ * Renvoie toutes les actions du journal, de la plus récente à la plus ancienne
+ * @author Malan
+ */
+function BD_actions_journal($conn) {
+    $stmt = $conn->prepare("SELECT j.date_action, j.description, a.nom, a.prenom
+                            FROM Ligne_Journal_Action j
+                            INNER JOIN Admin a ON a.id_admin = j.id_admin
+                            ORDER BY j.date_action DESC, j.id_ligne DESC");
+    $stmt->execute();
+    return $stmt->fetchAll();
+}
+
 ?>
