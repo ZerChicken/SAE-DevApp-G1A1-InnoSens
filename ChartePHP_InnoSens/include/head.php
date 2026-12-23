@@ -1,4 +1,9 @@
 <?php
+// On démarre la session sur toutes les pages, car l'en-tête affiche le nombre d'articles du panier
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 // Chemin web de la racine du site (ChartePHP_InnoSens), valable avec php -S comme avec XAMPP
 $racineDoc = str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT']));
 $racineSite = substr(str_replace('\\', '/', realpath(__DIR__ . '/..')), strlen($racineDoc)) . '/';

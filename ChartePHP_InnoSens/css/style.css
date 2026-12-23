@@ -33,6 +33,21 @@ h1, h2, h3, h4, h5, h6 {
 	letter-spacing: 2px;
 }
 .header-icons a { color: var(--inno-vert); margin-left: 1.1rem; }
+/* Nombre d'articles affiché sur l'icône du panier */
+.icone-panier { position: relative; }
+.nombre-panier {
+	position: absolute;
+	top: -0.5rem;
+	right: -0.7rem;
+	min-width: 1rem;
+	padding: 0 0.25rem;
+	border-radius: 0.5rem;
+	background-color: var(--inno-vert);
+	color: var(--inno-creme);
+	font-size: 0.6rem;
+	line-height: 1rem;
+	text-align: center;
+}
 .hero-note {
 	color: var(--inno-sauge);
 }

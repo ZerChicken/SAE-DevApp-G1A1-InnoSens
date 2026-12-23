@@ -85,7 +85,7 @@ echo " </nav>";
         <h3>Filtrer</h3>
 
         <p class="filtre-titre">Recherche</p>
-        <input type="text" name="recherche" placeholder="Rechercher..." class="form-control form-control-sm rounded-0 mb-3" value="<?php echo $recherche; ?>">
+        <input type="text" id="recherche" name="recherche" placeholder="Rechercher..." class="form-control form-control-sm rounded-0 mb-3" value="<?php echo $recherche; ?>">
 
         <p class="filtre-titre">Sélections</p>
         <label><input type="checkbox" name="filtreN" value="1" <?php echo $checkN; ?>> Nouveautés</label>
