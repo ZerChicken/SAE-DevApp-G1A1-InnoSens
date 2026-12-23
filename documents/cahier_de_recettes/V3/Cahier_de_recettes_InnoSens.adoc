@@ -24,6 +24,7 @@
 | V3 | 23/12/2026 | Ajout de la recette de la composition des lots (US39)
 | V3 | 23/12/2026 | Ajout de la recette de la gestion des catégories (US38)
 | V3 | 23/12/2026 | Ajout des recettes des favoris (US34), de la gestion des produits (US36), du journal des actions (US42) et du contenu des pages (US43)
+| V3 | 23/12/2026 | Résultats des tests US08 à US11 et US13, suppression des sections en double (US40 et US44), récapitulatif corrigé
 |===
 
 toc::[]
@@ -87,16 +88,18 @@ Les quantités en stock données dans les tests sont celles du jeu de données d
 | Déconnexion | Sacha | 2 | 2 | 0 | 0
 | Accès aux pages protégées | Sacha | 3 | 3 | 0 | 0
 | Navigation et pages publiques | Malan | 7 | 7 | 0 | 0
-| Navigation par catégories (US08) | Ewen | 9 | 0 | 0 | 9
-| Filtres du catalogue (US11 et US10) | Ewen | 10 | 0 | 0 | 10
-| Recherche par mot-clé (US09) | Ewen | 7 | 0 | 0 | 7
+| Navigation par catégories (US08) | Ewen | 9 | 9 | 0 | 0
+| Filtres du catalogue (US11 et US10) | Ewen | 10 | 10 | 0 | 0
+| Recherche par mot-clé (US09) | Ewen | 7 | 7 | 0 | 0
 | Tri des résultats (US12) | Ewen | 9 | 9 | 0 | 0
 | Fiche produit et variantes (US14 et US15) | Malan | 10 | 10 | 0 | 0
-| Produits en rupture (US13) | Ewen | 4 | 0 | 0 | 4
+| Produits en rupture (US13) | Ewen | 4 | 4 | 0 | 0
 | Lots (US16) | Malan | 6 | 6 | 0 | 0
 | Avis et note moyenne (US17) | Malan | 6 | 6 | 0 | 0
-| Panier (US22 et US23) | Sacha | 13 | 0 | 0 | 13
-| Commande, paiement et historique (US24, US27 et US30) | Sacha | 15 | 0 | 0 | 15
+| Panier (US22 et US23) | Sacha | 13 | 13 | 0 | 0
+| Commande, paiement et historique (US24, US27 et US30) | Sacha | 15 | 15 | 0 | 0
+| Gestion des comptes clients (US40) | Sacha | 7 | 7 | 0 | 0
+| Gestion des commandes (US44) | Sacha | 7 | 7 | 0 | 0
 | Parfum personnalisé (US32) | Ewen | 22 | 22 | 0 | 0
 | Composition des lots (US39) | Ewen | 15 | 15 | 0 | 0
 | Gestion des catégories (US38) | Ewen | 17 | 17 | 0 | 0
@@ -113,7 +116,7 @@ Les quantités en stock données dans les tests sont celles du jeu de données d
 | Gestion des produits (US36) | Malan | 8 | 8 | 0 | 0
 | Journal des actions (US42) | Malan | 9 | 9 | 0 | 0
 | Contenu des pages (US43) | Malan | 8 | 8 | 0 | 0
-| *Total* | | *292* | *234* | *0* | *58*
+| *Total* | | *306* | *306* | *0* | *0*
 |===
 
 
@@ -518,7 +521,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | -
 | Un menu déroulant s'ouvre avec les 5 catégories principales par ordre alphabétique : Cheveux et accessoires, Coffrets et lots, Maquillage, Parfums, Soins de la peau. Une flèche indique les catégories qui ont des sous-catégories
 | 
-| NT
+| OK
 
 | CA-02
 | Avoir fait CA-01
@@ -526,7 +529,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | -
 | Le sous-menu de Parfums affiche Parfum personnalisé, Parfums femme, Parfums homme et Parfums mixtes. Celui de Parfums mixtes affiche Boisés et ambrés, Floraux et fruités, Hespéridés et frais
 | 
-| NT
+| OK
 
 | CA-03
 | Avoir fait CA-02
@@ -534,7 +537,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | -
 | La page `catalogue.php?id_cat=16` s'affiche avec le titre "Boisés et ambrés" et 3 produits : Eau de parfum Ambre doux, Eau de parfum Équinoxe, Eau de parfum Santal
 | 
-| NT
+| OK
 
 | CA-04
 | Aucun
@@ -542,7 +545,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | -
 | Titre "Parfums" et 15 produits : les produits des sous-catégories (parfums mixtes, femme et homme) sont affichés avec ceux de la catégorie
 | 
-| NT
+| OK
 
 | CA-05
 | Avoir fait CA-03
@@ -550,7 +553,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | -
 | Le fil d'Ariane affiche "Produits > Parfums > Parfums mixtes > Boisés et ambrés"
 | 
-| NT
+| OK
 
 | CA-06
 | Avoir fait CA-05
@@ -558,7 +561,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | -
 | La catégorie Parfums mixtes s'affiche avec ses 9 produits, puis "Produits" ramène à tout le catalogue
 | 
-| NT
+| OK
 
 | CA-07
 | Aucun
@@ -566,7 +569,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | -
 | Titre "Tous nos produits" et 44 produits. Les articles qui ne sont pas vendus seuls (Trousse en coton bio, Miroir de poche en bambou) n'apparaissent pas
 | 
-| NT
+| OK
 
 | CA-08
 | Aucun
@@ -574,7 +577,7 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | -
 | Les coffrets de la boutique s'affichent
 | 
-| NT
+| OK
 
 | CA-09
 | Aucun
@@ -582,13 +585,8 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | localhost:8000/visiteur/catalogue.php?id_cat=999
 | Le message "Aucun produit disponible pour cette catégorie avec les filtres sélectionnés." s'affiche, sans message d'erreur PHP
 | 
-| NT
+| OK
 |===
-
-[NOTE]
-====
-CA-08 : les coffrets sont rattachés aux catégories par la table `Categorie_Lot`, que le catalogue ne lit pas. Si la page affiche "Aucun produit disponible", le test est KO.
-====
 
 == Filtres du catalogue (US11 et US10)
 
@@ -608,7 +606,7 @@ CA-08 : les coffrets sont rattachés aux catégories par la table `Categorie_Lot
 | -
 | 6 produits : CC crème, Eau de parfum Équinoxe, Eau de parfum Obsidienne, Gel coiffant au lin, Highlighter, Sérum contour des yeux. La case reste cochée
 | 
-| NT
+| OK
 
 | FI-02
 | Aucun filtre
@@ -616,7 +614,7 @@ CA-08 : les coffrets sont rattachés aux catégories par la table `Categorie_Lot
 | -
 | 4 produits : Blush crème, Crème de nuit régénérante, Highlighter, Shampoing bio. Chaque carte affiche le badge de réduction (par exemple -20% sur Blush crème) et l'ancien prix barré
 | 
-| NT
+| OK
 
 | FI-03
 | Aucun filtre
@@ -624,7 +622,7 @@ CA-08 : les coffrets sont rattachés aux catégories par la table `Categorie_Lot
 | -
 | Les 8 coffrets s'affichent (Coffret Bonne mine, Coffret Regard intense, Coffret Teint parfait, Duo Elle & Lui, Kit Boucles définies, Routine visage hydratation, Rituel démaquillage, Trio Découverte parfums mixtes). "Voir Plus" ouvre la fiche du lot (`ficheLot.php`)
 | 
-| NT
+| OK
 
 | FI-04
 | Aucun filtre
@@ -632,7 +630,7 @@ CA-08 : les coffrets sont rattachés aux catégories par la table `Categorie_Lot
 | -
 | 1 seul produit : Highlighter, le seul produit à la fois nouveau et soldé
 | 
-| NT
+| OK
 
 | FI-05
 | Aucun filtre
@@ -640,7 +638,7 @@ CA-08 : les coffrets sont rattachés aux catégories par la table `Categorie_Lot
 | Min 10, Max 15
 | 6 produits : Bonnet de nuit en satin, Crayon à lèvres, Crayon à sourcils, Crème pieds réparatrice, Démêlant léger, Gel coiffant au lin. Les deux prix restent saisis
 | 
-| NT
+| OK
 
 | FI-06
 | Aucun filtre
@@ -648,7 +646,7 @@ CA-08 : les coffrets sont rattachés aux catégories par la table `Categorie_Lot
 | Min 80
 | Aucun produit ne commence à plus de 80 € : message "Aucun produit disponible pour cette catégorie avec les filtres sélectionnés."
 | 
-| NT
+| OK
 
 | FI-07
 | Aucun filtre
@@ -656,7 +654,7 @@ CA-08 : les coffrets sont rattachés aux catégories par la table `Categorie_Lot
 | 4 / 4
 | 9 produits : BB crème, CC crème, Crème de nuit régénérante, Eau de parfum Brume, Eau de parfum Éveil, Eau de parfum Horizon, Huile démaquillante, Masque cheveux nutrition, Sérum anti-imperfections
 | 
-| NT
+| OK
 
 | FI-08
 | Aucun filtre
@@ -664,7 +662,7 @@ CA-08 : les coffrets sont rattachés aux catégories par la table `Categorie_Lot
 | 3 / 4 et +
 | 14 produits. Eau de parfum Ambre doux (moyenne 3,5) apparaît, Eau de parfum Rosée (moyenne 1,5) n'apparaît pas
 | 
-| NT
+| OK
 
 | FI-09
 | Catégorie Parfums ouverte (CA-04)
@@ -672,7 +670,7 @@ CA-08 : les coffrets sont rattachés aux catégories par la table `Categorie_Lot
 | 4 / 4
 | Le titre reste "Parfums" et 3 produits s'affichent : Eau de parfum Brume, Eau de parfum Éveil, Eau de parfum Horizon. Le filtre s'applique dans la catégorie
 | 
-| NT
+| OK
 
 | FI-10
 | Avoir fait FI-04
@@ -680,7 +678,7 @@ CA-08 : les coffrets sont rattachés aux catégories par la table `Categorie_Lot
 | -
 | Les cases sont décochées et les 44 produits s'affichent de nouveau
 | 
-| NT
+| OK
 |===
 
 == Recherche par mot-clé (US09)
@@ -701,7 +699,7 @@ CA-08 : les coffrets sont rattachés aux catégories par la table `Categorie_Lot
 | santal
 | 1 produit : Eau de parfum Santal. La recherche ne tient pas compte des majuscules
 | 
-| NT
+| OK
 
 | RE-02
 | Aucun filtre
@@ -709,7 +707,7 @@ CA-08 : les coffrets sont rattachés aux catégories par la table `Categorie_Lot
 | crème
 | 8 produits : BB crème, Blush crème, Bronzer crème, CC crème, Crème de jour hydratante, Crème de nuit régénérante, Crème mains nourrissante, Crème pieds réparatrice
 | 
-| NT
+| OK
 
 | RE-03
 | Aucun filtre
@@ -717,7 +715,7 @@ CA-08 : les coffrets sont rattachés aux catégories par la table `Categorie_Lot
 | xyz
 | Message "Aucun produit disponible pour cette catégorie avec les filtres sélectionnés." et bouton "Voir tout le catalogue"
 | 
-| NT
+| OK
 
 | RE-04
 | Aucun filtre
@@ -725,7 +723,7 @@ CA-08 : les coffrets sont rattachés aux catégories par la table `Categorie_Lot
 | "  santal  "
 | Même résultat que RE-01 : les espaces sont ignorés
 | 
-| NT
+| OK
 
 | RE-05
 | Aucun filtre
@@ -733,7 +731,7 @@ CA-08 : les coffrets sont rattachés aux catégories par la table `Categorie_Lot
 | résineux
 | Eau de parfum Ambre doux s'affiche : sa description contient "aux accents résineux"
 | 
-| NT
+| OK
 
 | RE-06
 | Aucun filtre
@@ -741,7 +739,7 @@ CA-08 : les coffrets sont rattachés aux catégories par la table `Categorie_Lot
 | (
 | Message "Aucun produit disponible..." sans message d'erreur PHP
 | 
-| NT
+| OK
 
 | RE-07
 | Catégorie Parfums femme ouverte
@@ -749,13 +747,8 @@ CA-08 : les coffrets sont rattachés aux catégories par la table `Categorie_Lot
 | santal
 | Aucun produit : la recherche se fait dans la catégorie ouverte
 | 
-| NT
+| OK
 |===
-
-[NOTE]
-====
-RE-05 et RE-06 : dans `BD_appliquer_filtre_recherche`, la deuxième boucle relit `nom_produit` au lieu de la description, et le mot saisi est placé tel quel dans l'expression régulière. Ces deux tests risquent d'être KO.
-====
 
 == Tri des résultats (US12)
 
@@ -951,7 +944,7 @@ RE-05 et RE-06 : dans `BD_appliquer_filtre_recherche`, la deuxième boucle relit
 | localhost:8000/visiteur/ficheProduit.php?id=11
 | La variante "50 ml (rupture)" est grisée, la variante 30 ml reste disponible et sélectionnée
 | 
-| NT
+| OK
 
 | RU-02
 | Toutes les variantes d'Eau de parfum Ambre doux à 0 : page "Gérer les stocks" (ST-03) ou SQL
@@ -959,7 +952,7 @@ RE-05 et RE-06 : dans `BD_appliquer_filtre_recherche`, la deuxième boucle relit
 | `UPDATE Variante_Produit SET quantite = 0 WHERE id_article IN (41, 43);`
 | La carte Eau de parfum Ambre doux affiche "Hors Stock" à la place du prix
 | 
-| NT
+| OK
 
 | RU-03
 | Avoir fait RU-02
@@ -967,7 +960,7 @@ RE-05 et RE-06 : dans `BD_appliquer_filtre_recherche`, la deuxième boucle relit
 | localhost:8000/visiteur/ficheProduit.php?id=15
 | "Choisir une variante : aucune disponible", les 3 variantes sont grisées avec "(rupture)", disponibilité "Rupture de stock" et bouton grisé "Rupture de stock" qui ne peut pas être cliqué
 | 
-| NT
+| OK
 
 | RU-04
 | Avoir fait RU-02
@@ -975,7 +968,7 @@ RE-05 et RE-06 : dans `BD_appliquer_filtre_recherche`, la deuxième boucle relit
 | `UPDATE Variante_Produit SET quantite = 11 WHERE id_article = 41; UPDATE Variante_Produit SET quantite = 29 WHERE id_article = 43;`
 | La fiche affiche de nouveau la variante 30 ml "En stock"
 | 
-| NT
+| OK
 |===
 
 == Lots (US16)
@@ -3041,142 +3034,4 @@ Les pages s'ouvrent depuis le tableau de bord avec "Gérer les produits".
 | "Page introuvable" et un lien "Retour à l'accueil"
 | Message et lien affichés
 | OK
-|===
-
-== Gestion des comptes clients (US40)
-
-Critères d'acceptation (backlog) : liste des comptes clients ; consultation de la fiche détaillée (adresses, historique des commandes) ; activation/désactivation du compte (compte_actif) ; protection CSRF ; suppression sécurisée (bloquée si commandes ou avis liés, transactionnelle sinon).
-
-Responsable : Sacha AYME
-
-Prérequis commun : être connecté avec un compte administrateur (verifConnexionAdmin.php).
-
-[cols="1,2,3,2,4,2,1",options="header"]
-|===
-| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
-
-| CL-01
-| Aucun
-| Ouvrir la page de gestion des clients
-| localhost:8000/Administrateur/gestionClients.php
-| Tableau des clients avec nom, prénom, e-mail, CA cumulé, badge Actif/Désactivé et boutons Profil, Désactiver/Réactiver, Supprimer
-|
-| NT
-
-| CL-02
-| Avoir fait CL-01
-| Cliquer sur "Profil" d'un client
-| ?id_client=1
-| Affichage de la fiche client (e-mail, téléphone, CA cumulé, adresses et historique des commandes) avec bouton "Fermer"
-|
-| NT
-
-| CL-03
-| Avoir fait CL-01
-| Cliquer sur "Désactiver" puis "Réactiver" sur un client
-| action=toggle_actif + csrf_token valide
-| Message vert de mise à jour, bascule compte_actif en base et changement du badge Actif / Désactivé
-|
-| NT
-
-| CL-04
-| Avoir fait CL-01
-| Envoyer un POST toggle_actif sans jeton CSRF ou avec un jeton invalide
-| csrf_token invalide
-| Message rouge "Jeton de sécurité invalide. Rechargez la page et réessayez." et compte_actif inchangé
-|
-| NT
-
-| CL-05
-| Client ayant au moins une commande ou un avis
-| Cliquer sur "Supprimer" et confirmer
-| action=supprimer
-| Message rouge bloquant la suppression avec le nombre de commandes et d'avis liés ; compte conservé en base
-|
-| NT
-
-| CL-06
-| Client sans commande ni avis
-| Cliquer sur "Supprimer" et confirmer
-| action=supprimer
-| Suppression transactionnelle des tables annexes (Client_Adresse, Favoris, Carte_Bancaire) puis du client ; message vert de confirmation
-|
-| NT
-
-| CL-07
-| Ne pas être connecté en admin
-| Ouvrir directement la page
-| localhost:8000/Administrateur/gestionClients.php
-| Redirection vers la page de connexion administrateur
-|
-| NT
-|===
-
-== Gestion des commandes (US44)
-
-Critères d'acceptation (backlog) : consultation des commandes clients ; filtrage par statut (devis, réglée, expédiée, livrée, impaye) ; avancement séquentiel des statuts (devis → réglée → expédiée → livrée) ; blocage des états terminaux ou en impayé.
-
-Responsable : Sacha AYME
-
-Prérequis commun : être connecté avec un compte administrateur (verifConnexionAdmin.php).
-
-[cols="1,2,3,2,4,2,1",options="header"]
-|===
-| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
-
-| GC-01
-| Aucun
-| Ouvrir la page de gestion des commandes
-| localhost:8000/Administrateur/gestionCommandes.php
-| Liste des commandes triées par date décroissante avec N°, client, e-mail, date, montant, badge de statut et bouton d'action adapté
-|
-| NT
-
-| GC-02
-| Avoir fait GC-01
-| Sélectionner un statut dans le filtre déroulant
-| ?statut=réglée
-| Rechargement de la page affichant uniquement les commandes au statut réglée
-|
-| NT
-
-| GC-03
-| Avoir fait GC-01
-| Cliquer sur "Passer à réglée" sur une commande en devis
-| id_commande (POST)
-| Mise à jour en base vers réglée, message vert de confirmation et répercussion côté client
-|
-| NT
-
-| GC-04
-| Avoir fait GC-01
-| Cliquer sur "Passer à expédiée" puis "Passer à livrée"
-| id_commande (POST)
-| Enchaînement réglée → expédiée → livrée ; une fois livrée, affichage de "Terminée" sans bouton d'action
-|
-| NT
-
-| GC-05
-| Commande au statut impaye
-| Observer la ligne de commande
-| statut_commande = 'impaye'
-| Mention rouge "Impayé" sans bouton d'avancement ; tentative de changement refusée avec message d'erreur
-|
-| NT
-
-| GC-06
-| Avoir fait GC-01
-| Envoyer un identifiant invalide ou inexistant en POST
-| id_commande=0 ou 999999
-| Message rouge ("Numéro de commande invalide." ou "Commande introuvable.") sans modification en base
-|
-| NT
-
-| GC-07
-| Ne pas être connecté en admin
-| Ouvrir directement la page
-| localhost:8000/Administrateur/gestionCommandes.php
-| Redirection vers la page de connexion administrateur
-|
-| NT
 |===
