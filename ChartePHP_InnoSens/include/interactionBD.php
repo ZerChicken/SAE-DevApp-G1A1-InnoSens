@@ -1334,6 +1334,127 @@ function BD_changer_statut_creation($conn, $idArticle, $statut){
 }
 
 /**
+ * Renvoie toutes les pages du site dont le contenu est modifiable
+ * @author Malan
+ */
+function BD_pages($conn) {
+    $stmt = $conn->prepare("SELECT * FROM Page ORDER BY page_fixe DESC, titre");
+    $stmt->execute();
+    return $stmt->fetchAll();
+}
+
+/**
+ * Renvoie une page, ou false si elle n'existe pas
+ * @author Malan
+ */
+function BD_page($conn, $idPage) {
+    $stmt = $conn->prepare("SELECT * FROM Page WHERE id_page = ?");
+    $stmt->execute([$idPage]);
+    return $stmt->fetch();
+}
+
+/**
+ * Renvoie une page à partir de son slug (son nom dans l'adresse), ou false si elle n'existe pas
+ * @author Malan
+ */
+function BD_page_par_slug($conn, $slug) {
+    $stmt = $conn->prepare("SELECT * FROM Page WHERE slug = ?");
+    $stmt->execute([$slug]);
+    return $stmt->fetch();
+}
+
+/**
+ * Indique si une autre page a déjà ce titre ($idPage vaut 0 pour une nouvelle page)
+ * @author Malan
+ */
+function BD_titre_page_existe($conn, $titre, $idPage) {
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM Page WHERE titre = ? AND id_page <> ?");
+    $stmt->execute([$titre, $idPage]);
+    return $stmt->fetchColumn() > 0;
+}
+
+/**
+ * Change le titre d'une page créée par l'administrateur
+ * @author Malan
+ */
+function BD_modifier_titre_page($conn, $idPage, $titre) {
+    $stmt = $conn->prepare("UPDATE Page SET titre = ? WHERE id_page = ?");
+    $stmt->execute([$titre, $idPage]);
+}
+
+/**
+ * Renvoie les blocs d'une page, rangés par numéro : $blocs[1] est le premier bloc
+ * @author Malan
+ */
+function BD_blocs_page($conn, $slug) {
+    $stmt = $conn->prepare("SELECT b.*
+                            FROM Bloc_Page b
+                            INNER JOIN Page p ON p.id_page = b.id_page
+                            WHERE p.slug = ?
+                            ORDER BY b.numero");
+    $stmt->execute([$slug]);
+
+    $blocs = [];
+    foreach ($stmt->fetchAll() as $bloc) {
+        $blocs[$bloc['numero']] = $bloc;
+    }
+    return $blocs;
+}
+
+/**
+ * Enregistre les textes et l'image d'un bloc
+ * @author Malan
+ */
+function BD_modifier_bloc($conn, $bloc) {
+    $stmt = $conn->prepare("UPDATE Bloc_Page
+                            SET sur_titre = ?, titre = ?, texte = ?, image = ?, texte_alternatif = ?
+                            WHERE id_bloc = ?");
+    $stmt->execute([$bloc['sur_titre'], $bloc['titre'], $bloc['texte'], $bloc['image'], $bloc['texte_alternatif'], $bloc['id_bloc']]);
+}
+
+/**
+ * Crée une page avec un seul bloc, et renvoie son identifiant
+ * $image vaut null si la page n'a pas d'image
+ * @author Malan
+ */
+function BD_ajouter_page($conn, $titre, $slug, $texte, $image, $alt) {
+    $conn->beginTransaction();
+    $stmt = $conn->prepare("INSERT INTO Page (titre, slug) VALUES (?, ?)");
+    $stmt->execute([$titre, $slug]);
+    $idPage = $conn->lastInsertId();
+
+    $stmt = $conn->prepare("INSERT INTO Bloc_Page (id_page, numero, emplacement, texte, image, texte_alternatif)
+                            VALUES (?, 1, 'Contenu de la page', ?, ?, ?)");
+    $stmt->execute([$idPage, $texte, $image, $alt]);
+    $conn->commit();
+    return $idPage;
+}
+
+/**
+ * Renvoie le lien d'une page, à partir de la racine du site
+ * @author Malan
+ */
+function lien_page($page) {
+    if ($page['page_fixe']) {
+        return 'visiteur/' . $page['slug'] . '.php';
+    }
+    return 'visiteur/page.php?slug=' . $page['slug'];
+}
+
+/**
+ * Prépare un grand titre : la première ligne est normale, les suivantes sont en italique
+ * @author Malan
+ */
+function titre_en_deux_lignes($titre) {
+    $lignes = explode("\n", $titre, 2);
+    $html = htmlentities($lignes[0]);
+    if (isset($lignes[1])) {
+        $html = $html . '<br><em>' . nl2br(htmlentities($lignes[1])) . '</em>';
+    }
+    return $html;
+}
+
+/**
  * Renvoie les lots avec leur nombre de produits distincts
  * @author Ewen
  */

@@ -1,5 +1,5 @@
 <?php
-// Fonctions pour envoyer et supprimer les fichiers des photos de produits
+// Fonctions pour envoyer et supprimer les fichiers des photos de produits et des images des pages
 
 /**
  * Vérifie une photo envoyée par un formulaire
@@ -20,6 +20,18 @@ function verifier_photo($fichier) {
     }
     if (extension_photo($fichier) == '') {
         return 'La photo doit être au format jpg, png ou webp.';
+    }
+    return '';
+}
+
+/**
+ * Vérifie le texte alternatif d'une image
+ * Renvoie un message d'erreur, ou '' si le texte est correct
+ * @author Malan
+ */
+function verifier_texte_alternatif($alt) {
+    if ($alt == '' || mb_strlen($alt) > 255) {
+        return 'Le texte alternatif est obligatoire (255 caractères maximum).';
     }
     return '';
 }
@@ -48,18 +60,18 @@ function extension_photo($fichier) {
 }
 
 /**
- * Range la photo dans images/produits et renvoie son chemin, ou '' si ça n'a pas marché
+ * Range la photo dans un dossier et renvoie son chemin, ou '' si ça n'a pas marché
+ * $dossier vaut par exemple 'images/produits/', $debutNom est le début du nom du fichier
  * On choisit nous-mêmes le nom du fichier : celui de l'utilisateur n'est jamais utilisé
  * @author Malan
  */
-function enregistrer_photo($fichier, $idArticle) {
-    $dossier = 'images/produits/';
+function enregistrer_photo($fichier, $dossier, $debutNom) {
     if (!is_dir(__DIR__ . '/../' . $dossier)) {
         mkdir(__DIR__ . '/../' . $dossier);
     }
 
     // uniqid() donne un nom différent à chaque photo
-    $chemin = $dossier . 'variante' . $idArticle . '_' . uniqid() . '.' . extension_photo($fichier);
+    $chemin = $dossier . $debutNom . '_' . uniqid() . '.' . extension_photo($fichier);
     if (move_uploaded_file($fichier['tmp_name'], __DIR__ . '/../' . $chemin)) {
         return $chemin;
     }
@@ -73,7 +85,8 @@ function enregistrer_photo($fichier, $idArticle) {
  */
 function supprimer_fichier_photo($chemin) {
     $fichier = __DIR__ . '/../' . $chemin;
-    if (str_starts_with($chemin, 'images/produits/') && is_file($fichier)) {
+    $envoyeeParAdmin = str_starts_with($chemin, 'images/produits/') || str_starts_with($chemin, 'images/pages/');
+    if ($envoyeeParAdmin && is_file($fichier)) {
         unlink($fichier);
     }
 }

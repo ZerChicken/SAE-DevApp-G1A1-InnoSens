@@ -8,6 +8,12 @@ $misEnAvant = BD_produits_accueil($conn);
 $nouveautes = $misEnAvant['nouveautes'];
 $soldes = $misEnAvant['soldes'];
 
+// Textes et image modifiables par l'administrateur (US43)
+$blocs = BD_blocs_page($conn, 'accueil');
+$hautDePage = $blocs[1];
+$carte = $blocs[2];
+$atouts = explode("\n", $blocs[3]['texte']);
+
 require_once(__DIR__ . '/../include/head.php');
 require_once(__DIR__ . '/../include/header.php');
 ?>
@@ -17,9 +23,9 @@ require_once(__DIR__ . '/../include/header.php');
         <div class="row g-0 hero">
             <!-- Colonne texte -->
             <div class="col-lg-6 hero-texte d-flex flex-column justify-content-center">
-                <span class="hero-eyebrow">L'essentiel, inspiré par la nature</span>
-                <h1>La beauté naturelle,<br><em>à fleur de peau.</em></h1>
-                <p class="hero-desc">Des parfums singuliers, des soins délicats et un maquillage pensé pour révéler votre beauté.</p>
+                <span class="hero-eyebrow"><?php echo htmlentities($hautDePage['sur_titre']); ?></span>
+                <h1><?php echo titre_en_deux_lignes($hautDePage['titre']); ?></h1>
+                <p class="hero-desc"><?php echo nl2br(htmlentities($hautDePage['texte'])); ?></p>
                 <div class="d-flex align-items-center mb-4">
                     <a href="catalogue.php" class="btn btn-primary rounded-0 px-4 py-3">Découvrir la collection</a>
                     <a href="philosophie.php" class="hero-lien">Notre philosophie →</a>
@@ -28,18 +34,19 @@ require_once(__DIR__ . '/../include/header.php');
             </div>
             <!--  image -->
             <div class="col-lg-6 hero-image">
-                <img src="../images/coffrets/maquillage/lot_coffret-bonne-mine.webp" alt="Produits InnoSens">
+                <img src="<?php echo $racineSite . htmlentities($hautDePage['image']); ?>" alt="<?php echo htmlentities($hautDePage['texte_alternatif']); ?>">
                 <div class="hero-carte">
-                    <small>Les rituels InnoSens</small>
-                    <h3>Prendre soin de soi.</h3>
+                    <small><?php echo htmlentities($carte['titre']); ?></small>
+                    <h3><?php echo nl2br(htmlentities($carte['texte'])); ?></h3>
                 </div>
             </div>
         </div>
         <div class="bandeau-atouts d-flex flex-wrap justify-content-center py-3">
-            <span class="mx-4">✻ Une beauté inspirée du végétal</span>
-            <span class="mx-4">◇ Des compositions détaillées</span>
-            <span class="mx-4">♁ Des rituels pour chacun</span>
-            <span class="mx-4">♡ Une approche plus responsable</span>
+            <?php
+            foreach ($atouts as $atout) {
+                echo '<span class="mx-4">' . htmlentities($atout) . '</span>';
+            }
+            ?>
         </div>
     </section>
 
