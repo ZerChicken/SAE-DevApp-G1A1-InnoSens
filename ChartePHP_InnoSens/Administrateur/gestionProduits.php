@@ -1,5 +1,4 @@
 <?php
-// Liste des produits pour l'administrateur
 require_once(__DIR__ . '/../include/verifConnexionAdmin.php');
 require_once(__DIR__ . '/../include/connectBd.php');
 require_once(__DIR__ . '/../include/interactionBD.php');
@@ -52,6 +51,7 @@ require_once(__DIR__ . '/../include/header.php');
                     echo '<td>' . $etat . '</td>';
                     echo '<td>';
                     echo '<a href="formProduit.php?id=' . $idProduit . '" class="btn btn-primary btn-sm rounded-0">Modifier</a> ';
+                    echo '<a href="gestionVariantes.php?id=' . $idProduit . '" class="btn btn-primary btn-sm rounded-0">Variantes</a> ';
 
                     // boutons retirer ou mettre en vente selon l'atribut actif du produit
                     if ($produit['actif']) {

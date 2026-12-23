@@ -19,6 +19,7 @@ if ($idProduit > 0) {
         header('Location: gestionProduits.php?msgErreur=' . urlencode('Produit introuvable.'));
         exit();
     }
+    $idsCoches = BD_regroupements_produit($conn, $idProduit);
     $titre = 'Modifier un produit';
 } else {
     // Nouveau produit : tous les champs sont vides
@@ -29,6 +30,7 @@ if ($idProduit > 0) {
     foreach ($champsCourts as $colonne => $texte) {
         $produit[$colonne] = '';
     }
+    $idsCoches = [];
     $titre = 'Ajouter un produit';
 }
 
@@ -42,6 +44,12 @@ if (isset($_POST['enregistrer'])) {
     $infos['vendable_seul'] = 0;
     if (isset($_POST['vendable_seul'])) {
         $infos['vendable_seul'] = 1;
+    }
+
+    // Les regroupements cochés, le tableau est vide si aucun regroupement a été coché
+    $idsCoches = [];
+    if (isset($_POST['regroupements'])) {
+        $idsCoches = $_POST['regroupements'];
     }
 
     foreach ($champsLongs as $colonne => $texte) {
@@ -68,14 +76,18 @@ if (isset($_POST['enregistrer'])) {
     if ($erreur == '') {
         if ($idProduit > 0) {
             BD_modifier_produit($conn, $idProduit, $infos, $idCategorie);
+            BD_modifier_regroupements($conn, $idProduit, $idsCoches);
             BD_ajouter_action_journal($conn, $_SESSION['id_admin'], 'Modification', 'produit ' . $infos['nom_produit'] . ' (n°' . $idProduit . ')');
             $message = 'Le produit ' . $infos['nom_produit'] . ' a été modifié.';
+            $page = 'gestionProduits.php?';
         } else {
             $idProduit = BD_ajouter_produit($conn, $infos, $idCategorie);
+            BD_modifier_regroupements($conn, $idProduit, $idsCoches);
             BD_ajouter_action_journal($conn, $_SESSION['id_admin'], 'Création', 'produit ' . $infos['nom_produit'] . ' (n°' . $idProduit . ')');
-            $message = 'Le produit ' . $infos['nom_produit'] . " a été créé. Il n'est pas encore en vente : il lui faut une variante.";
+            $message = 'Le produit ' . $infos['nom_produit'] . " a été créé. Il n'est pas encore en vente : ajoutez une variante.";
+            $page = 'gestionVariantes.php?id=' . $idProduit . '&';
         }
-        header('Location: gestionProduits.php?msgSucces=' . urlencode($message));
+        header('Location: ' . $page . 'msgSucces=' . urlencode($message));
         exit();
     }
 
@@ -151,6 +163,22 @@ require_once(__DIR__ . '/../include/header.php');
             echo '<div class="form-check mb-3">';
             echo '<input type="checkbox" id="vendable_seul" name="vendable_seul" class="form-check-input"' . $coche . '>';
             echo '<label for="vendable_seul" class="form-check-label">Vendu seul (sinon, seulement dans un lot)</label>';
+            echo '</div>';
+
+            // Les regroupements 
+            echo '<p class="mb-1">Regroupements</p>';
+            echo '<div class="mb-3">';
+            foreach (BD_regroupements($conn) as $regroupement) {
+                $idRegroupement = $regroupement['id_regroupement'];
+                $coche = '';
+                if (in_array($idRegroupement, $idsCoches)) {
+                    $coche = ' checked';
+                }
+                echo '<div class="form-check form-check-inline">';
+                echo '<input type="checkbox" id="regroupement' . $idRegroupement . '" name="regroupements[]" value="' . $idRegroupement . '" class="form-check-input"' . $coche . '>';
+                echo '<label for="regroupement' . $idRegroupement . '" class="form-check-label">' . htmlentities($regroupement['nom_regroupement']) . '</label>';
+                echo '</div>';
+            }
             echo '</div>';
             ?>
 
