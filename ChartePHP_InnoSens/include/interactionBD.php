@@ -541,4 +541,37 @@ function BD_get_aromes($conn){
     return $stmt->fetchAll();
 }
 
+/** Enregistre une création et ses aromes, renvoie false si echec de l'ajout (nom déjà existant) ou true sinon
+ *  @author Ewen
+ */
+function BD_ajouter_creation($conn, $idClient, $nom, $format, $prix, $composition){
+    try {
+        $conn->beginTransaction();
+        $conn->exec("INSERT INTO Article (type_article) VALUES ('PERSONNALISATION')");
+        $idArticle = $conn->lastInsertId();
+        $stmt = $conn->prepare("INSERT INTO Personnalisation (id_article, nom_creation, format_contenance, prix_creation, id_client)
+                                VALUES (?, ?, ?, ?, ?)");
+        $stmt->execute([$idArticle, $nom, $format, $prix, $idClient]);
+        $stmt = $conn->prepare("INSERT INTO Ligne_Arome (id_personnalisation, id_arome, dosage_pourcent) VALUES (?, ?, ?)");
+        foreach ($composition as $idArome => $dosage){
+            $stmt->execute([$idArticle, $idArome, $dosage]);
+        }
+        $conn->commit();
+        return true;
+    } catch (PDOException $e) {
+        $conn->rollBack();
+        return false;
+    }
+}
+
+/** Renvoie les créations d'un client (plus récente en premier)
+ *  @author Ewen
+ */
+function BD_creations_client($conn, $idClient){
+    $stmt = $conn->prepare("SELECT nom_creation, date_creation, format_contenance, prix_creation, statut_validation
+                            FROM Personnalisation WHERE id_client = ? ORDER BY id_article DESC");
+    $stmt->execute([$idClient]);
+    return $stmt->fetchAll();
+}
+
 ?>
