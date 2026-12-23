@@ -2,6 +2,7 @@
 // Enregistre un avis et ses photos : US31-déposer un avis
 require_once(__DIR__ . '/../include/verifConnexion.php');
 require_once(__DIR__ . '/../include/connectBd.php');
+require_once(__DIR__ . '/../include/interactionBD.php');
 
 // Les limites des photos
 $nbPhotosMax = 3;
@@ -61,9 +62,7 @@ if (count($photos) > $nbPhotosMax) {
 }
 
 // Identifiant du client connecté
-$req = $conn->prepare("SELECT id_client FROM Client WHERE email = :email");
-$req->execute(['email' => $_SESSION['email']]);
-$idClient = $req->fetchColumn();
+$idClient = BD_id_client($conn, $_SESSION['email']);
 
 $dossier = __DIR__ . '/../images/avis/';
 $fichiers = [];
@@ -73,22 +72,11 @@ try {
     $conn->beginTransaction();
 
     // Le trigger trg_verif_avis refuse l'avis si la commande n'est pas livrée
-    $req = $conn->prepare("INSERT INTO Avis (titre, description, note, id_client, id_type_produit, id_commande)
-                           VALUES (:titre, :description, :note, :client, :produit, :commande)");
-    $req->execute([
-        'titre'       => $titre === '' ? null : $titre,
-        'description' => $commentaire,
-        'note'        => (int) $note,
-        'client'      => $idClient,
-        'produit'     => $idProduit,
-        'commande'    => $idCommande
-    ]);
-    $idAvis = $conn->lastInsertId();
+    $idAvis = BD_ajouter_avis($conn, $titre, $commentaire, (int) $note, $idClient, $idProduit, $idCommande);
 
     if ($photos && !is_dir($dossier)) {
         mkdir($dossier, 0755, true);
     }
-    $req = $conn->prepare("INSERT INTO Photos (chemin_photo, alt_photo, id_avis) VALUES (:chemin, :alt, :avis)");
     foreach ($photos as $i => $photo) {
         // On choisit nous-mêmes le nom du fichier
         $nom = 'avis_' . $idAvis . '_' . ($i + 1) . '.' . $photo['extension'];
@@ -96,7 +84,7 @@ try {
             throw new Exception("Une photo n'a pas pu être enregistrée.");
         }
         $fichiers[] = $dossier . $nom;
-        $req->execute(['chemin' => 'images/avis/' . $nom, 'alt' => "Photo déposée par un client", 'avis' => $idAvis]);
+        BD_ajouter_photo_avis($conn, $idAvis, 'images/avis/' . $nom);
     }
     $conn->commit();
 } catch (Exception $e) {

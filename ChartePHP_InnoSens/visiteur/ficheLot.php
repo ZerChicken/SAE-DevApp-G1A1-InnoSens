@@ -15,12 +15,7 @@ if (isset($_GET['id'])) {
 }
 
 // Le lot et sa photo
-$req = $conn->prepare("SELECT L.*, P.chemin_photo, P.alt_photo
-                       FROM Lot_Produits L LEFT JOIN Photos P ON P.id_lot = L.id_article
-                       WHERE L.id_article = :id
-                       ORDER BY P.photo_principale DESC");
-$req->execute(['id' => $idLot]);
-$lot = $req->fetch(PDO::FETCH_ASSOC);
+$lot = BD_fiche_lot($conn, $idLot);
 
 // Lot inconnu : message d'erreur et fin de la page
 if (!$lot) {
@@ -33,22 +28,10 @@ if (!$lot) {
 }
 
 // Les produits du lot, avec leur quantité dans le lot
-$req = $conn->prepare("SELECT CL.quantite AS quantite_lot, V.nom_variante, V.contenance_taille, V.quantite AS stock,
-                              TP.nom_produit, TP.description_generale, TP.aspects_techniques, P.chemin_photo, P.alt_photo
-                       FROM Composition_Lot CL INNER JOIN Variante_Produit V ON V.id_article = CL.id_variante
-                                               INNER JOIN Type_Produit TP ON TP.id_type_produit = V.id_type_produit
-                                               LEFT JOIN Photos P ON P.id_variante = V.id_article AND P.photo_principale = TRUE
-                       WHERE CL.id_lot = :id
-                       ORDER BY TP.nom_produit");
-$req->execute(['id' => $idLot]);
-$composants = $req->fetchAll(PDO::FETCH_ASSOC);
+$composants = BD_produits_du_lot($conn, $idLot);
 
 // Le badge (Nouveautés, Soldes, ...)
-$req = $conn->prepare("SELECT R.nom_regroupement
-                       FROM Regroupement R INNER JOIN Lot_Regroupement LR ON LR.id_regroupement = R.id_regroupement
-                       WHERE LR.id_lot = :id");
-$req->execute(['id' => $idLot]);
-$badge = $req->fetchColumn();
+$badge = BD_badge_lot($conn, $idLot);
 
 // Le stock du lot dépend du produit le plus limitant
 $stockLot = (int) BD_stock_article($conn, $idLot);

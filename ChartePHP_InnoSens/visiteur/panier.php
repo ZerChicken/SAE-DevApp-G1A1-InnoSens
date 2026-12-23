@@ -69,14 +69,7 @@ if (!empty($_SESSION['panier'])) {
     $lignesDb = $reqArt->fetchAll();
 
     // Les lots du panier : une seule ligne par lot, au prix du lot
-    $reqLot = $conn->prepare("SELECT id_article, nom_lot AS nom_produit, 'Lot' AS nom_variante,
-                                     prix_vente AS prix_initial,
-                                     COALESCE(prix_solde, prix_vente) AS prix,
-                                     ROUND((1 - COALESCE(prix_solde, prix_vente) / prix_vente) * 100) AS pourcentage_solde
-                              FROM Lot_Produits
-                              WHERE id_article IN (" . $marques . ")");
-    $reqLot->execute($ids);
-    foreach ($reqLot->fetchAll() as $lot) {
+    foreach (BD_lots_panier($conn, $ids) as $lot) {
         $lot['stock'] = BD_stock_article($conn, $lot['id_article']);
         $lignesDb[] = $lot;
     }
