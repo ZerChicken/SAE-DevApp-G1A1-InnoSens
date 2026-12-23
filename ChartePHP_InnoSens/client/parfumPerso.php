@@ -14,28 +14,38 @@ if (!empty($_POST) ){
             $IDsAromesSelectionnes[] = $valeur;
         }
     }
-
-    define("AROMES",BD_get_aromes($conn));
 }
+define("AROMES",BD_get_aromes($conn));
+$nbaromes = count($IDsAromesSelectionnes);
 ?>
 
 <main role="main" class="container py-4 flex-grow-1">
     <h2>Composez votre parfum</h2>
 
-    <form method="POST" class="grille-produits">
-        <h3>Arômes sélectionnés</h3>
+    <?php echo "<h3 class=\"mt-4\">Arômes sélectionnés ($nbaromes/5)</h3>"; ?>
+    <form method="POST" class="grille-produits" id="formAromes">
         <?php
         foreach ($IDsAromesSelectionnes as $idarome) {
             $index = array_search($idarome, array_column(AROMES, 'id_arome'));
             if ($index !== false) {
-                echo '<button type="submit" form="formAromes" name="retirer" value="'.$idarome.'" class="btn btn-outline-danger rounded-0">'.htmlentities(AROMES[$index]['nom_arome']).' &times;</button>';
+                echo '<button type="submit" form="formAjouter" name="retirer" value="'.$idarome.'" class="btn btn-outline-secondary btn-retirer rounded-0">'.htmlentities(AROMES[$index]['nom_arome']).' &times;</button>';
             }
         }
         ?>
     </form>
 
-    <form method="POST" class="grille-produits">
-        <h3> Rajouter un Arôme</h3>
+    <?php
+    if ($nbaromes >= 5){
+        $etat = 'inert'; // fermé et impossible à ouvrir
+    } elseif (!empty($_POST)){
+        $etat = 'open';
+    } else {
+        $etat = '';
+    }
+    echo '<details class="menu-aromes mt-4" '.$etat.'>';
+    ?>
+    <summary class="h3">Nos Arômes</summary>
+    <form method="POST" class="grille-produits" id="formAjouter">
         <?php
         foreach (AROMES as $arome) {
             $id = $arome["id_arome"];
@@ -51,6 +61,7 @@ if (!empty($_POST) ){
         }
         ?>
     </form>
+    </details>
 </main>
 
 <?php require_once(__DIR__ . '/../include/footer.php'); ?>
