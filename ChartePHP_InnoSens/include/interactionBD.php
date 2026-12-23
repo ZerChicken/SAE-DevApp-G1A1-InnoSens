@@ -426,4 +426,82 @@ function BD_produits_accueil($conn) {
     return [ 'nouveautes' => BD_appliquer_filtre_nouveautes($conn, $produits), 'soldes'     => BD_appliquer_filtre_soldes($conn, $produits)];
 }
 
+/**
+ * Renvoie l'identifiant du client à partir de son e-mail
+ * @author Malan
+ */
+function BD_id_client($conn, $email) {
+    $stmt = $conn->prepare("SELECT id_client FROM Client WHERE email = ?");
+    $stmt->execute([$email]);
+    return $stmt->fetchColumn();
+}
+
+/**
+ * Renvoie true si le produit est déjà dans les favoris du client
+ * @author Malan
+ */
+function BD_est_favori($conn, $idClient, $idProduit) {
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM Favoris WHERE id_client = ? AND id_type_produit = ?");
+    $stmt->execute([$idClient, $idProduit]);
+    return $stmt->fetchColumn() > 0;
+}
+
+/**
+ * Ajoute un produit aux favoris du client
+ * @author Malan
+ */
+function BD_ajouter_favori($conn, $idClient, $idProduit) {
+    // Le produit doit exister
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM Type_Produit WHERE id_type_produit = ?");
+    $stmt->execute([$idProduit]);
+    $produitExiste = $stmt->fetchColumn() > 0;
+
+    // Pas de doublon : on n'ajoute pas un produit déjà en favori
+    if ($produitExiste && !BD_est_favori($conn, $idClient, $idProduit)) {
+        $stmt = $conn->prepare("INSERT INTO Favoris (id_client, id_type_produit) VALUES (?, ?)");
+        $stmt->execute([$idClient, $idProduit]);
+    }
+}
+
+/**
+ * Retire un produit des favoris du client
+ * @author Malan
+ */
+function BD_supprimer_favori($conn, $idClient, $idProduit) {
+    $stmt = $conn->prepare("DELETE FROM Favoris WHERE id_client = ? AND id_type_produit = ?");
+    $stmt->execute([$idClient, $idProduit]);
+}
+
+/**
+ * Renvoie le nombre de favoris du client, pour incrémenter/décrementer le compteur de l'en-tête
+ * @author Malan
+ */
+function BD_nb_favoris($conn, $idClient) {
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM Favoris WHERE id_client = ?");
+    $stmt->execute([$idClient]);
+    return $stmt->fetchColumn();
+}
+
+/**
+ * Renvoie les produits favoris du client, le dernier ajouté en premier
+ * @author Malan
+ */
+function BD_favoris_client($conn, $idClient) {
+    $stmt = $conn->prepare("SELECT tp.id_type_produit, tp.nom_produit,
+                                MIN(ROUND(vp.prix_initial * (1 - vp.pourcentage_solde / 100), 2)) AS prix_min,
+                                MAX(vp.pourcentage_solde) AS solde_max,
+                                MAX(p.chemin_photo) AS chemin_photo,
+                                MAX(p.alt_photo) AS alt_photo,
+                                MAX(vp.quantite) AS stock_restant
+                            FROM Favoris f
+                            INNER JOIN Type_Produit tp ON tp.id_type_produit = f.id_type_produit
+                            LEFT JOIN Variante_Produit vp ON vp.id_type_produit = tp.id_type_produit
+                            LEFT JOIN Photos p ON p.id_variante = vp.id_article AND p.photo_principale = TRUE
+                            WHERE f.id_client = ?
+                            GROUP BY tp.id_type_produit, tp.nom_produit, f.date_ajout
+                            ORDER BY f.date_ajout DESC, tp.nom_produit");
+    $stmt->execute([$idClient]);
+    return $stmt->fetchAll();
+}
+
 ?>

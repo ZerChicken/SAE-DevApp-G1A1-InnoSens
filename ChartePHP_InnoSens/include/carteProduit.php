@@ -2,9 +2,10 @@
 /**
  * Affiche la carte d'un produit : photo, nom, prix et lien vers sa fiche.
  * $produit vient d'une fonction liée à la BD qui permet de récupérer toutes les infos d'un produit (prix_min, solde_max, chemin_photo, alt_photo et stock_restant).
+ * $bouton est un bouton à afficher en bas de la carte, par exemple "Retirer" dans Mes favoris.
  * @author Malan
  */
-function afficher_carte_produit($produit, $racineSite)
+function afficher_carte_produit($produit, $racineSite, $bouton = '')
 {
     $nom = htmlentities($produit['nom_produit']);
     $lien = $racineSite . 'visiteur/ficheProduit.php?id=' . $produit['id_type_produit'];
@@ -45,6 +46,7 @@ function afficher_carte_produit($produit, $racineSite)
     }
     echo '<a href="' . $lien . '" class="btn btn-primary btn-sm rounded-0">Voir Plus</a>';
     echo '</div>';
+    echo $bouton;
     echo '</div>';
 
     echo '</div>';
