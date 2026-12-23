@@ -23,6 +23,7 @@
 | V3 | 23/12/2026 | Ajout de la recette du parfum personnalisé (US32)
 | V3 | 23/12/2026 | Ajout de la recette de la composition des lots (US39)
 | V3 | 23/12/2026 | Ajout de la recette de la gestion des catégories (US38)
+| V3 | 23/12/2026 | Ajout des recettes des favoris (US34), de la gestion des produits (US36), du journal des actions (US42) et du contenu des pages (US43)
 |===
 
 toc::[]
@@ -90,10 +91,10 @@ Les quantités en stock données dans les tests sont celles du jeu de données d
 | Filtres du catalogue (US11 et US10) | Ewen | 10 | 0 | 0 | 10
 | Recherche par mot-clé (US09) | Ewen | 7 | 0 | 0 | 7
 | Tri des résultats (US12) | Ewen | 9 | 9 | 0 | 0
-| Fiche produit et variantes (US14 et US15) | Malan | 10 | 0 | 0 | 10
+| Fiche produit et variantes (US14 et US15) | Malan | 10 | 10 | 0 | 0
 | Produits en rupture (US13) | Ewen | 4 | 0 | 0 | 4
-| Lots (US16) | Malan | 6 | 0 | 0 | 6
-| Avis et note moyenne (US17) | Malan | 6 | 0 | 0 | 6
+| Lots (US16) | Malan | 6 | 6 | 0 | 0
+| Avis et note moyenne (US17) | Malan | 6 | 6 | 0 | 0
 | Panier (US22 et US23) | Sacha | 13 | 0 | 0 | 13
 | Commande, paiement et historique (US24, US27 et US30) | Sacha | 15 | 0 | 0 | 15
 | Parfum personnalisé (US32) | Ewen | 22 | 22 | 0 | 0
@@ -108,7 +109,11 @@ Les quantités en stock données dans les tests sont celles du jeu de données d
 | Dépôt d'un avis (US31) | Uriel | 14 | 14 | 0 | 0
 | Modération des avis (US41) | Uriel | 10 | 10 | 0 | 0
 | Blocage des mauvais payeurs (TS16.3) | Uriel | 6 | 6 | 0 | 0
-| *Total* | | *259* | *179* | *0* | *80*
+| Mes favoris (US34) | Malan | 8 | 8 | 0 | 0
+| Gestion des produits (US36) | Malan | 8 | 8 | 0 | 0
+| Journal des actions (US42) | Malan | 9 | 9 | 0 | 0
+| Contenu des pages (US43) | Malan | 8 | 8 | 0 | 0
+| *Total* | | *292* | *234* | *0* | *58*
 |===
 
 
@@ -854,80 +859,80 @@ RE-05 et RE-06 : dans `BD_appliquer_filtre_recherche`, la deuxième boucle relit
 | Cliquer sur "Voir Plus" sous Eau de parfum Ambre doux
 | -
 | La fiche `ficheProduit.php?id=15` s'affiche : fil d'Ariane "Accueil / Nos produits / Boisés et ambrés / Eau de parfum Ambre doux", "Boisés et ambrés · INNOSENS", titre, photo, description, prix "39,90 € · 30 ml", "Choisir une variante : 30 ml", "En stock" et bouton "Ajouter au panier"
-| 
-| NT
+| Conforme
+| OK
 
 | FP-02
 | Avoir fait FP-01
 | Cliquer sur la variante "100 ml"
 | -
 | L'adresse se termine par `&variante=43`. Prix "89,90 € · 100 ml", "Choisir une variante : 100 ml", la variante 100 ml est mise en évidence et la photo est celle du flacon de 100 ml
-| 
-| NT
+| Conforme
+| OK
 
 | FP-03
 | Avoir fait FP-01
 | Regarder la variante 50 ml
 | -
 | "50 ml (rupture)" est grisé et ne peut pas être cliqué
-| 
-| NT
+| Conforme
+| OK
 
 | FP-04
 | Aucun
 | Ouvrir la fiche d'un produit de maquillage
 | localhost:8000/visiteur/ficheProduit.php?id=2
 | Le titre est la teinte ("Sable doré") et le sous-titre le produit ("Bronzer crème"). "Choisir une teinte : Sable doré" et une pastille de couleur pour chaque teinte : Sable doré, Terre cuivrée, Brun profond
-| 
-| NT
+| Conforme
+| OK
 
 | FP-05
 | Avoir fait FP-04
 | Cliquer sur la teinte "Brun profond"
 | -
 | Titre "Brun profond" et disponibilité "Plus que 8 en stock" (stock de 8 sous le seuil de 15)
-| 
-| NT
+| "Plus que 8 en stock" affiché
+| OK
 
 | FP-06
 | Aucun
 | Ouvrir la fiche d'une variante soldée
 | localhost:8000/visiteur/ficheProduit.php?id=3&variante=7
 | Badge "Soldes" sur la photo, prix "15,12 €", ancien prix "18,90 €" barré et "-20 %"
-| 
-| NT
+| Conforme
+| OK
 
 | FP-07
 | Fiche d'un produit avec plusieurs miniatures sous la grande photo
 | Cliquer sur une autre miniature
 | -
 | La grande photo est remplacée par celle de la miniature, qui est mise en évidence
-| 
-| NT
+| Conforme (testé sur le Bronzer crème)
+| OK
 
 | FP-08
 | Avoir fait FP-01
 | Cliquer sur "+" jusqu'à ce que la quantité ne bouge plus, puis sur "-" jusqu'en bas
 | -
 | La quantité s'arrête à 11 (stock de la variante 30 ml) et ne descend pas sous 1
-| 
-| NT
+| Quantité bloquée à 11, puis à 1
+| OK
 
 | FP-09
 | Aucun
 | Demander dans l'adresse une variante en rupture
 | localhost:8000/visiteur/ficheProduit.php?id=15&variante=42
 | La variante en rupture n'est pas sélectionnée : la fiche affiche la variante 30 ml
-| 
-| NT
+| Variante 30 ml affichée
+| OK
 
 | FP-10
 | Aucun
 | Ouvrir la fiche d'un produit qui n'existe pas
 | localhost:8000/visiteur/ficheProduit.php?id=999
 | "Produit introuvable" et un lien "Retour aux produits"
-| 
-| NT
+| Message et lien affichés
+| OK
 |===
 
 == Produits en rupture (US13)
@@ -988,48 +993,48 @@ RE-05 et RE-06 : dans `BD_appliquer_filtre_recherche`, la deuxième boucle relit
 | Cliquer sur "Voir Plus" sous Coffret Bonne mine
 | -
 | La fiche `ficheLot.php?id=102` s'affiche : "Lot · INNOSENS", titre "Coffret Bonne mine", description, prix "53,91 €" avec "59,90 €" barré et "-10 %", "En stock : 34 lots disponibles"
-| 
-| NT
+| Conforme
+| OK
 
 | LO-02
 | Avoir fait LO-01
 | Lire la partie "Dans ce lot"
 | -
 | 4 produits sans prix ni lien : Blush crème - Pêche, Bronzer crème - Sable doré, Highlighter - Or rose, Miroir de poche en bambou - Naturel. Chacun affiche "Quantité dans le lot : 1" et son stock
-| 
-| NT
+| Conforme : 133, 115, 34 et 38 en stock
+| OK
 
 | LO-03
 | Aucun
 | Ouvrir la fiche du lot Kit Boucles définies
 | localhost:8000/visiteur/ficheLot.php?id=107
 | "En stock : 11 lots disponibles" : le stock du lot est celui de son produit le plus limitant (Bonnet de nuit en satin Sauge, 11 en stock)
-| 
-| NT
+| 11 lots disponibles
+| OK
 
 | LO-04
 | Stock du Highlighter Or rose mis à 0 (ST-03 ou SQL)
 | Ouvrir la fiche du Coffret Bonne mine
 | `UPDATE Variante_Produit SET quantite = 0 WHERE id_article = 22;`
 | "Rupture de stock : un produit du lot n'est plus disponible", la ligne Highlighter affiche "Rupture de stock" et le bouton "Ajouter le lot au panier" est grisé. Remettre ensuite le stock à 34
-| 
-| NT
+| Conforme, bouton grisé
+| OK
 
 | LO-05
 | Avoir fait LO-01
 | Choisir la quantité 2 et cliquer sur "Ajouter le lot au panier"
 | quantité 2
 | Message vert "Le produit a bien été ajouté à votre panier." avec "Voir mon panier". Dans le panier : "Coffret Bonne mine - Lot", 53,91 €, quantité 2, sous-total 107,82 €
-| 
-| NT
+| Conforme, total 107,82 €
+| OK
 
 | LO-06
 | Aucun
 | Ouvrir la fiche d'un lot qui n'existe pas
 | localhost:8000/visiteur/ficheLot.php?id=999
 | "Lot introuvable" et un lien "Retour aux produits"
-| 
-| NT
+| Message et lien affichés
+| OK
 |===
 
 == Avis et note moyenne (US17)
@@ -1047,48 +1052,48 @@ RE-05 et RE-06 : dans `BD_appliquer_filtre_recherche`, la deuxième boucle relit
 | Ouvrir la fiche Eau de parfum Ambre doux et lire la note sous le titre
 | localhost:8000/visiteur/ficheProduit.php?id=15
 | 4 étoiles pleines (moyenne 3,5 arrondie) et "3,5/4 (2 avis)"
-| 
-| NT
+| Conforme
+| OK
 
 | AV-02
 | Avoir fait AV-01
 | Descendre à la partie "Avis des clients"
 | -
 | 2 avis, du plus récent au plus ancien : "Très bien" de Jade puis "Parfait" d'Anaïs. Chaque avis affiche ses étoiles, son titre, le prénom et la date, le texte et la "Réponse d'InnoSens" avec sa date
-| 
-| NT
+| Conforme
+| OK
 
 | AV-03
 | Avoir fait AV-02
 | Regarder les photos des clients, puis cliquer sur une photo
 | -
 | "Photos des clients" affiche 2 photos, et chaque photo est aussi sous son avis. Le clic ouvre la photo en grand dans un nouvel onglet
-| 
-| NT
+| Conforme
+| OK
 
 | AV-04
 | Aucun
 | Ouvrir la fiche d'un produit sans avis
 | localhost:8000/visiteur/ficheProduit.php?id=14
 | "Aucun avis pour le moment" sous le titre et dans la partie "Avis des clients", sans photothèque
-| 
-| NT
+| Conforme
+| OK
 
 | AV-05
 | Aucun
 | Ouvrir la fiche d'un produit dont l'avis n'a pas de titre
 | localhost:8000/visiteur/ficheProduit.php?id=2
 | L'avis s'affiche sans titre, avec 2 étoiles pleines sur 4, le prénom, la date, le texte et ses 2 photos
-| 
-| NT
+| Conforme
+| OK
 
 | AV-06
 | Avis 22 masqué en SQL
 | Ouvrir la fiche Eau de parfum Ambre doux
 | `UPDATE Avis SET masque = TRUE WHERE id_avis = 22;`
 | "3,0/4 (1 avis)" : l'avis "Parfait" et sa photo n'apparaissent plus. Remettre ensuite `masque = FALSE`
-| 
-| NT
+| "3,0/4 (1 avis)", avis et photo masqués
+| OK
 |===
 
 == Panier (US22 et US23)
@@ -2719,6 +2724,322 @@ Se connecter ensuite avec camille.martin@exemple.fr et le mot de passe du compte
 | -
 | Retour sur la page de connexion avec le message "Votre compte est désactivé. Contactez le service client d'InnoSens."
 | Connexion de Yasmine Michel refusée : "Votre compte est désactivé. Contactez le service client d'InnoSens."
+| OK
+|===
+
+== Mes favoris (US34)
+
+*Critères d'acceptation (backlog)* : cœur sur chaque fiche produit, avec un état visuel distinct ; ajout réservé aux clients connectés, sans doublon ; compteur de l'en-tête mis à jour ; page « Mes favoris » avec photo, nom, prix, lien vers la fiche et bouton retirer, ou « Aucun favori » si elle est vide.
+
+*Responsable* : Zainal-Malan MLANAO
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| FA-01
+| Ne pas être connecté
+| Ouvrir la fiche Eau de parfum Ambre doux et cliquer sur "Ajouter à mes favoris"
+| localhost:8000/visiteur/ficheProduit.php?id=15
+| Page de connexion avec le message "Veuillez vous connecter."
+| Message affiché
+| OK
+
+| FA-02
+| Être connecté avec un compte sans favori
+| Cliquer sur le cœur dans l'en-tête
+| recette@innosens.fr / Recette2026
+| Page "Mes favoris" avec "Aucun favori" et le bouton "Voir le catalogue". Le compteur du cœur affiche 0
+| Conforme
+| OK
+
+| FA-03
+| Être connecté
+| Ouvrir la fiche Eau de parfum Ambre doux et cliquer sur "Ajouter à mes favoris"
+| localhost:8000/visiteur/ficheProduit.php?id=15
+| On reste sur la fiche. Le bouton devient "Retirer de mes favoris" avec un cœur plein, le compteur du cœur passe à 1
+| Conforme, compteur à 1
+| OK
+
+| FA-04
+| Être connecté, produit pas encore en favori (cliquer sur "Retirer de mes favoris" si besoin)
+| Ouvrir la fiche Ambre doux dans deux onglets, puis cliquer sur "Ajouter à mes favoris" dans le premier onglet et dans le second
+| Les deux onglets doivent être ouverts avant le premier clic
+| Aucune erreur. Le compteur reste à 1 et le produit n'apparaît qu'une fois dans "Mes favoris"
+| Compteur resté à 1, un seul favori
+| OK
+
+| FA-05
+| Avoir fait FA-04
+| Cliquer sur le cœur dans l'en-tête
+| -
+| "Mes favoris" affiche Eau de parfum Ambre doux avec sa photo, son nom, son prix, un lien vers la fiche et un bouton "Retirer"
+| Conforme, "Dès 39,90 €"
+| OK
+
+| FA-06
+| Avoir fait FA-05
+| Cliquer sur "Retirer"
+| -
+| Le produit disparaît de la page, "Aucun favori" s'affiche et le compteur passe à 0
+| "Aucun favori", compteur à 0
+| OK
+
+| FA-07
+| Être connecté
+| Sur la fiche Ambre doux, cliquer sur "Ajouter à mes favoris" puis sur "Retirer de mes favoris"
+| localhost:8000/visiteur/ficheProduit.php?id=15
+| On reste sur la fiche. Le cœur redevient vide, le bouton redevient "Ajouter à mes favoris" et le compteur passe à 0
+| Conforme, compteur à 0
+| OK
+
+| FA-08
+| Être connecté
+| Ouvrir la fiche Trousse en coton bio, vendue seulement dans un lot, et cliquer sur "Ajouter à mes favoris"
+| localhost:8000/visiteur/ficheProduit.php?id=45
+| Le compteur passe à 1 et l'article est affiché dans "Mes favoris". Le retirer ensuite pour finir sans favori
+| Conforme, "Dès 9,00 €"
+| OK
+|===
+
+== Gestion des produits (US36)
+
+*Critères d'acceptation (backlog)* : gestion des informations, variantes, photos et regroupements, visible immédiatement ; nom, catégorie, prix positif et contenance obligatoires ; photos en jpg, png ou webp, de taille limitée, avec texte alternatif ; un produit déjà commandé est désactivé sans casser l'historique ; stock et stock minimum par variante ; accès réservé à l'administrateur.
+
+*Responsable* : Zainal-Malan MLANAO
+
+*Prérequis commun* : être connecté en administrateur (AD-02), sauf pour PR-01.
+
+Les pages s'ouvrent depuis le tableau de bord avec "Gérer les produits".
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| PR-01
+| Ne pas être connecté en administrateur
+| Ouvrir directement la page
+| localhost:8000/Administrateur/gestionProduits.php
+| Page de connexion administrateur avec le message "Veuillez vous connecter."
+| Message affiché
+| OK
+
+| PR-02
+| Aucun
+| Cliquer sur "Ajouter un produit", remplir le formulaire et enregistrer. Cliquer sur "Ajouter une variante", la remplir et enregistrer. Ajouter une photo à cette variante. Revenir à la liste et cliquer sur "Mettre en vente"
+| Produit : Savon recette, catégorie Soins de la peau, description "Savon doux". Variante : Nature, 100 g, prix 6,50, solde 0, stock 20, seuil 5. Photo : une image jpg de moins de 2 Mo, texte alternatif "Savon", type Principale
+| Messages verts : "Le produit Savon recette a été créé. Il n'est pas encore en vente : ajoutez une variante.", "La variante Nature a été ajoutée.", "La photo a été ajoutée." puis "Le produit Savon recette est en vente." La page "Nos produits" affiche Savon recette avec sa photo et le prix 6,50 €
+| Les 4 messages sont affichés, produit visible dans "Nos produits"
+| OK
+
+| PR-03
+| Avoir fait PR-02
+| Cliquer sur "Ajouter un produit" et enregistrer un nom déjà pris. Ensuite, ajouter à Savon recette une variante avec un prix de 0
+| Produit : Eau de parfum Santal, une catégorie et une description. Variante : Lavande, 100 g, prix 0, solde 0, stock 5, seuil 1
+| Messages rouges : "Un autre produit porte déjà ce nom." puis "Le prix doit être un nombre supérieur à 0, avec 2 chiffres maximum après la virgule." Rien n'est créé et les valeurs saisies restent affichées
+| Les 2 messages sont affichés, rien n'est créé
+| OK
+
+| PR-04
+| Avoir fait PR-02
+| Sur la ligne Savon recette, cliquer sur "Modifier", changer la description et enregistrer
+| Description : Savon doux à la lavande
+| Message vert "Le produit Savon recette a été modifié." La fiche du produit affiche la nouvelle description
+| Conforme
+| OK
+
+| PR-05
+| Aucun
+| Sur la ligne Eau de parfum Santal, cliquer sur "Retirer" et confirmer
+| Ce produit a déjà été commandé
+| Message vert "Le produit Eau de parfum Santal n'est plus en vente." État "Pas en vente", bouton "Mettre en vente" et pas de bouton "Supprimer". Le produit n'est plus dans le catalogue, mais il reste dans les commandes déjà passées
+| Conforme : absent du catalogue, toujours présent dans la commande n°86
+| OK
+
+| PR-06
+| Avoir fait PR-05
+| Sur la même ligne, cliquer sur "Mettre en vente"
+| -
+| Message vert "Le produit Eau de parfum Santal est en vente." Le produit est de nouveau dans le catalogue
+| Conforme
+| OK
+
+| PR-07
+| Avoir fait PR-02 à PR-04
+| Sur la ligne Savon recette, cliquer sur "Retirer", puis sur "Supprimer", et confirmer
+| Ce produit n'a jamais été commandé
+| Le bouton "Supprimer" apparaît après le retrait. Message vert "Le produit Savon recette a été supprimé." et le produit n'est plus dans la liste
+| Conforme
+| OK
+
+| PR-08
+| Aucun
+| Sur la ligne Eau de parfum Santal, cliquer sur "Variantes". Pour la variante 30 ml, ajouter une photo invalide, puis une photo trop lourde
+| Fichier texte renommé en .jpg, puis image de plus de 2 Mo. Texte alternatif : Test
+| Messages rouges "La photo doit être au format jpg, png ou webp." puis "La photo doit faire 2 Mo au maximum." Aucune photo n'est ajoutée
+| Les 2 messages sont affichés, aucune photo ajoutée
+| OK
+|===
+
+== Journal des actions (US42)
+
+*Critères d'acceptation (backlog)* : chaque action est enregistrée avec la date et l'heure, l'administrateur, le type et l'élément concerné ; journal trié du plus récent au plus ancien ; entrées ni modifiables ni supprimables ; accès réservé à l'administrateur connecté.
+
+*Responsable* : Zainal-Malan MLANAO
+
+*Prérequis commun* : être connecté en administrateur (AD-02), sauf pour JO-01.
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| JO-01
+| Ne pas être connecté en administrateur
+| Ouvrir directement la page
+| localhost:8000/Administrateur/journalActions.php
+| Page de connexion administrateur avec le message "Veuillez vous connecter."
+| Message affiché
+| OK
+
+| JO-02
+| Base tout juste rechargée avec `reconstruire_bd.bat`, aucune action faite
+| Sur le tableau de bord, cliquer sur "Journal des actions"
+| -
+| Page "Journal des actions" avec "Aucune action enregistrée"
+| Conforme
+| OK
+
+| JO-03
+| Aucun
+| Dans "Gérer les stocks", modifier le stock de Eau de parfum Santal 30 ml, puis ouvrir le journal
+| Stock actuel 131, puis remettre 130
+| Chaque modification ajoute une ligne en haut du journal, avec la date et l'heure, "Test Admin" et une action qui commence par "Modification"
+| 2 lignes ajoutées : quantité 131, puis 130
+| OK
+
+| JO-04
+| Aucun
+| Dans "Gérer les commandes", faire avancer la commande n°100, puis ouvrir le journal
+| Commande n°100, au statut réglée
+| Première ligne : "Modification : commande n°100 passée de réglée à expédiée"
+| Conforme
+| OK
+
+| JO-05
+| Aucun
+| Dans "Gérer les clients", cliquer sur "Désactiver" pour un client, puis ouvrir le journal. Réactiver ensuite le compte
+| Camille Martin (client n°1)
+| Première ligne : "Modification : statut du compte du client n°1". La réactivation ajoute une deuxième ligne identique
+| Conforme
+| OK
+
+| JO-06
+| Aucun
+| Dans "Gérer les clients", supprimer un client sans commande ni avis, puis ouvrir le journal
+| Emma Petit (client n°7)
+| Première ligne : "Suppression : client n°7"
+| Conforme
+| OK
+
+| JO-07
+| Aucun
+| Dans "Gérer les clients", essayer de supprimer un client qui a des commandes, puis ouvrir le journal
+| Camille Martin (client n°1)
+| Message "Suppression impossible" et aucune ligne ajoutée dans le journal
+| "Suppression impossible : ce client a 4 commande(s) et 2 avis lié(s)", aucune ligne ajoutée
+| OK
+
+| JO-08
+| Avoir fait JO-03
+| Regarder la page du journal
+| -
+| Aucun bouton ni lien ne permet de modifier ou de supprimer une ligne
+| Conforme
+| OK
+
+| JO-09
+| Avoir plus de 20 actions dans le journal (enregistrer plusieurs fois un stock)
+| Ouvrir le journal, cliquer sur "Page suivante" puis sur "Page précédente"
+| -
+| 20 actions au maximum par page, "Page 1 sur 2", puis la suite des actions sur la page 2. "Page précédente" ramène à la page 1
+| 20 actions en page 1, 2 en page 2
+| OK
+|===
+
+== Contenu des pages (US43)
+
+*Critères d'acceptation (backlog)* : modification des textes et images, visible immédiatement ; nouvelle page avec titre unique, slug valide et contenu non vide, sinon message d'erreur ; contenu échappé à l'affichage, images en jpg, png ou webp de taille limitée ; accès réservé à l'administrateur connecté.
+
+*Responsable* : Zainal-Malan MLANAO
+
+*Prérequis commun* : être connecté en administrateur (AD-02), sauf pour CP-01 et CP-08.
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| CP-01
+| Ne pas être connecté en administrateur
+| Ouvrir directement les trois pages
+| localhost:8000/Administrateur/gestionContenu.php, formContenu.php?id=1 et formPage.php
+| Page de connexion administrateur avec le message "Veuillez vous connecter." à chaque fois
+| Message affiché pour les 3 pages
+| OK
+
+| CP-02
+| Aucun
+| Dans "Gérer les pages", cliquer sur "Modifier" pour Accueil. Dans "Haut de la page", changer le texte et enregistrer, puis cliquer sur "Voir la page"
+| Texte : Bienvenue chez InnoSens. Remettre ensuite le texte d'origine
+| Message vert "Le contenu a été modifié." L'accueil affiche tout de suite le nouveau texte
+| Conforme
+| OK
+
+| CP-03
+| Aucun
+| Dans la page Notre philosophie, partie "Haut de la page", choisir une nouvelle image, changer le texte alternatif et enregistrer
+| Image jpg, png ou webp de moins de 2 Mo. Texte alternatif : Image de test. Remettre ensuite l'image et le texte alternatif d'origine
+| Message vert "Le contenu a été modifié." La page affiche la nouvelle image avec son texte alternatif
+| Conforme
+| OK
+
+| CP-04
+| Aucun
+| Au même endroit, envoyer une image invalide, puis une image trop lourde
+| Fichier texte renommé en .jpg, puis image de plus de 2 Mo
+| Messages rouges "La photo doit être au format jpg, png ou webp." puis "La photo doit faire 2 Mo au maximum." L'image de la page ne change pas
+| Les 2 messages sont affichés, image inchangée
+| OK
+
+| CP-05
+| Aucun
+| Dans la page Accueil, partie "Haut de la page", saisir un texte avec des balises HTML et enregistrer
+| Texte : <b>Bonjour</b> <script>alert(1)</script>. Remettre ensuite le texte d'origine
+| Les balises sont affichées comme du texte : rien n'est en gras et aucune fenêtre ne s'ouvre
+| Balises affichées comme du texte, aucune fenêtre
+| OK
+
+| CP-06
+| Aucun
+| Cliquer sur "Créer une page", remplir le formulaire et cliquer sur "Créer la page"
+| Titre : Mentions légales. Identifiant : mentions-legales. Contenu : un texte sur deux lignes. Pas d'image
+| Message vert "La page a été créée." La page `visiteur/page.php?slug=mentions-legales` affiche le titre et le texte sur deux lignes. "Mentions légales" devient un lien dans le pied de page
+| Conforme
+| OK
+
+| CP-07
+| Avoir fait CP-06
+| Cliquer sur "Créer une page" et envoyer le formulaire avec un titre déjà pris, puis un identifiant invalide, puis un contenu fait seulement d'espaces
+| 1) Titre Mentions légales, identifiant test. 2) Titre Test, identifiant Page Été. 3) Titre Test, identifiant test, contenu : des espaces
+| Messages rouges : "Une page a déjà ce titre.", "L'identifiant doit contenir seulement des minuscules sans accent, des chiffres et des tirets (exemple : mentions-legales).", puis "Le contenu est obligatoire (10 000 caractères maximum)." Aucune page n'est créée
+| Les 3 messages sont affichés, aucune page créée
+| OK
+
+| CP-08
+| Aucun
+| Ouvrir une page qui n'existe pas
+| localhost:8000/visiteur/page.php?slug=inconnue
+| "Page introuvable" et un lien "Retour à l'accueil"
+| Message et lien affichés
 | OK
 |===
 
