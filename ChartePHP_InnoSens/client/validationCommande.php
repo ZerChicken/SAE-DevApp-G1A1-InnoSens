@@ -4,7 +4,7 @@ require_once(__DIR__ . '/../include/connectBd.php');
 require_once(__DIR__ . '/../include/interactionBD.php');
 
 if (empty($_SESSION['panier'])) {
-    header('Location: /../visiteur/panier.php');
+    header('Location: ../visiteur/panier.php');
     exit();
 }
 
@@ -36,7 +36,7 @@ $reqArt->execute($ids);
 $articles = array_merge($reqArt->fetchAll(), BD_creations_panier($conn, $ids, $_SESSION['email']));
 
 if (empty($articles)) {
-    header('Location: /visiteur/panier.php');
+    header('Location: ../visiteur/panier.php');
     exit();
 }
 
@@ -87,7 +87,7 @@ require_once(__DIR__ . '/../include/header.php');
         </div>
 
         <?php if (!$stockOk) { ?>
-            <div class="alert alert-danger">Le stock a changé : une quantité dépasse ce qui est disponible. <a href="/visiteur/panier.php">Modifier mon panier</a></div>
+            <div class="alert alert-danger">Le stock a changé : une quantité dépasse ce qui est disponible. <a href="../visiteur/panier.php">Modifier mon panier</a></div>
         <?php } ?>
 
         <?php if (isset($_GET['msgErreur'])) { ?>
