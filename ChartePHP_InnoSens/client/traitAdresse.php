@@ -1,8 +1,9 @@
 <?php
     require_once(__DIR__ . '/../include/verifConnexion.php');
     require_once(__DIR__ . '/../include/connectBd.php');
+    require_once(__DIR__ . '/../include/interactionBD.php');
 
-    $id = (int) ($_POST['id_adresse'] ?? 0);
+    $id = (int) (isset($_POST['id_adresse']) ? $_POST['id_adresse'] : 0);
 
     function revenir($id, $msg){
         $param = $id > 0 ? 'id=' . $id . '&' : '';
@@ -14,11 +15,11 @@
         revenir($id, "Erreur lors de l'envoi du formulaire.");
     }
 
-    $rue        = trim($_POST['rue']);
-    $complement = trim($_POST['complement']);
-    $cp         = trim($_POST['cp']);
-    $ville      = trim($_POST['ville']);
-    $pays       = trim($_POST['pays']);
+    $rue        = trim(isset($_POST['rue']) ? $_POST['rue'] : '');
+    $complement = trim(isset($_POST['complement']) ? $_POST['complement'] : '');
+    $cp         = trim(isset($_POST['cp']) ? $_POST['cp'] : '');
+    $ville      = trim(isset($_POST['ville']) ? $_POST['ville'] : '');
+    $pays       = trim(isset($_POST['pays']) ? $_POST['pays'] : '');
 
     if (empty($rue) || empty($cp) || empty($ville) || empty($pays)) {
         revenir($id, "Veuillez saisir tous les champs obligatoires.");
@@ -34,37 +35,24 @@
     if (!preg_match("#^[a-z ]{1,50}$#iu", $pays))  { revenir($id, "Le pays doit être composé de 1 à 50 lettres (sans accent)."); }
 
     // Identifiant du client connecté
-    $req = $conn->prepare('SELECT id_client FROM Client WHERE email = :email');
-    $req->execute([':email' => $_SESSION['email']]);
-    $idClient = $req->fetchColumn();
-
-    $valeurs = [':rue' => $rue, ':complement' => $complement, ':cp' => $cp, ':ville' => $ville, ':pays' => $pays];
+    $idClient = BD_id_client($conn, $_SESSION['email']);
 
     if ($id > 0) {
         // Modification : l'adresse doit appartenir au client
-        $req = $conn->prepare('SELECT id_adresse FROM Client_Adresse WHERE id_adresse = :id AND id_client = :client');
-        $req->execute([':id' => $id, ':client' => $idClient]);
-        if (!$req->fetch()) {
+        if (!BD_adresse_appartient_au_client($conn, $id, $idClient)) {
             header('Location: mesAdresses.php?msgErreur=' . urlencode("Vous ne pouvez modifier que vos propres adresses."));
             exit();
         }
-        $req = $conn->prepare('UPDATE Adresse SET rue = :rue, complement = :complement, code_postal = :cp, ville = :ville, pays = :pays
-                               WHERE id_adresse = :id');
-        $req->execute($valeurs + [':id' => $id]);
+        BD_modifier_adresse($conn, $id, $rue, $complement, $cp, $ville, $pays);
         $msg = "L'adresse a bien été modifiée.";
     } else {
         // Ajout : l'adresse puis le lien avec le client, tout ou rien
-        $conn->beginTransaction();
-        $req = $conn->prepare('INSERT INTO Adresse (rue, complement, code_postal, ville, pays)
-                               VALUES (:rue, :complement, :cp, :ville, :pays)');
-        $req->execute($valeurs);
-        $idAdresse = $conn->lastInsertId();
-        $req = $conn->prepare('INSERT INTO Client_Adresse (id_client, id_adresse) VALUES (:client, :adresse)');
-        $req->execute([':client' => $idClient, ':adresse' => $idAdresse]);
-        $conn->commit();
+        if (!BD_ajouter_adresse_client($conn, $idClient, $rue, $complement, $cp, $ville, $pays)) {
+            revenir($id, "L'adresse n'a pas pu être enregistrée.");
+        }
         $msg = "L'adresse a bien été ajoutée.";
     }
 
     header('Location: mesAdresses.php?msgSucces=' . urlencode($msg));
     exit();
-?>
+?>

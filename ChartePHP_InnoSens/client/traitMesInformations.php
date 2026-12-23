@@ -1,6 +1,7 @@
 <?php
     require_once(__DIR__ . '/../include/verifConnexion.php');
     require_once(__DIR__ . '/../include/connectBd.php');
+    require_once(__DIR__ . '/../include/interactionBD.php');
 
     function revenir($type, $msg){
         header('Location: mesInformations.php?' . $type . '=' . urlencode($msg));
@@ -31,21 +32,11 @@
     }
 
     // E-mail déjà utilisé par un AUTRE compte ?
-    $req = $conn->prepare('SELECT email FROM Client WHERE email = :email AND email <> :actuel');
-    $req->execute([':email' => $mail, ':actuel' => $_SESSION['email']]);
-    if ($req->fetch()) {
+    if (BD_email_pris_par_autre_client($conn, $mail, $_SESSION['email'])) {
         revenir('msgErreur', "Cet e-mail est déjà utilisé par un autre compte.");
     }
 
-    $req = $conn->prepare('UPDATE Client SET nom = :nom, prenom = :prenom, email = :email, telephone = :tel
-                           WHERE email = :actuel');
-    $req->execute([
-        ':nom'    => $nom,
-        ':prenom' => $prenom,
-        ':email'  => $mail,
-        ':tel'    => empty($tel) ? null : $tel,
-        ':actuel' => $_SESSION['email']
-    ]);
+    BD_maj_infos_client($conn, $_SESSION['email'], $nom, $prenom, $mail, $tel);
 
     // On met la session à jour, sinon le client serait "perdu" s'il a changé d'e-mail
     $_SESSION['nom']       = $nom;
@@ -54,4 +45,4 @@
     $_SESSION['telephone'] = $tel;
 
     revenir('msgSucces', "Vos informations ont bien été modifiées.");
-?>
+?>

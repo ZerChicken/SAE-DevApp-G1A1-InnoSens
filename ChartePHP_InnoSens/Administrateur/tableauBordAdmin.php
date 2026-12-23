@@ -13,6 +13,7 @@
                 <a href="gestionSttocks.php">Gérer les stocks</a>
                 <a href="gestionCommandes.php">Gérer les commandes</a>
                 <a href="gestionClients.php">Gérer les clients</a>
+                <a href="moderationAvis.php">Modérer les avis</a>
                 <a href="journalActions.php">Journal des actions</a>
             </div>
         </div>
@@ -30,4 +31,4 @@
 
 <?php
     require_once(__DIR__ . '/../include/footer.php');
-?>
+?>

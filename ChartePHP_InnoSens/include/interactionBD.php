@@ -541,4 +541,315 @@ function BD_get_aromes($conn){
     return $stmt->fetchAll();
 }
 
-?>
+/* =====================================================================
+ * Administration : stocks, connexion (US35, US37)
+ * ===================================================================== */
+
+/**
+ * Renvoie toutes les variantes avec le nom de leur produit, leur stock et leur stock minimum
+ * @author Uriel
+ */
+function BD_variantes_stock($conn) {
+    $req = $conn->prepare('SELECT v.id_article, t.nom_produit, v.nom_variante, v.contenance_taille, v.quantite, v.seuil_alerte_stock
+                           FROM Variante_Produit v
+                           JOIN Type_Produit t ON t.id_type_produit = v.id_type_produit
+                           ORDER BY t.nom_produit, v.nom_variante');
+    $req->execute();
+    return $req->fetchAll();
+}
+
+/**
+ * Renvoie le nom d'une variante, ou false si elle n'existe pas
+ * @author Uriel
+ */
+function BD_nom_variante($conn, $idArticle) {
+    $req = $conn->prepare('SELECT nom_variante FROM Variante_Produit WHERE id_article = :id');
+    $req->execute([':id' => $idArticle]);
+    return $req->fetchColumn();
+}
+
+/**
+ * Met à jour le stock et le stock minimum d'une variante
+ * @author Uriel
+ */
+function BD_maj_stock_variante($conn, $idArticle, $quantite, $seuil) {
+    $req = $conn->prepare('UPDATE Variante_Produit SET quantite = :quantite, seuil_alerte_stock = :seuil WHERE id_article = :id');
+    $req->execute([
+        ':quantite' => (int) $quantite,
+        ':seuil'    => (int) $seuil,
+        ':id'       => $idArticle
+    ]);
+}
+
+/**
+ * Renvoie l'administrateur qui a cet e-mail (id, nom, prénom, mot de passe haché), ou false
+ * @author Uriel
+ */
+function BD_admin_par_email($conn, $email) {
+    $req = $conn->prepare('SELECT id_admin, nom, prenom, mdp_hashe FROM Admin WHERE email = :email');
+    $req->execute([':email' => $email]);
+    return $req->fetch();
+}
+
+/* =====================================================================
+ * Espace client : informations, mot de passe, adresses (US04, US26)
+ * ===================================================================== */
+
+/**
+ * Renvoie true si l'e-mail est déjà utilisé par un AUTRE client que celui connecté
+ * @author Uriel
+ */
+function BD_email_pris_par_autre_client($conn, $email, $emailActuel) : bool {
+    $req = $conn->prepare('SELECT email FROM Client WHERE email = :email AND email <> :actuel');
+    $req->execute([':email' => $email, ':actuel' => $emailActuel]);
+    return $req->fetch() !== false;
+}
+
+/**
+ * Met à jour le nom, le prénom, l'e-mail et le téléphone du client connecté
+ * @author Uriel
+ */
+function BD_maj_infos_client($conn, $emailActuel, $nom, $prenom, $email, $tel) {
+    $req = $conn->prepare('UPDATE Client SET nom = :nom, prenom = :prenom, email = :email, telephone = :tel
+                           WHERE email = :actuel');
+    $req->execute([
+        ':nom'    => $nom,
+        ':prenom' => $prenom,
+        ':email'  => $email,
+        ':tel'    => empty($tel) ? null : $tel,
+        ':actuel' => $emailActuel
+    ]);
+}
+
+/**
+ * Renvoie le mot de passe haché du client, ou false si l'e-mail est inconnu
+ * @author Uriel
+ */
+function BD_mdp_hashe_client($conn, $email) {
+    $req = $conn->prepare('SELECT mdp_hashe FROM Client WHERE email = :email');
+    $req->execute([':email' => $email]);
+    return $req->fetchColumn();
+}
+
+/**
+ * Enregistre le nouveau mot de passe du client, haché
+ * @author Uriel
+ */
+function BD_maj_mdp_client($conn, $email, $nouveauMdp) {
+    $req = $conn->prepare('UPDATE Client SET mdp_hashe = :mdp WHERE email = :email');
+    $req->execute([
+        ':mdp'   => password_hash($nouveauMdp, PASSWORD_DEFAULT),
+        ':email' => $email
+    ]);
+}
+
+/**
+ * Renvoie les adresses du client connecté
+ * @author Uriel
+ */
+function BD_adresses_client($conn, $email) {
+    $req = $conn->prepare('SELECT a.id_adresse, a.rue, a.complement, a.code_postal, a.ville, a.pays
+                           FROM Adresse a
+                           JOIN Client_Adresse ca ON ca.id_adresse = a.id_adresse
+                           JOIN Client c ON c.id_client = ca.id_client
+                           WHERE c.email = :email');
+    $req->execute([':email' => $email]);
+    return $req->fetchAll();
+}
+
+/**
+ * Renvoie une adresse du client connecté, ou false si elle n'existe pas ou appartient à un autre client
+ * @author Uriel
+ */
+function BD_adresse_client($conn, $idAdresse, $email) {
+    $req = $conn->prepare('SELECT a.rue, a.complement, a.code_postal, a.ville, a.pays
+                           FROM Adresse a
+                           JOIN Client_Adresse ca ON ca.id_adresse = a.id_adresse
+                           JOIN Client c ON c.id_client = ca.id_client
+                           WHERE a.id_adresse = :id AND c.email = :email');
+    $req->execute([':id' => $idAdresse, ':email' => $email]);
+    return $req->fetch();
+}
+
+/**
+ * Renvoie true si l'adresse est dans le carnet du client
+ * @author Uriel
+ */
+function BD_adresse_appartient_au_client($conn, $idAdresse, $idClient) : bool {
+    $req = $conn->prepare('SELECT id_adresse FROM Client_Adresse WHERE id_adresse = :id AND id_client = :client');
+    $req->execute([':id' => $idAdresse, ':client' => $idClient]);
+    return $req->fetch() !== false;
+}
+
+/**
+ * Modifie une adresse
+ * @author Uriel
+ */
+function BD_modifier_adresse($conn, $idAdresse, $rue, $complement, $cp, $ville, $pays) {
+    $req = $conn->prepare('UPDATE Adresse SET rue = :rue, complement = :complement, code_postal = :cp, ville = :ville, pays = :pays
+                           WHERE id_adresse = :id');
+    $req->execute([':rue' => $rue, ':complement' => $complement, ':cp' => $cp, ':ville' => $ville, ':pays' => $pays, ':id' => $idAdresse]);
+}
+
+/**
+ * Ajoute une adresse au carnet du client : l'adresse puis le lien avec le client, dans une transaction
+ * Renvoie true si tout s'est bien passé, false sinon (rien n'est enregistré)
+ * @author Uriel
+ */
+function BD_ajouter_adresse_client($conn, $idClient, $rue, $complement, $cp, $ville, $pays) : bool {
+    $conn->beginTransaction();
+    try {
+        $req = $conn->prepare('INSERT INTO Adresse (rue, complement, code_postal, ville, pays)
+                               VALUES (:rue, :complement, :cp, :ville, :pays)');
+        $req->execute([':rue' => $rue, ':complement' => $complement, ':cp' => $cp, ':ville' => $ville, ':pays' => $pays]);
+        $idAdresse = $conn->lastInsertId();
+
+        $req = $conn->prepare('INSERT INTO Client_Adresse (id_client, id_adresse) VALUES (:client, :adresse)');
+        $req->execute([':client' => $idClient, ':adresse' => $idAdresse]);
+
+        $conn->commit();
+        return true;
+    } catch (PDOException $e) {
+        $conn->rollBack();
+        return false;
+    }
+}
+
+/**
+ * Renvoie true si une commande pas encore livrée utilise l'adresse (livraison ou facturation)
+ * @author Uriel
+ */
+function BD_adresse_utilisee_commande_en_cours($conn, $idAdresse) : bool {
+    $req = $conn->prepare("SELECT COUNT(*) FROM Commande
+                           WHERE (id_adresse_livraison = :id1 OR id_adresse_facturation = :id2)
+                           AND statut_commande <> 'livrée'");
+    $req->execute([':id1' => $idAdresse, ':id2' => $idAdresse]);
+    return $req->fetchColumn() > 0;
+}
+
+/**
+ * Retire une adresse du carnet du client, dans une transaction.
+ * L'adresse elle-même n'est supprimée que si aucune commande (livrée) ne la référence encore.
+ * Renvoie true si tout s'est bien passé, false sinon
+ * @author Uriel
+ */
+function BD_supprimer_adresse_client($conn, $idAdresse, $idClient) : bool {
+    $conn->beginTransaction();
+    try {
+        $req = $conn->prepare('DELETE FROM Client_Adresse WHERE id_adresse = :id AND id_client = :client');
+        $req->execute([':id' => $idAdresse, ':client' => $idClient]);
+
+        $req = $conn->prepare('SELECT COUNT(*) FROM Commande WHERE id_adresse_livraison = :id1 OR id_adresse_facturation = :id2');
+        $req->execute([':id1' => $idAdresse, ':id2' => $idAdresse]);
+        if ($req->fetchColumn() == 0) {
+            $req = $conn->prepare('DELETE FROM Adresse WHERE id_adresse = :id');
+            $req->execute([':id' => $idAdresse]);
+        }
+
+        $conn->commit();
+        return true;
+    } catch (PDOException $e) {
+        $conn->rollBack();
+        return false;
+    }
+}
+
+/* =====================================================================
+ * Modération des avis (US41)
+ * ===================================================================== */
+
+/**
+ * Renvoie tous les avis avec le produit et le client, du plus récent au plus ancien
+ * @author Uriel
+ */
+function BD_avis_moderation($conn) {
+    $req = $conn->prepare('SELECT a.id_avis, a.titre, a.description, a.note, a.date_avis, a.masque,
+                                  a.reponse_admin, a.date_reponse, a.id_type_produit,
+                                  tp.nom_produit, c.prenom, c.nom,
+                                  (SELECT COUNT(*) FROM Photos p WHERE p.id_avis = a.id_avis) AS nb_photos
+                           FROM Avis a
+                           JOIN Type_Produit tp ON tp.id_type_produit = a.id_type_produit
+                           JOIN Client c ON c.id_client = a.id_client
+                           ORDER BY a.date_avis DESC, a.id_avis DESC');
+    $req->execute();
+    return $req->fetchAll();
+}
+
+/**
+ * Renvoie un avis (avec le nom du produit), ou false s'il n'existe pas
+ * @author Uriel
+ */
+function BD_avis_par_id($conn, $idAvis) {
+    $req = $conn->prepare('SELECT a.id_avis, a.masque, a.reponse_admin, tp.nom_produit
+                           FROM Avis a
+                           JOIN Type_Produit tp ON tp.id_type_produit = a.id_type_produit
+                           WHERE a.id_avis = :id');
+    $req->execute([':id' => $idAvis]);
+    return $req->fetch();
+}
+
+/**
+ * Masque (true) ou réaffiche (false) un avis : un avis masqué n'est plus affiché ni compté dans la note moyenne
+ * @author Uriel
+ */
+function BD_masquer_avis($conn, $idAvis, $masque) {
+    $req = $conn->prepare('UPDATE Avis SET masque = :masque WHERE id_avis = :id');
+    $req->execute([':masque' => $masque ? 1 : 0, ':id' => $idAvis]);
+}
+
+/**
+ * Supprime définitivement un avis : ses photos d'abord, puis l'avis, dans une transaction.
+ * Renvoie les chemins des photos supprimées (pour effacer les fichiers), ou false en cas d'erreur
+ * @author Uriel
+ */
+function BD_supprimer_avis($conn, $idAvis) {
+    $conn->beginTransaction();
+    try {
+        $req = $conn->prepare('SELECT chemin_photo FROM Photos WHERE id_avis = :id');
+        $req->execute([':id' => $idAvis]);
+        $chemins = $req->fetchAll(PDO::FETCH_COLUMN);
+
+        $req = $conn->prepare('DELETE FROM Photos WHERE id_avis = :id');
+        $req->execute([':id' => $idAvis]);
+        $req = $conn->prepare('DELETE FROM Avis WHERE id_avis = :id');
+        $req->execute([':id' => $idAvis]);
+
+        $conn->commit();
+        return $chemins;
+    } catch (PDOException $e) {
+        $conn->rollBack();
+        return false;
+    }
+}
+
+/**
+ * Enregistre la réponse de la boutique à un avis, avec la date du jour et l'administrateur.
+ * Une seule réponse par avis : renvoie false si l'avis a déjà une réponse
+ * @author Uriel
+ */
+function BD_repondre_avis($conn, $idAvis, $reponse, $idAdmin) : bool {
+    $req = $conn->prepare('UPDATE Avis SET reponse_admin = :reponse, date_reponse = CURRENT_DATE, id_admin = :admin
+                           WHERE id_avis = :id AND reponse_admin IS NULL');
+    $req->execute([':reponse' => $reponse, ':admin' => $idAdmin, ':id' => $idAvis]);
+    return $req->rowCount() > 0;
+}
+
+/* =====================================================================
+ * Procédures stockées (TS16)
+ * ===================================================================== */
+
+/**
+ * Lance la procédure stockée bloquerComptes : désactive les comptes des clients qui ont
+ * au moins $seuil commandes impayées (la procédure écrit elle-même chaque blocage dans le journal).
+ * Renvoie le nombre de comptes bloqués. Les erreurs de la procédure (20021 seuil invalide,
+ * 20022 administrateur inexistant) remontent sous forme de PDOException.
+ * @author Uriel
+ */
+function BD_bloquer_comptes($conn, $idAdmin, $seuil) : int {
+    $req = $conn->prepare('CALL bloquerComptes(:admin, :seuil, @nbBloques)');
+    $req->execute([':admin' => $idAdmin, ':seuil' => $seuil]);
+    $req->closeCursor();
+    return (int) $conn->query('SELECT @nbBloques')->fetchColumn();
+}
+
+?>

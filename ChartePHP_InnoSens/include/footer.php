@@ -7,7 +7,7 @@
 
 <footer class="bg-dark text-white text-center py-1 mt-auto">
     <div class="container">
-        <p class="mb-0">&copy;  2026 InnoSens  Mentions légales · Confidentialité · CGV · <a href="<?php echo htmlentities($lienCookies); ?>" class="text-white">Gérer mes cookies</a></p>
+        <p class="mb-0">&copy;  2026 InnoSens · <a href="<?php echo $racineSite; ?>visiteur/philosophie.php" class="text-white">Notre philosophie</a> · Mentions légales · Confidentialité · CGV · <a href="<?php echo htmlentities($lienCookies); ?>" class="text-white">Gérer mes cookies</a></p>
     </div>
 </footer>
 

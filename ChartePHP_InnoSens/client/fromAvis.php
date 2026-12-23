@@ -1,6 +1,6 @@
 <?php
 // Formulaire d'avis : US31-déposer un avis
-// Exemple : fromAvis.php?commande=14
+// Exemple : fromAvis.php?commande=14 ou fromAvis.php?commande=14&produit=3
 require_once(__DIR__ . '/../include/verifConnexion.php');
 require_once(__DIR__ . '/../include/connectBd.php');
 
@@ -25,7 +25,9 @@ $req->execute(['id' => $idCommande, 'id2' => $idCommande]);
 $produits = $req->fetchAll(PDO::FETCH_ASSOC);
 
 // Après une erreur, on remet ce que le client avait saisi
-$saisie = $_SESSION['saisieAvis'] ?? ['produit' => 0, 'note' => '', 'titre' => '', 'commentaire' => ''];
+// Le produit peut être déjà choisi depuis le détail de la commande (avec le lien "Laisser un avis")
+$produitChoisi = isset($_GET['produit']) ? (int) $_GET['produit'] : 0;
+$saisie = isset($_SESSION['saisieAvis']) ? $_SESSION['saisieAvis'] : ['produit' => $produitChoisi, 'note' => '', 'titre' => '', 'commentaire' => ''];
 unset($_SESSION['saisieAvis']);
 
 require_once(__DIR__ . '/../include/head.php');

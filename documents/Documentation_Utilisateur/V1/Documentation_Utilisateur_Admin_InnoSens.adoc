@@ -16,6 +16,7 @@
 |===
 | Version | Date | Modifications
 | V1 | 03/12/2026 | Création : prise en main, connexion et déconnexion, plan des fonctionnalités de la console
+| V2 | 23/12/2026 | Gestion des stocks, blocage des mauvais payeurs et modération des avis
 |===
 
 toc::[]
@@ -128,11 +129,20 @@ Un produit (par exemple une crème) peut exister en plusieurs variantes (contena
 
 == Gérer les stocks
 
-[NOTE]
-.Fonctionnalité prévue (sprint 2) - à compléter par le développeur de la page
-====
-À compléter : où voir la quantité en stock de chaque variante, comment la mettre à jour après une livraison, et comment fonctionne le seuil d'alerte de réapprovisionnement.
-====
+Sur le tableau de bord, cliquez sur *Gérer les stocks*. Le tableau liste toutes les variantes (une ligne par teinte ou par contenance), triées par produit, avec :
+
+* le *stock actuel* : le nombre d'articles disponibles à la vente ;
+* le *stock minimum* : le seuil d'alerte de réapprovisionnement ;
+* l'*état* : *OK* (vert), *Sous le minimum* (jaune) ou *Rupture* (rouge, stock à 0). Les lignes en alerte sont surlignées en rouge.
+
+Un message jaune en haut de la page indique combien de variantes sont sous leur stock minimum.
+
+Pour mettre à jour une variante, par exemple après une livraison :
+
+. modifiez le stock actuel et, si besoin, le stock minimum sur sa ligne;
+. cliquez sur *Enregistrer* au bout de la ligne.
+
+Un message vert confirme la mise à jour, et l'action est notée dans le <<journal,journal des actions>>. Les deux valeurs doivent être des nombres entiers positifs ou nuls : un nombre négatif est refusé.
 
 Le stock baisse automatiquement à chaque commande : il n'y a rien à faire dans la console pour une vente. On intervient seulement pour ajouter du stock reçu ou corriger une erreur.
 
@@ -164,15 +174,32 @@ Le catalogue accepte au maximum 4 niveaux de catégories (par exemple Soins > Vi
 
 Un compte désactivé ne peut plus se connecter, mais ses commandes passées sont conservées.
 
+=== Bloquer les mauvais payeurs
+
+Le cadre *Bloquer les mauvais payeurs*, en haut de la page *Gérer les clients*, désactive en une fois tous les clients qui ont trop de commandes impayées. Une commande est impayée quand son paiement a été refusé, ou quand le virement est en attente depuis plus de 7 jours, sans paiement validé depuis.
+
+. Saisissez le nombre d'impayés à partir duquel un compte est bloqué (2 par défaut, au moins 1).
+. Cliquez sur *Bloquer les comptes* et confirmez.
+
+Le message vert indique le nombre de comptes bloqués. Chaque blocage est noté dans le <<journal,journal des actions>> avec le nom du client et son nombre d'impayés. Un compte bloqué se réactive avec le bouton *Réactiver* de sa ligne.
+
 == Modérer les avis
 
-[NOTE]
-.Fonctionnalité prévue (sprint 3) - à compléter par le développeur de la page
-====
-À compléter : afficher les avis, masquer un avis, supprimer un avis, publier une réponse officielle de la boutique.
-====
+Sur le tableau de bord, cliquez sur *Modérer les avis*. Le tableau liste tous les avis, du plus récent au plus ancien, avec le produit (le lien ouvre sa fiche), le client, la note, la date, le texte, l'état (*Visible* ou *Masqué*) et la réponse de la boutique.
 
-Un avis masqué n'apparaît plus sur le site, mais reste visible dans la console et peut être réaffiché. Un avis supprimé est définitif.
+=== Masquer ou réafficher un avis
+
+Cliquez sur *Masquer* au bout de la ligne. L'avis n'apparaît plus sur la fiche produit et n'est plus compté dans la note moyenne, mais il reste dans la console, sur fond gris. Le bouton *Réafficher* le remet en ligne.
+
+=== Supprimer un avis
+
+Cliquez sur *Supprimer*, puis confirmez. L'avis et ses photos sont supprimés définitivement, et la note moyenne du produit est recalculée sans lui. Préférez *Masquer* si vous pourriez vouloir le remettre en ligne.
+
+=== Répondre à un avis
+
+Écrivez la réponse dans la case de la colonne *Réponse de la boutique* (500 caractères au maximum), puis cliquez sur *Publier la réponse*. Elle s'affiche sur la fiche produit, sous l'avis, avec la date du jour. Chaque avis ne peut recevoir qu'une seule réponse : relisez-la avant de la publier.
+
+Chaque action de modération (masquage, réaffichage, suppression, réponse) est notée dans le <<journal,journal des actions>>.
 
 == Gérer les commandes
 
