@@ -46,16 +46,16 @@ function BD_appliquer_filtre_recherche($conn, $produits, $recherche){
     $res= [];
     foreach($produits as $p){
         $nom = $p['nom_produit'];
-        if (preg_match("#$mot#i", $nom)){
+        if (preg_match("#$mot#iu", $nom)){
             $res[] = $p;
         }
     }
 
-    // recherche dans la description (priorité "secondaire")
-    $res= [];
+    // recherche dans la description (priorité "secondaire"), sans reprendre ceux trouvés par leur nom
     foreach($produits as $p){
-        $desc = $p['description_generale'];
-        if (preg_match("#$mot#i", $desc)){
+        $nom = $p['nom_produit'];
+        $desc = $p['description_generale'] ?? '';
+        if (!preg_match("#$mot#iu", $nom) && preg_match("#$mot#iu", $desc)){
             $res[] = $p;
         }
     }
@@ -248,6 +248,7 @@ function BD_tous_les_produits($conn) {
                                 MAX(vp.pourcentage_solde) AS solde_max,
                                 MAX(p.chemin_photo) AS chemin_photo,
                                 MAX(p.alt_photo) AS alt_photo,
+                                MIN(vp.prix_initial) AS prix_initial,
                                 MAX(vp.quantite) AS stock_restant
                             FROM Type_Produit tp
                             JOIN Categorie_Produit cp ON tp.id_type_produit = cp.id_type_produit
@@ -269,7 +270,11 @@ function BD_trouver_nom_categorie($conn, $idcategorie) {
     $stmt = $conn->prepare("SELECT distinct nom_categorie FROM Categorie WHERE id_categorie=?");
     $stmt->execute([$idcategorie]);
 
-    return $stmt->fetch()[0];
+    $res = $stmt->fetchAll();
+
+    if (empty($res)) { return ''; }
+
+    return $res[0]['nom_categorie'];
 }
 
 
@@ -1662,7 +1667,42 @@ function BD_variantes_panier($conn, $ids, $verrou = false) {
 
 /**
  * Renvoie les lots présents dans le panier (une ligne par lot, au prix du lot), avec leur stock
+ * 
+ * Renvoie les lots rattachés à une catégorie ou à ses sous-catégories (jusqu'à 4 niveaux)
+ * Le champ est_lot permet au catalogue de renvoyer vers la fiche d'un lot
+ * @author Ewen
  * @author Sacha
+ */
+function BD_lots_par_categorie($conn, $idCategorie) {
+    $stmt = $conn->prepare("SELECT lp.id_article AS id_type_produit,
+                                lp.nom_lot AS nom_produit,
+                                lp.description AS description_generale,
+                                '' AS type_peau_cheveux,
+                                lp.prix_vente AS prix_initial,
+                                COALESCE(lp.prix_solde, lp.prix_vente) AS prix_min,
+                                IF(lp.prix_solde IS NOT NULL, ROUND((1 - lp.prix_solde / lp.prix_vente) * 100), 0) AS solde_max,
+                                MAX(p.chemin_photo) AS chemin_photo,
+                                MAX(p.alt_photo) AS alt_photo,
+                                1 AS est_lot
+                            FROM Lot_Produits lp
+                            JOIN Categorie_Lot cl ON lp.id_article = cl.id_lot
+                            JOIN Categorie c1 ON cl.id_categorie = c1.id_categorie
+                            LEFT JOIN Categorie c2 ON c1.id_categorie_parent = c2.id_categorie
+                            LEFT JOIN Categorie c3 ON c2.id_categorie_parent = c3.id_categorie
+                            LEFT JOIN Categorie c4 ON c3.id_categorie_parent = c4.id_categorie
+                            LEFT JOIN Photos p ON lp.id_article = p.id_lot AND p.photo_principale = TRUE
+                            WHERE ? IN (c1.id_categorie, c2.id_categorie, c3.id_categorie, c4.id_categorie)
+                            GROUP BY lp.id_article
+                            ORDER BY lp.nom_lot
+    ");
+    $stmt->execute([$idCategorie]);
+
+    return $stmt->fetchAll();
+}
+
+/**
+ * Renvoie un produit avec le nom de sa catégorie, ou false s'il n'existe pas
+ * @author Malan
  */
 function BD_lots_panier($conn, $ids) {
     if (empty($ids)) {
