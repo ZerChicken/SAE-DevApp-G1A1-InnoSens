@@ -36,7 +36,8 @@ function BD_produits_par_categorie($conn, $idCategorie = null) {
  * @author Ewen
  */
 function BD_appliquer_filtre_recherche($conn, $produits, $recherche){
-    $mot = trim($recherche);
+    // le mot recherché est nettoyé et les caractères spéciaux de REGEX sont échappés :D
+    $mot = preg_quote(trim($recherche));
 
     // c'est quoi l'intérêt de chercher des espaces ? en tout cas fin
     if ($mot === '') { return $produits;}
@@ -53,7 +54,7 @@ function BD_appliquer_filtre_recherche($conn, $produits, $recherche){
     // recherche dans la description (priorité "secondaire")
     $res= [];
     foreach($produits as $p){
-        $desc = $p['nom_produit'];
+        $desc = $p['description_generale'];
         if (preg_match("#$mot#i", $desc)){
             $res[] = $p;
         }
