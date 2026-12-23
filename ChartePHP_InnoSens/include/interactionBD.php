@@ -227,6 +227,12 @@ function BD_stock_article($conn, $idArticle) {
     }
 
     if ($stock === false || $stock === null) {
+        // une création validée est faite à la demande, elle n'a pas de stock
+        $stmt = $conn->prepare("SELECT COUNT(*) FROM Personnalisation WHERE id_article = ? AND statut_validation = 'validée'");
+        $stmt->execute([$idArticle]);
+        if ($stmt->fetchColumn() > 0) {
+            return 99;
+        }
         return false;
     }
     return (int) $stock;
@@ -1253,6 +1259,78 @@ function BD_modifier_regroupements($conn, $idProduit, $idsCoches) {
         }
     }
     $conn->commit();
+}
+
+/** Enregistre une création et ses aromes, renvoie false si echec de l'ajout (nom déjà existant) ou true sinon
+ *  @author Ewen
+ */
+function BD_ajouter_creation($conn, $idClient, $nom, $format, $prix, $composition){
+    try {
+        $conn->beginTransaction();
+        $conn->exec("INSERT INTO Article (type_article) VALUES ('PERSONNALISATION')");
+        $idArticle = $conn->lastInsertId();
+        $stmt = $conn->prepare("INSERT INTO Personnalisation (id_article, nom_creation, format_contenance, prix_creation, id_client)
+                                VALUES (?, ?, ?, ?, ?)");
+        $stmt->execute([$idArticle, $nom, $format, $prix, $idClient]);
+        $stmt = $conn->prepare("INSERT INTO Ligne_Arome (id_personnalisation, id_arome, dosage_pourcent) VALUES (?, ?, ?)");
+        foreach ($composition as $idArome => $dosage){
+            $stmt->execute([$idArticle, $idArome, $dosage]);
+        }
+        $conn->commit();
+        return true;
+    } catch (PDOException $e) {
+        $conn->rollBack();
+        return false;
+    }
+}
+
+/** Renvoie les créations d'un client (plus récente en premier)
+ *  @author Ewen
+ */
+function BD_creations_client($conn, $idClient){
+    $stmt = $conn->prepare("SELECT id_article, nom_creation, date_creation, format_contenance, prix_creation, statut_validation
+                            FROM Personnalisation WHERE id_client = ? ORDER BY id_article DESC");
+    $stmt->execute([$idClient]);
+    return $stmt->fetchAll();
+}
+
+/** Renvoie, parmi les articles du panier, les créations validées appartenant au client,
+ *  avec les mêmes colonnes que les variantes
+ *  @author Ewen
+ */
+function BD_creations_panier($conn, $ids, $email){
+    $marques = implode(',', array_fill(0, count($ids), '?'));
+    $stmt = $conn->prepare("SELECT p.id_article, 99 AS stock, p.nom_creation AS nom_produit, p.format_contenance AS nom_variante,
+                                   p.prix_creation AS prix_initial, p.prix_creation AS prix, 0 AS pourcentage_solde
+                            FROM Personnalisation p INNER JOIN Client c ON c.id_client = p.id_client
+                            WHERE p.statut_validation = 'validée' AND c.email = ? AND p.id_article IN ($marques)");
+    $stmt->execute(array_merge([$email], array_values($ids)));
+    return $stmt->fetchAll();
+}
+
+/** Renvoie les créations de tous les clients avec leur composition, celles à valider en premier
+ *  @author Ewen
+ */
+function BD_toutes_creations($conn){
+    $stmt = $conn->prepare("SELECT p.id_article, c.email, p.nom_creation, p.format_contenance, p.prix_creation, p.statut_validation,
+                                   GROUP_CONCAT(CONCAT(a.nom_arome, ' ', l.dosage_pourcent, ' %') SEPARATOR ', ') AS composition
+                            FROM Personnalisation p
+                            INNER JOIN Client c ON c.id_client = p.id_client
+                            INNER JOIN Ligne_Arome l ON l.id_personnalisation = p.id_article
+                            INNER JOIN Arome a ON a.id_arome = l.id_arome
+                            GROUP BY p.id_article, c.email, p.nom_creation, p.format_contenance, p.prix_creation, p.statut_validation
+                            ORDER BY p.statut_validation = 'à valider' DESC, p.id_article DESC");
+    $stmt->execute();
+    return $stmt->fetchAll();
+}
+
+/** Valide ou refuse une création encore à valider, renvoie true si elle a été modifiée
+ *  @author Ewen
+ */
+function BD_changer_statut_creation($conn, $idArticle, $statut){
+    $stmt = $conn->prepare("UPDATE Personnalisation SET statut_validation = ? WHERE id_article = ? AND statut_validation = 'à valider'");
+    $stmt->execute([$statut, $idArticle]);
+    return $stmt->rowCount() > 0;
 }
 
 ?>

@@ -93,6 +93,7 @@ Le tableau de bord est la page d'accueil de la console. Il donne accès à toute
 | Clients | Consulter les comptes clients et les désactiver si besoin
 | Avis | Masquer, supprimer ou répondre aux avis des clients
 | Commandes | Suivre les commandes et mettre à jour leur statut
+| Créations | Valider ou refuser les parfums personnalisés des clients
 | Contenu du site | Modifier les textes et les images des pages, créer des pages
 | Journal | Voir l'historique des actions faites dans la console
 |===
@@ -229,6 +230,15 @@ Une commande passe par les statuts suivants : *devis*, puis *réglée*, puis *ex
 ====
 
 Chaque ligne du journal indique la date et l'heure, l'administrateur qui a fait l'action, et l'action réalisée (par exemple "Modification du stock de la variante Crème de jour 50 ml").
+
+== Valider les créations de parfum
+
+Depuis le tableau de bord, cliquer sur "Valider les créations". Le tableau liste les parfums composés par les clients, ceux à valider en premier, avec l'adresse e-mail du client, la composition et ses dosages, le format et le prix.
+
+* "Valider" : le client peut ajouter la création à son panier.
+* "Refuser" : la création ne peut pas être commandée.
+
+La décision est définitive et enregistrée dans le journal des actions.
 
 == Questions fréquentes
 

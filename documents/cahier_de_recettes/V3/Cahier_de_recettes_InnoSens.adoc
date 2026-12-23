@@ -20,6 +20,7 @@
 | V2 | 14/12/2026 | Connexion client mise à jour pour la base de données, ajout de l'inscription (US01.1), de la navigation, de la déconnexion, de l'accès aux pages protégées et de la connexion administrateur
 | V3 | 17/12/2026 | Ajout des fonctionnalités du sprint 3 : catégories, filtres, recherche, fiche produit et variantes, rupture, lots, avis, panier, commande et paiement, connexion administrateur, gestion des stocks, mes informations, adresses, bandeau de cookies et tri des résultats. Environnement mis à jour (base rechargée avec `reconstruire_bd.bat`), navigation mise à jour pour le nouveau menu
 | V3 | 23/12/2026 | Ajout du dépôt d'un avis (US31), de la modération des avis (US41), de la page Notre philosophie (US07) et du blocage des mauvais payeurs (TS16.3). `reconstruire_bd.bat` charge aussi les procédures stockées, le trigger des avis et le compte administrateur. Règle du mot de passe mise à jour (MI-08)
+| V3 | 23/12/2026 | Ajout de la recette du parfum personnalisé (US32)
 |===
 
 toc::[]
@@ -93,6 +94,7 @@ Les quantités en stock données dans les tests sont celles du jeu de données d
 | Avis et note moyenne (US17) | Malan | 6 | 0 | 0 | 6
 | Panier (US22 et US23) | Sacha | 13 | 0 | 0 | 13
 | Commande, paiement et historique (US24, US27 et US30) | Sacha | 15 | 0 | 0 | 15
+| Parfum personnalisé (US32) | Ewen | 22 | 22 | 0 | 0
 | Connexion administrateur (US35) | Uriel | 8 | 8 | 0 | 0
 | Gestion des stocks (US37) | Uriel | 9 | 9 | 0 | 0
 | Mes informations et sécurité (US04) | Uriel | 11 | 11 | 0 | 0
@@ -102,7 +104,7 @@ Les quantités en stock données dans les tests sont celles du jeu de données d
 | Dépôt d'un avis (US31) | Uriel | 14 | 14 | 0 | 0
 | Modération des avis (US41) | Uriel | 10 | 10 | 0 | 0
 | Blocage des mauvais payeurs (TS16.3) | Uriel | 6 | 6 | 0 | 0
-| *Total* | | *205* | *125* | *0* | *80*
+| *Total* | | *227* | *147* | *0* | *80*
 |===
 
 
@@ -1478,6 +1480,196 @@ RE-05 et RE-06 : dans `BD_appliquer_filtre_recherche`, la deuxième boucle relit
 * CM-14 : `detailCommande.php` ne contient encore que l'en-tête (US30.2 en cours).
 * CM-15 : le code cherche le statut `impaye`, que la contrainte CHECK de la table `Commande` n'autorise pas (devis, réglée, expédiée, livrée). Le test ne peut pas être préparé tant que la règle des impayés n'est pas revue avec la fonction `nbImpayesClient` de la base.
 ====
+
+== Parfum personnalisé (US32)
+
+*Critères d'acceptation (backlog)* : choix de 2 à 5 arômes sans doublon ; nom obligatoire de 50 caractères maximum ; prix selon les arômes et le format ; création enregistrée dans le compte avec le statut "à valider" ; validation par l'administrateur, seule une création validée pouvant être commandée ; le client ne voit que ses créations.
+
+*Responsable* : Ewen MENEZ
+
+*Exécution* : le 23/12/2026, avec un navigateur automatisé (Chromium), sur une copie de la branche `US32`.
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| PP-01
+| Ne pas être connecté
+| Ouvrir la page du parfum personnalisé
+| localhost:8000/client/parfumPerso.php
+| Retour sur la page de connexion avec "Veuillez vous connecter."
+| Page de connexion avec le message
+| OK
+
+| PP-02
+| Être connecté avec le compte de recette
+| Cliquer sur deux arômes
+| Bergamote, Citron
+| Les deux arômes sont listés avec un champ de dosage et une croix, le compteur indique 2/5 et leurs boutons sont grisés
+| Conforme
+| OK
+
+| PP-03
+| Avoir fait PP-02
+| Choisir trois arômes de plus
+| 3 arômes
+| 5/5 : le menu "Nos Arômes" se ferme et ne peut plus être ouvert, aucun sixième arôme possible
+| Menu fermé et bloqué
+| OK
+
+| PP-04
+| Avoir fait PP-03
+| Saisir un dosage, puis retirer un autre arôme avec sa croix
+| Bergamote : 30
+| Seul l'arôme cliqué est retiré, le dosage saisi est conservé, le menu redevient utilisable
+| Conforme
+| OK
+
+| PP-05
+| Aucun arôme choisi
+| Choisir un seul arôme
+| Bergamote
+| Le bouton "Valider" est désactivé
+| Bouton désactivé
+| OK
+
+| PP-06
+| Deux arômes choisis
+| Passer le format de 30 ml à 100 ml
+| -
+| Le prix affiché passe de 41 € à 86 € sans rechargement de la page
+| 41 € puis 86 €
+| OK
+
+| PP-07
+| Aucun dosage saisi
+| Choisir trois arômes
+| -
+| Les champs proposent en gris 34, 33 et 33 %
+| 34, 33 et 33 %
+| OK
+
+| PP-08
+| Deux arômes choisis
+| Saisir des dosages dont le total n'est pas 100, puis "Valider"
+| Nom : Matin ; 50 et 40
+| Création refusée : "Donnez un dosage à chaque arôme, pour un total de 100 %."
+| Message affiché
+| OK
+
+| PP-09
+| Deux arômes, total de 100 %
+| Valider sans nom
+| Nom vide
+| Création refusée : "Nom obligatoire, 50 caractères maximum."
+| Message affiché
+| OK
+
+| PP-10
+| Deux arômes choisis
+| Saisir un nom de 51 caractères
+| 51 fois "a"
+| Le champ s'arrête à 50 caractères
+| 50 caractères
+| OK
+
+| PP-11
+| Deux arômes choisis, dosages vides
+| Valider un nom accentué
+| 30 fois "é"
+| Création acceptée et affichée dans "Mes créations", avec les dosages calculés
+| Création enregistrée
+| OK
+
+| PP-12
+| Deux arômes choisis
+| Valider une création
+| Nom : Matin ; 50 ml
+| Redirection vers "Mes créations" : nom, date du jour, 50 ml, 56,00 € et statut "à valider" en jaune
+| Conforme
+| OK
+
+| PP-13
+| Avoir fait PP-12
+| Regarder la ligne "Matin"
+| -
+| Aucun bouton "Ajouter au panier" : la création n'est pas encore validée
+| Pas de bouton
+| OK
+
+| PP-14
+| Avoir fait PP-12
+| Créer une deuxième création avec le même nom
+| Nom : Matin
+| Refus : "Vous avez déjà réalisé une création à ce nom ..."
+| Message affiché
+| OK
+
+| PP-15
+| Un deuxième compte client
+| Ouvrir "Mes créations" avec ce compte
+| autre@innosens.fr
+| Aucune création du compte de recette n'est visible
+| Liste vide
+| OK
+
+| PP-16
+| Ne pas être connecté comme administrateur
+| Ouvrir la page de validation
+| localhost:8000/Administrateur/gestionCreations.php
+| Retour sur la page de connexion administrateur
+| Page de connexion administrateur
+| OK
+
+| PP-17
+| Administrateur connecté, créations "Matin" et "Soir" à valider
+| Depuis le tableau de bord, "Valider les créations", puis "Valider" sur "Matin"
+| -
+| La composition est affichée ; "Matin" passe à "validée" et ses boutons disparaissent
+| Conforme
+| OK
+
+| PP-18
+| Avoir fait PP-17
+| Cliquer sur "Refuser" sur "Soir", puis ouvrir "Mes créations" côté client
+| -
+| "Soir" est "refusée" et ne peut pas être ajoutée au panier
+| Statut refusée, pas de bouton
+| OK
+
+| PP-19
+| Avoir fait PP-18
+| Ouvrir le journal des actions
+| -
+| La validation et le refus y sont enregistrés
+| Deux lignes présentes
+| OK
+
+| PP-20
+| Avoir fait PP-17
+| Dans "Mes créations", "Ajouter au panier" sur "Matin"
+| -
+| Message de confirmation ; le panier contient "Matin - 50 ml" à 56,00 €
+| Conforme
+| OK
+
+| PP-21
+| Avoir fait PP-20, une adresse enregistrée
+| Valider le panier puis la commande
+| -
+| La commande est confirmée et son détail affiche "Création : Matin"
+| Conforme
+| OK
+
+| PP-22
+| Création "Soir" refusée
+| Forcer son ajout au panier (envoi direct à ajoutPanier.php)
+| id_article de "Soir"
+| La création n'entre pas dans le panier
+| Panier vide
+| OK
+
+|===
 
 == Connexion administrateur (US35)
 

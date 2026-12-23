@@ -81,6 +81,9 @@ if (!empty($_SESSION['panier'])) {
         $lignesDb[] = $lot;
     }
 
+    // Les créations validées du client connecté
+    $lignesDb = array_merge($lignesDb, BD_creations_panier($conn, $ids, $_SESSION['email'] ?? ''));
+
     foreach ($lignesDb as $row) {
         $idArt = (int) $row['id_article'];
         $qte = (int) $_SESSION['panier'][$idArt];

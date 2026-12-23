@@ -40,3 +40,19 @@ Vous arrivez sur la fiche du produit, avec le message "Merci, votre avis a bien 
 
 Un seul avis est possible par produit et par commande. Un avis n'est accepté que pour un produit d'une de vos commandes livrées. L'équipe InnoSens peut répondre à votre avis : la réponse s'affiche juste en dessous.
 
+== Composer son parfum
+
+La page "Parfum personnalisé" demande d'être connecté.
+
+. Dans "Nos Arômes", cliquer sur 2 à 5 arômes. La croix à côté d'un arôme le retire. À 5 arômes, le menu se ferme.
+. Indiquer le dosage de chaque arôme, en pourcentage. Le total doit faire 100 %. Les champs laissés vides se partagent le reste, avec la valeur affichée en gris.
+. Donner un nom à la création (50 caractères maximum) et choisir le format. Le prix s'affiche à côté du bouton : 35 € pour 30 ml, 50 € pour 50 ml et 80 € pour 100 ml, plus 3 € par arôme.
+. Cliquer sur "Valider". La création est enregistrée et la page "Mes créations" s'affiche.
+
+== Suivre et commander ses créations
+
+La page "Mes créations", accessible par le lien "Voir mes créations", liste les créations du compte avec leur date, leur format, leur prix et leur statut :
+
+* *à valider* : la marque ne l'a pas encore examinée ;
+* *validée* : le bouton "Ajouter au panier" permet de la commander comme un autre article ;
+* *refusée* : elle ne peut pas être commandée.

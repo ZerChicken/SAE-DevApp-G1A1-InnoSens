@@ -4,6 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once(__DIR__ . '/../include/connectBd.php');
+require_once(__DIR__ . '/../include/interactionBD.php');
 
 if (empty($_SESSION['email'])) {
     header('Location: ../formConnexion.php?msgErreur=' . urlencode("Veuillez vous connecter."));
@@ -75,6 +76,8 @@ try {
                             FOR UPDATE');
     $reqArt->execute(array_values($ids));
     $variantesDb = $reqArt->fetchAll(PDO::FETCH_ASSOC);
+    // les créations validées du client se commandent comme les variantes
+    $variantesDb = array_merge($variantesDb, BD_creations_panier($conn, $ids, $_SESSION['email']));
 
     if (empty($variantesDb)) {
         throw new Exception("Aucun article valide dans le panier.");
