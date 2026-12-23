@@ -36,7 +36,7 @@ Chaque fonctionnalité livrée ajoute sa partie. Une fonctionnalité n'est consi
 . Se placer dans la situation décrite dans *Prérequis*.
 . Faire l'*Action* avec les *Données* indiquées.
 . Comparer ce qui se passe avec le *Résultat attendu*.
-. Noter le *Résultat obtenu* si différent, le *Statut*, la date et le testeur, puis faire une capture d'écran (trace d'exécution).
+. Noter le *Résultat obtenu* si différent, le *Statut*, la date et le testeur.
 
 === Statuts
 
@@ -477,7 +477,7 @@ Les pages du dossier `client` commencent par `include/verifConnexion.php`, qui r
 | Ouvrir successivement l'accueil, "Nos produits" et "Notre philosophie"
 | -
 | Sur chaque page : même en-tête (logo, menu, icônes) et pied de page "© 2026 InnoSens" collé en bas de la fenêtre
-| En-tête et pied de page identiques sur les trois pages (voir les captures NA-01, NA-03 et NA-08)
+| En-tête et pied de page identiques sur les trois pages
 | OK
 |===
 
