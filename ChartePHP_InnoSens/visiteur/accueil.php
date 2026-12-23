@@ -1,5 +1,16 @@
-<?php require_once(__DIR__ . '/../include/head.php'); ?>
-<?php require_once(__DIR__ . '/../include/header.php'); ?>
+<?php
+require_once(__DIR__ . '/../include/connectBd.php');
+require_once(__DIR__ . '/../include/interactionBD.php');
+require_once(__DIR__ . '/../include/carteProduit.php');
+
+// Les nouveautés et les soldes
+$misEnAvant = BD_produits_accueil($conn);
+$nouveautes = $misEnAvant['nouveautes'];
+$soldes = $misEnAvant['soldes'];
+
+require_once(__DIR__ . '/../include/head.php');
+require_once(__DIR__ . '/../include/header.php');
+?>
 
 <main role="main" class="flex-grow-1">
     <section id="hero" class="container-fluid p-0">
@@ -17,7 +28,7 @@
             </div>
             <!--  image -->
             <div class="col-lg-6 hero-image">
-                <img src="" alt="Produits InnoSens">
+                <img src="../images/coffrets/maquillage/lot_coffret-bonne-mine.webp" alt="Produits InnoSens">
                 <div class="hero-carte">
                     <small>Les rituels InnoSens</small>
                     <h3>Prendre soin de soi.</h3>
@@ -32,6 +43,38 @@
         </div>
     </section>
 
+    <?php
+    // Nouveautés : affichées seulement s'il y en a
+    if (count($nouveautes) > 0) {
+        echo '<section class="container py-5" id="nouveautes">';
+        echo '<div class="d-flex justify-content-between align-items-baseline mb-4">';
+        echo '<h2 class="mb-0">Nouveautés</h2>';
+        echo '<a href="catalogue.php" class="hero-lien">Tout le catalogue →</a>';
+        echo '</div>';
+        echo '<div class="grille-produits">';
+        foreach ($nouveautes as $produit) {
+            afficher_carte_produit($produit, $racineSite);
+        }
+        echo '</div>';
+        echo '</section>';
+    }
+
+    // Soldes : affichés seulement s'il y en a
+    if (count($soldes) > 0) {
+        echo '<section class="container py-5" id="soldes">';
+        echo '<h2 class="mb-4">En ce moment en solde</h2>';
+        echo '<div class="grille-produits">';
+        foreach ($soldes as $produit) {
+            afficher_carte_produit($produit, $racineSite);
+        }
+        echo '</div>';
+        echo '</section>';
+    }
+    ?>
+    
+    <section class="text-center pb-5">
+        <a href="catalogue.php" class="btn btn-primary rounded-0 px-4 py-3">Voir le catalogue</a>
+    </section>
 </main>
 
 <?php require_once(__DIR__ . '/../include/footer.php'); ?>

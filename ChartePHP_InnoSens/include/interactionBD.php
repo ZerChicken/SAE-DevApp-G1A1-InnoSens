@@ -415,4 +415,15 @@ function BD_enregistrement_client($conn,
     }
 }
 
+/**
+ * Renvoie les produits à mettre en avant sur la page d'accueil : les nouveautés et les produits soldés 
+ * Une liste vide veut dire que la section ne doit pas être affichée
+ * @author Malan
+ */
+function BD_produits_accueil($conn) {
+    $produits = BD_tous_les_produits($conn);
+
+    return [ 'nouveautes' => BD_appliquer_filtre_nouveautes($conn, $produits), 'soldes'     => BD_appliquer_filtre_soldes($conn, $produits)];
+}
+
 ?>
