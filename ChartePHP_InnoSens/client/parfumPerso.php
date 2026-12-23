@@ -46,7 +46,7 @@ if (isset($_POST['valider']) && $nbaromes >= 2 && $nbaromes <= 5){
     foreach ($IDsAromesSelectionnes as $id){
         $composition[$id] = $auto[$id] ?? (int) $dosages[$id];
     }
-    if (!preg_match('#^.{1,50}$#', $nomCreation) || !isset(PRIX_FORMATS[$format])){
+    if (!preg_match('#^.{1,50}$#u', $nomCreation) || !isset(PRIX_FORMATS[$format])){
         $message = "Nom obligatoire, 50 caractères maximum.";
     } elseif (count($composition) !== $nbaromes || min($composition) < 1 || array_sum($composition) !== 100){
         $message = "Donnez un dosage à chaque arôme, pour un total de 100 %.";
@@ -64,6 +64,7 @@ require_once(__DIR__ . '/../include/header.php');
 
 <main role="main" class="container py-4 flex-grow-1">
     <h2>Composez votre parfum</h2>
+    <a href="mesCreations.php">Voir mes créations</a>
     <?php
     if ($message !== ''){
         echo '<div class="alert alert-secondary rounded-0">'.$message.'</div>';

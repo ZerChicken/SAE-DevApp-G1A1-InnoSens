@@ -1,6 +1,7 @@
 <?php
 require_once(__DIR__ . '/../include/verifConnexion.php');
 require_once(__DIR__ . '/../include/connectBd.php');
+require_once(__DIR__ . '/../include/interactionBD.php');
 
 if (empty($_SESSION['panier'])) {
     header('Location: /../visiteur/panier.php');
@@ -32,7 +33,7 @@ $reqArt = $conn->prepare('SELECT v.id_article, v.quantite AS stock, tp.nom_produ
                           JOIN Type_Produit tp ON tp.id_type_produit = v.id_type_produit
                           WHERE v.id_article IN (' . $marques . ')');
 $reqArt->execute($ids);
-$articles = $reqArt->fetchAll();
+$articles = array_merge($reqArt->fetchAll(), BD_creations_panier($conn, $ids, $_SESSION['email']));
 
 if (empty($articles)) {
     header('Location: /visiteur/panier.php');

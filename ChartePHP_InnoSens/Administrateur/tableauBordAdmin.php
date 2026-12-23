@@ -11,6 +11,7 @@
                 <span class="hero-eyebrow">Mon Compte</span>
                 <?php echo "<h1>Bienvenue, ".htmlentities($_SESSION['prenom'])." !</h1>";?>
                 <a href="gestionSttocks.php">Gérer les stocks</a>
+                <a href="gestionCreations.php">Valider les créations</a>
                 <a href="gestionCommandes.php">Gérer les commandes</a>
                 <a href="gestionClients.php">Gérer les clients</a>
                 <a href="journalActions.php">Journal des actions</a>
