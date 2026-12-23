@@ -1,6 +1,7 @@
 <?php
 require_once(__DIR__ . '/../include/verifConnexion.php');
 require_once(__DIR__ . '/../include/connectBd.php');
+require_once(__DIR__ . '/../include/interactionBD.php');
 
 $idCommande = 0;
 if (isset($_GET['id_commande'])) {

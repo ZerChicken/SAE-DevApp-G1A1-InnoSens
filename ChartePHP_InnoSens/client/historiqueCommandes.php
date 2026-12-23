@@ -1,6 +1,7 @@
 <?php
 require_once(__DIR__ . '/../include/verifConnexion.php');
 require_once(__DIR__ . '/../include/connectBd.php');
+require_once(__DIR__ . '/../include/interactionBD.php');
 
 $commandes = BD_commandes_client($conn, $_SESSION['email']);
 

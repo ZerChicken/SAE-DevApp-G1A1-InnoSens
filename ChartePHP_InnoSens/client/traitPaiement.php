@@ -4,6 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once(__DIR__ . '/../include/connectBd.php');
+require_once(__DIR__ . '/../include/interactionBD.php');
 
 if (empty($_SESSION['email']) || !isset($_POST['payer'])) {
     header('Location: historiqueCommandes.php');

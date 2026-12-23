@@ -1581,6 +1581,297 @@ function BD_photos_lot($conn, $idLot) {
 }
 
 /**
+ * Met l'arbre des catégories à plat, dans l'ordre d'affichage, avec le niveau de chacune
+ * @author Ewen
+ */
+function aplatir_categories($arbre, $niveau = 1) {
+    $liste = [];
+    foreach ($arbre as $categorie) {
+        $categorie['niveau'] = $niveau;
+        $liste[] = $categorie;
+        foreach (aplatir_categories($categorie['enfants'], $niveau + 1) as $enfant) {
+            $liste[] = $enfant;
+        }
+    }
+    return $liste;
+}
+
+/**
+ * Renvoie true si une autre catégorie du même parent porte déjà ce nom
+ * @author Ewen
+ */
+function BD_nom_categorie_existe($conn, $nom, $idParent, $idCategorie) {
+    // <=> compare aussi les parents NULL (catégories principales)
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM Categorie
+                            WHERE nom_categorie = ? AND id_categorie_parent <=> ? AND id_categorie <> ?");
+    $stmt->execute([$nom, $idParent, $idCategorie]);
+    return $stmt->fetchColumn() > 0;
+}
+
+/**
+ * Ajoute une catégorie dans la base de données.
+ * Si $idParent vaut null, c'est une catégorie principale, sinon une sous-catégorie de ce parent.
+ * @author Ewen
+ */
+function BD_ajouter_categorie($conn, $nom, $idParent) {
+    $stmt = $conn->prepare("INSERT INTO Categorie (nom_categorie, id_categorie_parent) VALUES (?, ?)");
+    $stmt->execute([$nom, $idParent]);
+}
+
+/**
+ * Change le nom et le parent d'une catégorie.
+ * Ses sous-catégories restent rattachées à elle, elles se déplacent donc avec.
+ * @author Ewen
+ */
+function BD_modifier_categorie($conn, $idCategorie, $nom, $idParent) {
+    $stmt = $conn->prepare("UPDATE Categorie SET nom_categorie = ?, id_categorie_parent = ? WHERE id_categorie = ?");
+    $stmt->execute([$nom, $idParent, $idCategorie]);
+}
+
+/**
+ * Renvoie true si des produits ou des lots sont rangés dans la catégorie
+ * @author Ewen
+ */
+function BD_categorie_a_des_produits($conn, $idCategorie) {
+    $stmt = $conn->prepare("SELECT (SELECT COUNT(*) FROM Categorie_Produit WHERE id_categorie = ?)
+                                 + (SELECT COUNT(*) FROM Categorie_Lot WHERE id_categorie = ?)");
+    $stmt->execute([$idCategorie, $idCategorie]);
+    return $stmt->fetchColumn() > 0;
+}
+
+/**
+ * Supprime une catégorie de la base de données.
+ * Il faut vérifier avant qu'elle n'a ni sous-catégorie, ni produit, ni lot.
+ * @author Ewen
+ */
+function BD_supprimer_categorie($conn, $idCategorie) {
+    $stmt = $conn->prepare("DELETE FROM Categorie WHERE id_categorie = ?");
+    $stmt->execute([$idCategorie]);
+}
+
+/**
+ * Renvoie les lots rattachés à une catégorie ou à ses sous-catégories (jusqu'à 4 niveaux)
+ * Le champ est_lot permet au catalogue de renvoyer vers la fiche d'un lot
+ * @author Ewen
+ */
+function BD_lots_par_categorie($conn, $idCategorie) {
+    $stmt = $conn->prepare("SELECT lp.id_article AS id_type_produit,
+                                lp.nom_lot AS nom_produit,
+                                lp.description AS description_generale,
+                                '' AS type_peau_cheveux,
+                                lp.prix_vente AS prix_initial,
+                                COALESCE(lp.prix_solde, lp.prix_vente) AS prix_min,
+                                IF(lp.prix_solde IS NOT NULL, ROUND((1 - lp.prix_solde / lp.prix_vente) * 100), 0) AS solde_max,
+                                MAX(p.chemin_photo) AS chemin_photo,
+                                MAX(p.alt_photo) AS alt_photo,
+                                1 AS est_lot
+                            FROM Lot_Produits lp
+                            JOIN Categorie_Lot cl ON lp.id_article = cl.id_lot
+                            JOIN Categorie c1 ON cl.id_categorie = c1.id_categorie
+                            LEFT JOIN Categorie c2 ON c1.id_categorie_parent = c2.id_categorie
+                            LEFT JOIN Categorie c3 ON c2.id_categorie_parent = c3.id_categorie
+                            LEFT JOIN Categorie c4 ON c3.id_categorie_parent = c4.id_categorie
+                            LEFT JOIN Photos p ON lp.id_article = p.id_lot AND p.photo_principale = TRUE
+                            WHERE ? IN (c1.id_categorie, c2.id_categorie, c3.id_categorie, c4.id_categorie)
+                            GROUP BY lp.id_article
+                            ORDER BY lp.nom_lot
+    ");
+    $stmt->execute([$idCategorie]);
+
+    return $stmt->fetchAll();
+}
+
+/**
+ * Renvoie un produit avec le nom de sa catégorie, ou false s'il n'existe pas
+ * @author Malan
+ */
+function BD_fiche_produit($conn, $idProduit) {
+    $stmt = $conn->prepare("SELECT tp.*, c.nom_categorie
+                            FROM Type_Produit tp
+                            LEFT JOIN Categorie_Produit cp ON cp.id_type_produit = tp.id_type_produit
+                            LEFT JOIN Categorie c ON c.id_categorie = cp.id_categorie
+                            WHERE tp.id_type_produit = ?");
+    $stmt->execute([$idProduit]);
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Renvoie le badge d'un produit (Nouveautés, Soldes...), ou false s'il n'en a pas
+ * @author Malan
+ */
+function BD_badge_produit($conn, $idProduit) {
+    $stmt = $conn->prepare("SELECT r.nom_regroupement
+                            FROM Regroupement r
+                            INNER JOIN Produit_Regroupement pr ON pr.id_regroupement = r.id_regroupement
+                            WHERE pr.id_type_produit = ?");
+    $stmt->execute([$idProduit]);
+    return $stmt->fetchColumn();
+}
+
+/**
+ * Renvoie le nombre d'avis (nb) et la note moyenne (moyenne) d'un produit, sans les avis masqués
+ * @author Malan
+ */
+function BD_note_produit($conn, $idProduit) {
+    $stmt = $conn->prepare("SELECT COUNT(*) AS nb, AVG(note) AS moyenne
+                            FROM Avis
+                            WHERE id_type_produit = ? AND masque = FALSE");
+    $stmt->execute([$idProduit]);
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Renvoie les avis d'un produit, du plus récent au plus ancien, sans les avis masqués
+ * @author Malan
+ */
+function BD_avis_produit($conn, $idProduit) {
+    $stmt = $conn->prepare("SELECT a.*, c.prenom
+                            FROM Avis a
+                            INNER JOIN Client c ON c.id_client = a.id_client
+                            WHERE a.id_type_produit = ? AND a.masque = FALSE
+                            ORDER BY a.date_avis DESC, a.id_avis DESC");
+    $stmt->execute([$idProduit]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Renvoie les photos déposées par les clients sur un produit, sauf celles des avis masqués
+ * @author Malan
+ */
+function BD_photos_avis_produit($conn, $idProduit) {
+    $stmt = $conn->prepare("SELECT p.id_avis, p.chemin_photo, p.alt_photo
+                            FROM Photos p
+                            INNER JOIN Avis a ON a.id_avis = p.id_avis
+                            WHERE a.id_type_produit = ? AND a.masque = FALSE
+                            ORDER BY a.date_avis DESC, a.id_avis DESC, p.id_photo");
+    $stmt->execute([$idProduit]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Renvoie un lot avec sa photo, ou false s'il n'existe pas
+ * @author Malan
+ */
+function BD_fiche_lot($conn, $idLot) {
+    $stmt = $conn->prepare("SELECT l.*, p.chemin_photo, p.alt_photo
+                            FROM Lot_Produits l
+                            LEFT JOIN Photos p ON p.id_lot = l.id_article
+                            WHERE l.id_article = ?
+                            ORDER BY p.photo_principale DESC");
+    $stmt->execute([$idLot]);
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Renvoie les produits d'un lot, avec leur quantité dans le lot, leur stock et leur photo
+ * @author Malan
+ */
+function BD_produits_du_lot($conn, $idLot) {
+    $stmt = $conn->prepare("SELECT cl.quantite AS quantite_lot, v.nom_variante, v.contenance_taille, v.quantite AS stock,
+                                tp.nom_produit, tp.description_generale, tp.aspects_techniques, p.chemin_photo, p.alt_photo
+                            FROM Composition_Lot cl
+                            INNER JOIN Variante_Produit v ON v.id_article = cl.id_variante
+                            INNER JOIN Type_Produit tp ON tp.id_type_produit = v.id_type_produit
+                            LEFT JOIN Photos p ON p.id_variante = v.id_article AND p.photo_principale = TRUE
+                            WHERE cl.id_lot = ?
+                            ORDER BY tp.nom_produit");
+    $stmt->execute([$idLot]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Renvoie le badge d'un lot (Nouveautés, Soldes...), ou false s'il n'en a pas
+ * @author Malan
+ */
+function BD_badge_lot($conn, $idLot) {
+    $stmt = $conn->prepare("SELECT r.nom_regroupement
+                            FROM Regroupement r
+                            INNER JOIN Lot_Regroupement lr ON lr.id_regroupement = r.id_regroupement
+                            WHERE lr.id_lot = ?");
+    $stmt->execute([$idLot]);
+    return $stmt->fetchColumn();
+}
+
+/**
+ * Renvoie les lots présents dans le panier, avec les mêmes colonnes que les variantes
+ * $ids contient les identifiants des articles du panier
+ * @author Malan
+ */
+function BD_lots_panier($conn, $ids) {
+    if (empty($ids)) {
+        return [];
+    }
+    $marques = implode(',', array_fill(0, count($ids), '?'));
+    $stmt = $conn->prepare("SELECT id_article, nom_lot AS nom_produit, 'Lot' AS nom_variante,
+                                   prix_vente AS prix_initial,
+                                   COALESCE(prix_solde, prix_vente) AS prix,
+                                   ROUND((1 - COALESCE(prix_solde, prix_vente) / prix_vente) * 100) AS pourcentage_solde
+                            FROM Lot_Produits
+                            WHERE id_article IN (" . $marques . ")");
+    $stmt->execute(array_values($ids));
+    $lots = $stmt->fetchAll();
+    foreach ($lots as $i => $lot) {
+        $lots[$i]['stock'] = BD_stock_article($conn, $lot['id_article']);
+    }
+    return $lots;
+}
+
+/**
+ * Renvoie la commande si elle appartient au client et si elle est livrée, sinon false
+ * @author Malan
+ */
+function BD_commande_livree($conn, $idCommande, $email) {
+    $stmt = $conn->prepare("SELECT c.id_commande
+                            FROM Commande c
+                            INNER JOIN Client cl ON cl.id_client = c.id_client
+                            WHERE c.id_commande = ? AND cl.email = ? AND c.statut_commande = 'livrée'");
+    $stmt->execute([$idCommande, $email]);
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Renvoie les produits d'une commande (achetés seuls ou dans un lot) qui n'ont pas encore d'avis
+ * @author Malan
+ */
+function BD_produits_a_noter($conn, $idCommande) {
+    $stmt = $conn->prepare("SELECT DISTINCT tp.id_type_produit, tp.nom_produit
+                            FROM Ligne_Commande lc
+                            LEFT JOIN Composition_Lot co ON co.id_lot = lc.id_article
+                            INNER JOIN Variante_Produit v ON v.id_article = lc.id_article OR v.id_article = co.id_variante
+                            INNER JOIN Type_Produit tp ON tp.id_type_produit = v.id_type_produit
+                            WHERE lc.id_commande = ?
+                              AND tp.id_type_produit NOT IN (SELECT id_type_produit FROM Avis WHERE id_commande = ?)
+                            ORDER BY tp.nom_produit");
+    $stmt->execute([$idCommande, $idCommande]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Ajoute un avis et renvoie son identifiant
+ * Le trigger trg_verif_avis refuse l'avis si la commande n'est pas livrée
+ * @author Malan
+ */
+function BD_ajouter_avis($conn, $titre, $commentaire, $note, $idClient, $idProduit, $idCommande) {
+    // Le titre est facultatif
+    if ($titre === '') {
+        $titre = null;
+    }
+    $stmt = $conn->prepare("INSERT INTO Avis (titre, description, note, id_client, id_type_produit, id_commande)
+                            VALUES (?, ?, ?, ?, ?, ?)");
+    $stmt->execute([$titre, $commentaire, $note, $idClient, $idProduit, $idCommande]);
+    return $conn->lastInsertId();
+}
+
+/**
+ * Ajoute une photo à un avis
+ * @author Malan
+ */
+function BD_ajouter_photo_avis($conn, $idAvis, $chemin) {
+    $stmt = $conn->prepare("INSERT INTO Photos (chemin_photo, alt_photo, id_avis) VALUES (?, ?, ?)");
+    $stmt->execute([$chemin, "Photo déposée par un client", $idAvis]);
+}
+
+/**
  * Renvoie une commande du client connecté, ou false si elle n'existe pas ou appartient à un autre client
  * @author Sacha
  */
@@ -1663,64 +1954,6 @@ function BD_variantes_panier($conn, $ids, $verrou = false) {
                             WHERE v.id_article IN (' . $marques . ')' . ($verrou ? ' FOR UPDATE' : ''));
     $stmt->execute(array_values($ids));
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
-}
-
-/**
- * Renvoie les lots présents dans le panier (une ligne par lot, au prix du lot), avec leur stock
- * 
- * Renvoie les lots rattachés à une catégorie ou à ses sous-catégories (jusqu'à 4 niveaux)
- * Le champ est_lot permet au catalogue de renvoyer vers la fiche d'un lot
- * @author Ewen
- * @author Sacha
- */
-function BD_lots_par_categorie($conn, $idCategorie) {
-    $stmt = $conn->prepare("SELECT lp.id_article AS id_type_produit,
-                                lp.nom_lot AS nom_produit,
-                                lp.description AS description_generale,
-                                '' AS type_peau_cheveux,
-                                lp.prix_vente AS prix_initial,
-                                COALESCE(lp.prix_solde, lp.prix_vente) AS prix_min,
-                                IF(lp.prix_solde IS NOT NULL, ROUND((1 - lp.prix_solde / lp.prix_vente) * 100), 0) AS solde_max,
-                                MAX(p.chemin_photo) AS chemin_photo,
-                                MAX(p.alt_photo) AS alt_photo,
-                                1 AS est_lot
-                            FROM Lot_Produits lp
-                            JOIN Categorie_Lot cl ON lp.id_article = cl.id_lot
-                            JOIN Categorie c1 ON cl.id_categorie = c1.id_categorie
-                            LEFT JOIN Categorie c2 ON c1.id_categorie_parent = c2.id_categorie
-                            LEFT JOIN Categorie c3 ON c2.id_categorie_parent = c3.id_categorie
-                            LEFT JOIN Categorie c4 ON c3.id_categorie_parent = c4.id_categorie
-                            LEFT JOIN Photos p ON lp.id_article = p.id_lot AND p.photo_principale = TRUE
-                            WHERE ? IN (c1.id_categorie, c2.id_categorie, c3.id_categorie, c4.id_categorie)
-                            GROUP BY lp.id_article
-                            ORDER BY lp.nom_lot
-    ");
-    $stmt->execute([$idCategorie]);
-
-    return $stmt->fetchAll();
-}
-
-/**
- * Renvoie un produit avec le nom de sa catégorie, ou false s'il n'existe pas
- * @author Malan
- */
-function BD_lots_panier($conn, $ids) {
-    if (empty($ids)) {
-        return [];
-    }
-    $marques = implode(',', array_fill(0, count($ids), '?'));
-    $stmt = $conn->prepare("SELECT id_article, nom_lot AS nom_produit, 'Lot' AS nom_variante,
-                                   prix_vente AS prix_initial,
-                                   COALESCE(prix_solde, prix_vente) AS prix,
-                                   ROUND((1 - COALESCE(prix_solde, prix_vente) / prix_vente) * 100) AS pourcentage_solde
-                            FROM Lot_Produits
-                            WHERE id_article IN (" . $marques . ")");
-    $stmt->execute(array_values($ids));
-    $lots = $stmt->fetchAll();
-    foreach ($lots as $i => $lot) {
-        $lots[$i]['stock'] = BD_stock_article($conn, $lot['id_article']);
-    }
-    return $lots;
 }
 
 /**
@@ -1846,5 +2079,4 @@ function BD_enregistrer_reglement($conn, $idCommande, $methode) : bool {
         return false;
     }
 }
-
 ?>
