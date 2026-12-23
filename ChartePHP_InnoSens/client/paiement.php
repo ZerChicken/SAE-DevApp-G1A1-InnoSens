@@ -16,15 +16,7 @@ if ($idCommande <= 0) {
     exit();
 }
 
-$reqCmd = $conn->prepare("SELECT c.id_commande, c.date_commande, c.statut_commande, c.montant_total, c.frais_livraison
-                          FROM Commande c
-                          JOIN Client cl ON cl.id_client = c.id_client
-                          WHERE c.id_commande = :id_commande AND cl.email = :email");
-$reqCmd->execute([
-    ':id_commande' => $idCommande,
-    ':email'       => $_SESSION['email']
-]);
-$commande = $reqCmd->fetch(PDO::FETCH_ASSOC);
+$commande = BD_commande_client($conn, $idCommande, $_SESSION['email']);
 
 if (!$commande) {
     header('Location: historiqueCommandes.php');

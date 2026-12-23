@@ -1560,4 +1560,236 @@ function BD_photos_lot($conn, $idLot) {
     return $stmt->fetchAll();
 }
 
+/**
+ * Renvoie une commande du client connecté, ou false si elle n'existe pas ou appartient à un autre client
+ * @author Sacha
+ */
+function BD_commande_client($conn, $idCommande, $email) {
+    $stmt = $conn->prepare('SELECT c.id_commande, c.date_commande, c.statut_commande, c.frais_livraison,
+                                   c.montant_total, c.id_adresse_livraison, c.id_adresse_facturation
+                            FROM Commande c
+                            JOIN Client cl ON cl.id_client = c.id_client
+                            WHERE c.id_commande = :id AND cl.email = :email');
+    $stmt->execute([':id' => $idCommande, ':email' => $email]);
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Renvoie toutes les commandes du client connecté, de la plus récente à la plus ancienne
+ * @author Sacha
+ */
+function BD_commandes_client($conn, $email) {
+    $stmt = $conn->prepare('SELECT c.id_commande, c.date_commande, c.statut_commande,
+                                   c.frais_livraison, c.montant_total
+                            FROM Commande c
+                            JOIN Client cl ON cl.id_client = c.id_client
+                            WHERE cl.email = :email
+                            ORDER BY c.date_commande DESC');
+    $stmt->execute([':email' => $email]);
+    return $stmt->fetchAll();
+}
+
+/**
+ * Renvoie les lignes (produit, quantité, prix) d'une commande
+ * @author Sacha
+ */
+function BD_lignes_commande($conn, $idCommande) {
+    $stmt = $conn->prepare('SELECT lc.quantite_commandee, lc.prix_unitaire, tp.nom_produit, v.nom_variante
+                            FROM Ligne_Commande lc
+                            JOIN Variante_Produit v ON v.id_article = lc.id_article
+                            JOIN Type_Produit tp ON tp.id_type_produit = v.id_type_produit
+                            WHERE lc.id_commande = :id');
+    $stmt->execute([':id' => $idCommande]);
+    return $stmt->fetchAll();
+}
+
+/**
+ * Renvoie une adresse (sans vérifier le carnet du client : une commande
+ * garde son adresse même si le client l'a retirée de son carnet)
+ * @author Sacha
+ */
+function BD_adresse($conn, $idAdresse) {
+    $stmt = $conn->prepare('SELECT rue, complement, code_postal, ville, pays FROM Adresse WHERE id_adresse = :id');
+    $stmt->execute([':id' => $idAdresse]);
+    return $stmt->fetch();
+}
+
+/**
+ * Renvoie true si le client a au moins une commande impayée
+ * @author Sacha
+ */
+function BD_a_impaye($conn, $idClient) : bool {
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM Commande WHERE id_client = :id AND statut_commande = 'impaye'");
+    $stmt->execute([':id' => $idClient]);
+    return (int) $stmt->fetchColumn() > 0;
+}
+
+/**
+ * Renvoie les variantes présentes dans le panier, avec stock et prix soldé
+ * Si $verrou vaut true, les lignes sont verrouillées (FOR UPDATE) : à utiliser dans une transaction
+ * @author Sacha
+ */
+function BD_variantes_panier($conn, $ids, $verrou = false) {
+    if (empty($ids)) {
+        return [];
+    }
+    $marques = implode(',', array_fill(0, count($ids), '?'));
+    $stmt = $conn->prepare('SELECT v.id_article, v.quantite * tp.actif AS stock, v.nom_variante,
+                                   v.prix_initial, v.pourcentage_solde,
+                                   ROUND(v.prix_initial * (1 - v.pourcentage_solde / 100), 2) AS prix,
+                                   tp.nom_produit
+                            FROM Variante_Produit v
+                            JOIN Type_Produit tp ON tp.id_type_produit = v.id_type_produit
+                            WHERE v.id_article IN (' . $marques . ')' . ($verrou ? ' FOR UPDATE' : ''));
+    $stmt->execute(array_values($ids));
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Renvoie les lots présents dans le panier (une ligne par lot, au prix du lot), avec leur stock
+ * @author Sacha
+ */
+function BD_lots_panier($conn, $ids) {
+    if (empty($ids)) {
+        return [];
+    }
+    $marques = implode(',', array_fill(0, count($ids), '?'));
+    $stmt = $conn->prepare("SELECT id_article, nom_lot AS nom_produit, 'Lot' AS nom_variante,
+                                   prix_vente AS prix_initial,
+                                   COALESCE(prix_solde, prix_vente) AS prix,
+                                   ROUND((1 - COALESCE(prix_solde, prix_vente) / prix_vente) * 100) AS pourcentage_solde
+                            FROM Lot_Produits
+                            WHERE id_article IN (" . $marques . ")");
+    $stmt->execute(array_values($ids));
+    $lots = $stmt->fetchAll();
+    foreach ($lots as $i => $lot) {
+        $lots[$i]['stock'] = BD_stock_article($conn, $lot['id_article']);
+    }
+    return $lots;
+}
+
+/**
+ * Crée la commande (statut « devis ») et ses lignes, dans une transaction.
+ * Renvoie l'identifiant de la commande.
+ * En cas de problème (impayé, adresse invalide, stock insuffisant...), annule tout et lance une Exception
+ * dont le message peut être affiché au client.
+ * @author Sacha
+ */
+function BD_creer_commande($conn, $email, $panier, $idLivraison, $idFacturation) {
+    $ids = array_values(array_filter(array_map('intval', array_keys($panier)), function ($id) { return $id > 0; }));
+    if (empty($ids)) {
+        throw new Exception("Aucun article valide dans le panier.");
+    }
+
+    try {
+        $conn->beginTransaction();
+
+        $idClient = (int) BD_id_client($conn, $email);
+        if ($idClient <= 0) {
+            throw new Exception("Compte client introuvable.");
+        }
+        if (BD_a_impaye($conn, $idClient)) {
+            throw new Exception("Commande refusée : vous avez un ou plusieurs impayés en cours.");
+        }
+        if (!BD_adresse_appartient_au_client($conn, $idLivraison, $idClient)) {
+            throw new Exception("Adresse de livraison invalide.");
+        }
+        if (!BD_adresse_appartient_au_client($conn, $idFacturation, $idClient)) {
+            throw new Exception("Adresse de facturation invalide.");
+        }
+
+        // variantes verrouillées + créations validées du client
+        $articles = array_merge(BD_variantes_panier($conn, $ids, true), BD_creations_panier($conn, $ids, $email));
+        if (empty($articles)) {
+            throw new Exception("Aucun article valide dans le panier.");
+        }
+
+        $total = 0.0;
+        $lignes = [];
+        foreach ($articles as $row) {
+            $idArt = (int) $row['id_article'];
+            $qte = (int) ($panier[$idArt] ?? 0);
+            if ($qte <= 0) {
+                continue;
+            }
+            if ((int) $row['stock'] < $qte) {
+                throw new Exception("Stock insuffisant pour l'article #" . $idArt . " (disponible : " . (int) $row['stock'] . ").");
+            }
+            $total += (float) $row['prix'] * $qte;
+            $lignes[] = ['id_article' => $idArt, 'quantite' => $qte, 'prix_unitaire' => (float) $row['prix']];
+        }
+        if (empty($lignes)) {
+            throw new Exception("Votre panier ne contient aucune quantité valide.");
+        }
+
+        $stmt = $conn->prepare("INSERT INTO Commande (id_client, date_commande, statut_commande, montant_total, id_adresse_livraison, id_adresse_facturation)
+                                VALUES (:client, NOW(), 'devis', :total, :livraison, :facturation)");
+        $stmt->execute([
+            ':client'      => $idClient,
+            ':total'       => round($total, 2),
+            ':livraison'   => $idLivraison,
+            ':facturation' => $idFacturation
+        ]);
+        $idCommande = (int) $conn->lastInsertId();
+
+        $stmt = $conn->prepare('INSERT INTO Ligne_Commande (id_commande, id_article, quantite_commandee, prix_unitaire)
+                                VALUES (:id_commande, :id_article, :quantite, :prix_unitaire)');
+        foreach ($lignes as $l) {
+            $stmt->execute([
+                ':id_commande'   => $idCommande,
+                ':id_article'    => $l['id_article'],
+                ':quantite'      => $l['quantite'],
+                ':prix_unitaire' => $l['prix_unitaire']
+            ]);
+        }
+
+        $conn->commit();
+        return $idCommande;
+    } catch (Exception $e) {
+        if ($conn->inTransaction()) {
+            $conn->rollBack();
+        }
+        throw $e;   // la page affiche le message
+    }
+}
+
+/**
+ * Enregistre un règlement. CB et PayPal sont validés tout de suite (la commande passe à « réglée »),
+ * le virement reste « en attente ». Renvoie true si tout s'est bien passé, false sinon (rien n'est enregistré)
+ * @author Sacha
+ */
+function BD_enregistrer_reglement($conn, $idCommande, $methode) : bool {
+    try {
+        $estImmediat = ($methode === 'CB' || $methode === 'PayPal');
+        $etat = $estImmediat ? 'validé' : 'en attente';
+        $reference = $estImmediat ? ('TRX-' . strtoupper(bin2hex(random_bytes(5)))) : null;
+        $dateReglement = $estImmediat ? date('Y-m-d H:i:s') : null;
+
+        $conn->beginTransaction();
+
+        $stmt = $conn->prepare("INSERT INTO Reglement (etat, methode, reference_transaction, date_reglement, id_commande)
+                                VALUES (:etat, :methode, :ref, :date_reg, :id_commande)");
+        $stmt->execute([
+            ':etat'        => $etat,
+            ':methode'     => $methode,
+            ':ref'         => $reference,
+            ':date_reg'    => $dateReglement,
+            ':id_commande' => $idCommande
+        ]);
+
+        if ($estImmediat) {
+            $stmt = $conn->prepare("UPDATE Commande SET statut_commande = 'réglée' WHERE id_commande = :id");
+            $stmt->execute([':id' => $idCommande]);
+        }
+
+        $conn->commit();
+        return true;
+    } catch (Exception $e) {
+        if ($conn->inTransaction()) {
+            $conn->rollBack();
+        }
+        return false;
+    }
+}
+
 ?>

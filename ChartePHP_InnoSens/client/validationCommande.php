@@ -8,32 +8,15 @@ if (empty($_SESSION['panier'])) {
     exit();
 }
 
-$reqClient = $conn->prepare('SELECT id_client FROM Client WHERE email = :email');
-$reqClient->execute([':email' => $_SESSION['email']]);
-$idClient = $reqClient->fetchColumn();
+$idClient = BD_id_client($conn, $_SESSION['email']);
 
 // US24
-$reqImpaye = $conn->prepare("SELECT COUNT(*) FROM Commande WHERE id_client = :id_client AND statut_commande = 'impaye'");
-$reqImpaye->execute([':id_client' => $idClient]);
-$aImpaye = ((int) $reqImpaye->fetchColumn()) > 0;
+$aImpaye = BD_a_impaye($conn, $idClient);
 
-$reqAdr = $conn->prepare('SELECT a.id_adresse, a.rue, a.complement, a.code_postal, a.ville, a.pays
-                          FROM Adresse a
-                          JOIN Client_Adresse ca ON ca.id_adresse = a.id_adresse
-                          WHERE ca.id_client = :id
-                          ORDER BY a.id_adresse');
-$reqAdr->execute([':id' => $idClient]);
-$adresses = $reqAdr->fetchAll();
+$adresses = BD_adresses_client($conn, $_SESSION['email']);
 
 $ids = array_map('intval', array_keys($_SESSION['panier']));
-$marques = implode(',', array_fill(0, count($ids), '?'));
-$reqArt = $conn->prepare('SELECT v.id_article, v.quantite * tp.actif AS stock, tp.nom_produit, v.nom_variante,
-                                 ROUND(v.prix_initial * (1 - v.pourcentage_solde / 100), 2) AS prix
-                          FROM Variante_Produit v
-                          JOIN Type_Produit tp ON tp.id_type_produit = v.id_type_produit
-                          WHERE v.id_article IN (' . $marques . ')');
-$reqArt->execute($ids);
-$articles = array_merge($reqArt->fetchAll(), BD_creations_panier($conn, $ids, $_SESSION['email']));
+$articles = array_merge(BD_variantes_panier($conn, $ids), BD_creations_panier($conn, $ids, $_SESSION['email']));
 
 if (empty($articles)) {
     header('Location: ../visiteur/panier.php');

@@ -2,34 +2,21 @@
 require_once(__DIR__ . '/../include/verifConnexion.php');
 require_once(__DIR__ . '/../include/connectBd.php');
 
-$idCommande = (int) ($_GET['id_commande'] ?? 0);
+$idCommande = 0;
+if (isset($_GET['id_commande'])) {
+    $idCommande = (int) $_GET['id_commande'];
+}
 
-$req = $conn->prepare('SELECT c.id_commande, c.date_commande, c.statut_commande, c.frais_livraison,
-                              c.montant_total, c.id_adresse_livraison, c.id_adresse_facturation
-                       FROM Commande c
-                       JOIN Client cl ON cl.id_client = c.id_client
-                       WHERE c.id_commande = :id AND cl.email = :email');
-$req->execute([':id' => $idCommande, ':email' => $_SESSION['email']]);
-$cmd = $req->fetch();
+$cmd = BD_commande_client($conn, $idCommande, $_SESSION['email']);
 
 if (!$cmd) {
     header('Location: historiqueCommandes.php');
     exit();
 }
 
-$reqAdr = $conn->prepare('SELECT rue, complement, code_postal, ville, pays FROM Adresse WHERE id_adresse = :id');
-$reqAdr->execute([':id' => $cmd['id_adresse_livraison']]);
-$adrLivraison = $reqAdr->fetch();
-$reqAdr->execute([':id' => $cmd['id_adresse_facturation']]);
-$adrFacturation = $reqAdr->fetch();
-
-$reqLignes = $conn->prepare('SELECT lc.quantite_commandee, lc.prix_unitaire, tp.nom_produit, v.nom_variante
-                             FROM Ligne_Commande lc
-                             JOIN Variante_Produit v ON v.id_article = lc.id_article
-                             JOIN Type_Produit tp ON tp.id_type_produit = v.id_type_produit
-                             WHERE lc.id_commande = :id');
-$reqLignes->execute([':id' => $idCommande]);
-$lignes = $reqLignes->fetchAll();
+$adrLivraison = BD_adresse($conn, $cmd['id_adresse_livraison']);
+$adrFacturation = BD_adresse($conn, $cmd['id_adresse_facturation']);
+$lignes = BD_lignes_commande($conn, $idCommande);
 
 require_once(__DIR__ . '/../include/head.php');
 require_once(__DIR__ . '/../include/header.php');

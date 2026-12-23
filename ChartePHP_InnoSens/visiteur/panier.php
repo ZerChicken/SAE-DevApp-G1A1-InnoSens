@@ -56,33 +56,13 @@ $stockOk = true;
 
 if (!empty($_SESSION['panier'])) {
     $ids = array_map('intval', array_keys($_SESSION['panier']));
-    $marques = implode(',', array_fill(0, count($ids), '?'));
+    $ids = array_map('intval', array_keys($_SESSION['panier']));
 
-    $reqArt = $conn->prepare('SELECT v.id_article, v.quantite * tp.actif AS stock, v.nom_variante,
-                                   v.prix_initial, v.pourcentage_solde,
-                                   ROUND(v.prix_initial * (1 - v.pourcentage_solde / 100), 2) AS prix,
-                                   tp.nom_produit
-                            FROM Variante_Produit v
-                            JOIN Type_Produit tp ON tp.id_type_produit = v.id_type_produit
-                            WHERE v.id_article IN (' . $marques . ')');
-    $reqArt->execute($ids);
-    $lignesDb = $reqArt->fetchAll();
-
-    // Les lots du panier : une seule ligne par lot, au prix du lot
-    $reqLot = $conn->prepare("SELECT id_article, nom_lot AS nom_produit, 'Lot' AS nom_variante,
-                                     prix_vente AS prix_initial,
-                                     COALESCE(prix_solde, prix_vente) AS prix,
-                                     ROUND((1 - COALESCE(prix_solde, prix_vente) / prix_vente) * 100) AS pourcentage_solde
-                              FROM Lot_Produits
-                              WHERE id_article IN (" . $marques . ")");
-    $reqLot->execute($ids);
-    foreach ($reqLot->fetchAll() as $lot) {
-        $lot['stock'] = BD_stock_article($conn, $lot['id_article']);
-        $lignesDb[] = $lot;
-    }
-
-    // Les créations validées du client connecté
-    $lignesDb = array_merge($lignesDb, BD_creations_panier($conn, $ids, $_SESSION['email'] ?? ''));
+    $lignesDb = array_merge(
+        BD_variantes_panier($conn, $ids),
+        BD_lots_panier($conn, $ids),
+        BD_creations_panier($conn, $ids, $_SESSION['email'] ?? '')
+    );
 
     foreach ($lignesDb as $row) {
         $idArt = (int) $row['id_article'];

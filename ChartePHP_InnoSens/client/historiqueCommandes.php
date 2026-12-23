@@ -2,21 +2,7 @@
 require_once(__DIR__ . '/../include/verifConnexion.php');
 require_once(__DIR__ . '/../include/connectBd.php');
 
-$req = $conn->prepare('SELECT c.id_commande, c.date_commande, c.statut_commande,
-                              c.frais_livraison, c.montant_total
-                       FROM Commande c
-                       JOIN Client cl ON cl.id_client = c.id_client
-                       WHERE cl.email = :email
-                       ORDER BY c.date_commande DESC');
-$req->execute([':email' => $_SESSION['email']]);
-$commandes = $req->fetchAll();
-
-$reqProduit = $conn->prepare('SELECT lc.quantite_commandee, lc.prix_unitaire,
-                                    tp.nom_produit, v.nom_variante
-                             FROM Ligne_Commande lc
-                             JOIN Variante_Produit v ON v.id_article = lc.id_article
-                             JOIN Type_Produit tp ON tp.id_type_produit = v.id_type_produit
-                             WHERE lc.id_commande = :id');
+$commandes = BD_commandes_client($conn, $_SESSION['email']);
 
 require_once(__DIR__ . '/../include/head.php');
 require_once(__DIR__ . '/../include/header.php');
@@ -30,8 +16,7 @@ require_once(__DIR__ . '/../include/header.php');
         <?php if (empty($commandes)) { ?>
             <p>Vous n'avez pas encore passé de commande.</p>
         <?php } else { foreach ($commandes as $cmd) {
-            $reqProduit->execute([':id' => $cmd['id_commande']]);
-            $lignes = $reqProduit->fetchAll();
+            $lignes = BD_lignes_commande($conn, $cmd['id_commande']);
         ?>
             <div class="card rounded-0 mb-4">
                 <div class="card-header d-flex justify-content-between">
