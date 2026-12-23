@@ -149,11 +149,27 @@ Le stock baisse automatiquement à chaque commande : il n'y a rien à faire dans
 
 == Gérer les catégories
 
-[NOTE]
-.Fonctionnalité prévue (sprint 3) - à compléter par le développeur de la page
-====
-À compléter : créer, renommer et supprimer une catégorie, créer une sous-catégorie, ranger un produit dans une catégorie.
-====
+Depuis le tableau de bord, cliquez sur *Gérer les catégories*. La liste montre les catégories avec leur niveau ; les changements apparaissent aussitôt dans le menu du site.
+
+=== Créer une catégorie ou une sous-catégorie
+
+. Saisissez le nom.
+. Choisissez la catégorie parente, ou laissez *Aucune* pour une catégorie principale.
+. Cliquez sur *Enregistrer*.
+
+Deux catégories d'un même parent ne peuvent pas porter le même nom.
+
+=== Renommer ou déplacer une catégorie
+
+Cliquez sur *Modifier*, changez le nom ou la catégorie parente, puis enregistrez. Une catégorie se déplace avec ses sous-catégories ; elle ne peut pas être placée sous l'une d'elles.
+
+=== Supprimer une catégorie
+
+Cliquez sur *Supprimer* puis confirmez. Une catégorie qui contient des produits, des lots ou des sous-catégories ne peut pas être supprimée.
+
+=== Ranger un produit dans une catégorie
+
+La catégorie d'un produit se choisit dans le formulaire du produit (*Gérer les produits*).
 
 Le catalogue accepte au maximum 4 niveaux de catégories (par exemple Soins > Visage > Crèmes > Crèmes de nuit).
 

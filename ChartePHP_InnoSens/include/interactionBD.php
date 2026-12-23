@@ -1469,7 +1469,10 @@ function BD_lots_admin($conn) {
     return $stmt->fetchAll();
 }
 
-/** @author Ewen */
+/**
+ * Renvoie le nom, le prix et le prix soldé d'un lot, ou false s'il n'existe pas.
+ * @author Ewen
+ */
 function BD_lot($conn, $idLot) {
     $stmt = $conn->prepare("SELECT nom_lot, prix_vente, prix_solde FROM Lot_Produits WHERE id_article = ?");
     $stmt->execute([$idLot]);
@@ -1498,7 +1501,11 @@ function BD_variantes_pour_lot($conn) {
     return $stmt->fetchAll();
 }
 
-/** @author Ewen */
+/**
+ * Renvoie true si un autre lot porte déjà ce nom.
+ * Avec $idLot = 0 (nouveau lot), tous les lots existants sont comparés.
+ * @author Ewen
+ */
 function BD_nom_lot_existe($conn, $nom, $idLot) {
     $stmt = $conn->prepare("SELECT COUNT(*) FROM Lot_Produits WHERE nom_lot = ? AND id_article <> ?");
     $stmt->execute([$nom, $idLot]);
@@ -1530,7 +1537,11 @@ function BD_enregistrer_lot($conn, $idLot, $nom, $prix, $prixSolde, $composition
     $conn->commit();
 }
 
-/** @author Ewen */
+/**
+ * Renvoie true si le lot apparaît dans au moins une commande.
+ * Sert à empêcher la suppression d'un lot déjà commandé.
+ * @author Ewen
+ */
 function BD_lot_commande($conn, $idLot) {
     $stmt = $conn->prepare("SELECT COUNT(*) FROM Ligne_Commande WHERE id_article = ?");
     $stmt->execute([$idLot]);
@@ -1553,11 +1564,84 @@ function BD_supprimer_lot($conn, $idLot) {
     $conn->commit();
 }
 
-/** @author Ewen */
+/**
+ * Renvoie les chemins des photos d'un lot,
+ * pour pouvoir supprimer les fichiers en même temps que le lot.
+ * @author Ewen
+ */
 function BD_photos_lot($conn, $idLot) {
     $stmt = $conn->prepare("SELECT chemin_photo FROM Photos WHERE id_lot = ?");
     $stmt->execute([$idLot]);
     return $stmt->fetchAll();
+}
+
+/**
+ * Met l'arbre des catégories à plat, dans l'ordre d'affichage, avec le niveau de chacune
+ * @author Ewen
+ */
+function aplatir_categories($arbre, $niveau = 1) {
+    $liste = [];
+    foreach ($arbre as $categorie) {
+        $categorie['niveau'] = $niveau;
+        $liste[] = $categorie;
+        foreach (aplatir_categories($categorie['enfants'], $niveau + 1) as $enfant) {
+            $liste[] = $enfant;
+        }
+    }
+    return $liste;
+}
+
+/**
+ * Renvoie true si une autre catégorie du même parent porte déjà ce nom
+ * @author Ewen
+ */
+function BD_nom_categorie_existe($conn, $nom, $idParent, $idCategorie) {
+    // <=> compare aussi les parents NULL (catégories principales)
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM Categorie
+                            WHERE nom_categorie = ? AND id_categorie_parent <=> ? AND id_categorie <> ?");
+    $stmt->execute([$nom, $idParent, $idCategorie]);
+    return $stmt->fetchColumn() > 0;
+}
+
+/**
+ * Ajoute une catégorie dans la base de données.
+ * Si $idParent vaut null, c'est une catégorie principale, sinon une sous-catégorie de ce parent.
+ * @author Ewen
+ */
+function BD_ajouter_categorie($conn, $nom, $idParent) {
+    $stmt = $conn->prepare("INSERT INTO Categorie (nom_categorie, id_categorie_parent) VALUES (?, ?)");
+    $stmt->execute([$nom, $idParent]);
+}
+
+/**
+ * Change le nom et le parent d'une catégorie.
+ * Ses sous-catégories restent rattachées à elle, elles se déplacent donc avec.
+ * @author Ewen
+ */
+function BD_modifier_categorie($conn, $idCategorie, $nom, $idParent) {
+    $stmt = $conn->prepare("UPDATE Categorie SET nom_categorie = ?, id_categorie_parent = ? WHERE id_categorie = ?");
+    $stmt->execute([$nom, $idParent, $idCategorie]);
+}
+
+/**
+ * Renvoie true si des produits ou des lots sont rangés dans la catégorie
+ * @author Ewen
+ */
+function BD_categorie_a_des_produits($conn, $idCategorie) {
+    $stmt = $conn->prepare("SELECT (SELECT COUNT(*) FROM Categorie_Produit WHERE id_categorie = ?)
+                                 + (SELECT COUNT(*) FROM Categorie_Lot WHERE id_categorie = ?)");
+    $stmt->execute([$idCategorie, $idCategorie]);
+    return $stmt->fetchColumn() > 0;
+}
+
+/**
+ * Supprime une catégorie de la base de données.
+ * Il faut vérifier avant qu'elle n'a ni sous-catégorie, ni produit, ni lot.
+ * @author Ewen
+ */
+function BD_supprimer_categorie($conn, $idCategorie) {
+    $stmt = $conn->prepare("DELETE FROM Categorie WHERE id_categorie = ?");
+    $stmt->execute([$idCategorie]);
 }
 
 ?>
