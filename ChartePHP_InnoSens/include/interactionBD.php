@@ -1905,11 +1905,15 @@ function BD_commandes_client($conn, $email) {
  * @author Sacha
  */
 function BD_lignes_commande($conn, $idCommande) {
-    $stmt = $conn->prepare('SELECT lc.quantite_commandee, lc.prix_unitaire, tp.nom_produit, v.nom_variante
+    $stmt = $conn->prepare("SELECT lc.quantite_commandee, lc.prix_unitaire,
+                                COALESCE(tp.nom_produit, lp.nom_lot, p.nom_creation) AS nom_produit,
+                                COALESCE(v.nom_variante, p.format_contenance, 'Lot') AS nom_variante
                             FROM Ligne_Commande lc
-                            JOIN Variante_Produit v ON v.id_article = lc.id_article
-                            JOIN Type_Produit tp ON tp.id_type_produit = v.id_type_produit
-                            WHERE lc.id_commande = :id');
+                            LEFT JOIN Variante_Produit v ON v.id_article = lc.id_article
+                            LEFT JOIN Type_Produit tp ON tp.id_type_produit = v.id_type_produit
+                            LEFT JOIN Lot_Produits lp ON lp.id_article = lc.id_article
+                            LEFT JOIN Personnalisation p ON p.id_article = lc.id_article
+                            WHERE lc.id_commande = :id");
     $stmt->execute([':id' => $idCommande]);
     return $stmt->fetchAll();
 }
@@ -1986,8 +1990,8 @@ function BD_creer_commande($conn, $email, $panier, $idLivraison, $idFacturation)
             throw new Exception("Adresse de facturation invalide.");
         }
 
-        // variantes verrouillées + créations validées du client
-        $articles = array_merge(BD_variantes_panier($conn, $ids, true), BD_creations_panier($conn, $ids, $email));
+        // variantes verrouillées + lots + créations validées du client
+        $articles = array_merge(BD_variantes_panier($conn, $ids, true), BD_lots_panier($conn, $ids), BD_creations_panier($conn, $ids, $email));
         if (empty($articles)) {
             throw new Exception("Aucun article valide dans le panier.");
         }

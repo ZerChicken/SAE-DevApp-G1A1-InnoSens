@@ -1469,14 +1469,6 @@ NA-04 à NA-06 ont été retirés en V3 : le lien "Nos parfums" et son menu Femm
 | OK
 |===
 
-[NOTE]
-====
-* CM-04 à CM-06 : dans `traitCommande.php`, les variables `$idLivraison`, `$idFacturation` et `$idClient` sont utilisées sans être définies, et la boucle d'insertion parcourt `$lignes` (vide) au lieu de `$lignesAInserer`. La redirection vers `confirmationCommande.php` ne transmet pas non plus l'identifiant de la commande. Ces tests risquent d'être KO.
-* CM-13 : `validationCommande.php` ne lit que la table `Variante_Produit`, les lots du panier ne sont donc pas repris.
-* CM-14 : `detailCommande.php` ne contient encore que l'en-tête (US30.2 en cours).
-* CM-15 : le code cherche le statut `impaye`, que la contrainte CHECK de la table `Commande` n'autorise pas (devis, réglée, expédiée, livrée). Le test ne peut pas être préparé tant que la règle des impayés n'est pas revue avec la fonction `nbImpayesClient` de la base.
-====
-
 == Parfum personnalisé (US32)
 
 *Critères d'acceptation (backlog)* : choix de 2 à 5 arômes sans doublon ; nom obligatoire de 50 caractères maximum ; prix selon les arômes et le format ; création enregistrée dans le compte avec le statut "à valider" ; validation par l'administrateur, seule une création validée pouvant être commandée ; le client ne voit que ses créations.

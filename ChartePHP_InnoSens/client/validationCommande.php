@@ -16,7 +16,7 @@ $aImpaye = BD_a_impaye($conn, $idClient);
 $adresses = BD_adresses_client($conn, $_SESSION['email']);
 
 $ids = array_map('intval', array_keys($_SESSION['panier']));
-$articles = array_merge(BD_variantes_panier($conn, $ids), BD_creations_panier($conn, $ids, $_SESSION['email']));
+$articles = array_merge(BD_variantes_panier($conn, $ids), BD_lots_panier($conn, $ids), BD_creations_panier($conn, $ids, $_SESSION['email']));
 
 if (empty($articles)) {
     header('Location: ../visiteur/panier.php');

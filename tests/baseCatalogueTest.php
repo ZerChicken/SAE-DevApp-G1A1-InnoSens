@@ -41,6 +41,7 @@ class baseCatalogueTest extends TestCase
             CREATE TABLE Avis (id_type_produit INTEGER, note INTEGER, masque INTEGER);
             CREATE TABLE Lot_Produits (id_article INTEGER PRIMARY KEY, nom_lot TEXT, description TEXT, prix_vente REAL, prix_solde REAL);
             CREATE TABLE Composition_Lot (id_lot INTEGER, id_variante INTEGER, quantite INTEGER);
+            CREATE TABLE Personnalisation (id_article INTEGER PRIMARY KEY, statut_validation TEXT);
 
             INSERT INTO Categorie VALUES (1, 'Parfums', NULL), (2, 'Parfums mixtes', 1), (3, 'Maquillage', NULL);
             INSERT INTO Type_Produit VALUES (1, 'Santal', 'Boisé', 1, 1), (2, 'Ambre', 'Chaud', 1, 1), (3, 'Blush', 'Satiné', 1, 1), (4, 'Flacon vide', 'Composant', 0, 1);
