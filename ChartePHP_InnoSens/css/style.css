@@ -33,9 +33,9 @@ h1, h2, h3, h4, h5, h6 {
 	letter-spacing: 2px;
 }
 .header-icons a { color: var(--inno-vert); margin-left: 1.1rem; }
-/* Nombre d'articles affiché sur l'icône du panier */
-.icone-panier { position: relative; }
-.nombre-panier {
+/* Nombre affiché sur les icônes du panier et des favoris */
+.icone-panier, .icone-favoris { position: relative; }
+.nombre-panier, .nombre-favoris {
 	position: absolute;
 	top: -0.5rem;
 	right: -0.7rem;
@@ -365,6 +365,10 @@ table td img, table td .img, table td .centered {
 .quantite button { width: 34px; border: none; background: none; color: var(--inno-vert); }
 .quantite input { width: 40px; border: none; text-align: center; color: var(--inno-vert); appearance: textfield; -moz-appearance: textfield; }
 .quantite input::-webkit-inner-spin-button { -webkit-appearance: none; }
+/* Bouton favori de la fiche produit */
+.bouton-favori { border: none; background: none; padding: 0; color: var(--inno-vert); font-size: 0.8rem; }
+.bouton-favori span { font-size: 1.3rem; vertical-align: middle; margin-right: 0.3rem; }
+.bouton-favori.actif span { color: var(--inno-vert); }
 /* Informations complémentaires */
 .atouts-produit { list-style: none; padding: 0; margin-top: 1.7rem; }
 .atouts-produit li { display: flex; gap: 0.8rem; margin-bottom: 1.2rem; color: #6f756c; font-size: 0.75rem; }

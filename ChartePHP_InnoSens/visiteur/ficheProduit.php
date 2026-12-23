@@ -5,6 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
 // Fiche produit : US14-fiche détaillée et US15-choix d'une variante
 // Exemple : ficheProduit.php?id=2&variante=4
 require_once(__DIR__ . '/../include/connectBd.php');
+require_once(__DIR__ . '/../include/interactionBD.php');
 
 //  Paramètre de l'id du produit de l'URL 
 $idProduit = 0;
@@ -87,6 +88,13 @@ $req = $conn->prepare("SELECT P.id_avis, P.chemin_photo, P.alt_photo
                        ORDER BY A.date_avis DESC, A.id_avis DESC, P.id_photo");
 $req->execute(['id' => $idProduit]);
 $photosAvis = $req->fetchAll(PDO::FETCH_ASSOC);
+
+// On vérifie si le client connecté a déjà ce produit en favori
+$estFavori = false;
+if (isset($_SESSION['email'])) {
+    $idClient = BD_id_client($conn, $_SESSION['email']);
+    $estFavori = BD_est_favori($conn, $idClient, $idProduit);
+}
 
 //  Le prix, avec la solde éventuelle 
 $prixFinal = $variante['prix_initial'] * (1 - $variante['pourcentage_solde'] / 100);
@@ -345,6 +353,21 @@ require_once(__DIR__ . '/../include/header.php');
                     <?= $estEnStock ? 'Ajouter au panier' : 'Rupture de stock' ?>
                 </button>
             </form>
+
+            <!-- Favoris -->
+            <?php
+                echo '<form action="../client/traitFavori.php" method="post" class="mt-3">';
+                echo '<input type="hidden" name="id_produit" value="' . $idProduit . '">';
+                echo '<input type="hidden" name="variante" value="' . $variante['id_article'] . '">';
+
+                // Cœur plein si le produit est déjà en favori, cœur vide sinon
+                if ($estFavori) {
+                    echo '<button type="submit" name="retirer" class="bouton-favori actif"><span>♥</span> Retirer de mes favoris</button>';
+                } else {
+                    echo '<button type="submit" name="ajouter" class="bouton-favori"><span>♡</span> Ajouter à mes favoris</button>';
+                }
+                echo '</form>';
+            ?>
 
             <!-- Informations complémentaires -->
             <ul class="atouts-produit">

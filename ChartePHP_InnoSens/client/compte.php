@@ -64,6 +64,16 @@ if (!empty($_SESSION['prenom'])) {
                     </div>
                 </div>
             </div>
+
+            <div class="col-12">
+                <div class="card rounded-0 h-100">
+                    <div class="card-body d-flex flex-column">
+                        <h2 class="h5">Mes favoris</h2>
+                        <p class="text-muted flex-grow-1">Retrouvez les produits que vous avez ajoutés à vos favoris.</p>
+                        <a href="favoris.php" class="btn btn-outline-dark rounded-0">Voir mes favoris</a>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center">
