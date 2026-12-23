@@ -29,7 +29,7 @@ if (isset($_POST['ajouter'])) {
     }
 
     if ($erreur == '') {
-        $chemin = enregistrer_photo($_FILES['photo'], $idArticle);
+        $chemin = enregistrer_photo($_FILES['photo'], 'images/produits/', 'variante' . $idArticle);
         if ($chemin == '') {
             $erreur = "La photo n'a pas pu être enregistrée.";
         } else {
