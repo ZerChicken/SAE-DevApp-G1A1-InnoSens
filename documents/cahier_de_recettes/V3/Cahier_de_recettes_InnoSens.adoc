@@ -21,6 +21,7 @@
 | V3 | 17/12/2026 | Ajout des fonctionnalités du sprint 3 : catégories, filtres, recherche, fiche produit et variantes, rupture, lots, avis, panier, commande et paiement, connexion administrateur, gestion des stocks, mes informations, adresses, bandeau de cookies et tri des résultats. Environnement mis à jour (base rechargée avec `reconstruire_bd.bat`), navigation mise à jour pour le nouveau menu
 | V3 | 23/12/2026 | Ajout du dépôt d'un avis (US31), de la modération des avis (US41), de la page Notre philosophie (US07) et du blocage des mauvais payeurs (TS16.3). `reconstruire_bd.bat` charge aussi les procédures stockées, le trigger des avis et le compte administrateur. Règle du mot de passe mise à jour (MI-08)
 | V3 | 23/12/2026 | Ajout de la recette du parfum personnalisé (US32)
+| V3 | 23/12/2026 | Ajout de la recette de la composition des lots (US39)
 |===
 
 toc::[]
@@ -95,6 +96,7 @@ Les quantités en stock données dans les tests sont celles du jeu de données d
 | Panier (US22 et US23) | Sacha | 13 | 0 | 0 | 13
 | Commande, paiement et historique (US24, US27 et US30) | Sacha | 15 | 0 | 0 | 15
 | Parfum personnalisé (US32) | Ewen | 22 | 22 | 0 | 0
+| Composition des lots (US39) | Ewen | 15 | 15 | 0 | 0
 | Connexion administrateur (US35) | Uriel | 8 | 8 | 0 | 0
 | Gestion des stocks (US37) | Uriel | 9 | 9 | 0 | 0
 | Mes informations et sécurité (US04) | Uriel | 11 | 11 | 0 | 0
@@ -104,7 +106,7 @@ Les quantités en stock données dans les tests sont celles du jeu de données d
 | Dépôt d'un avis (US31) | Uriel | 14 | 14 | 0 | 0
 | Modération des avis (US41) | Uriel | 10 | 10 | 0 | 0
 | Blocage des mauvais payeurs (TS16.3) | Uriel | 6 | 6 | 0 | 0
-| *Total* | | *227* | *147* | *0* | *80*
+| *Total* | | *242* | *162* | *0* | *80*
 |===
 
 
@@ -1669,6 +1671,137 @@ RE-05 et RE-06 : dans `BD_appliquer_filtre_recherche`, la deuxième boucle relit
 | Panier vide
 | OK
 
+|===
+
+== Composition des lots (US39)
+
+*Critères d'acceptation (backlog)* : au moins 2 produits distincts, chacun avec une quantité entière supérieure ou égale à 1 ; prix du lot strictement positif, prix soldé éventuel inférieur ; nom unique obligatoire ; message d'erreur par champ invalide ; modification et suppression d'un lot.
+
+*Responsable* : Ewen MENEZ
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| GL-01
+| Ne pas être connecté en admin
+| Ouvrir la page des lots
+| Administrateur/gestionLots.php
+| Redirection vers la connexion administrateur
+|
+| OK
+
+| GL-02
+| Être connecté en admin
+| Cliquer sur "Gérer les lots" au tableau de bord
+| -
+| Liste des lots avec nombre de produits, prix, prix soldé et actions
+|
+| OK
+
+| GL-03
+| Formulaire "Ajouter un lot"
+| Enregistrer sans aucun produit
+| Nom et prix valides
+| Message "Un lot doit contenir au moins 2 produits distincts.", rien n'est créé
+|
+| OK
+
+| GL-04
+| Formulaire "Ajouter un lot"
+| Ne choisir qu'un produit
+| Quantité 3
+| Même message, rien n'est créé
+|
+| OK
+
+| GL-05
+| Formulaire "Ajouter un lot"
+| Choisir deux variantes du même produit
+| Quantités 1 et 1
+| Même message, rien n'est créé
+|
+| OK
+
+| GL-06
+| Formulaire "Ajouter un lot"
+| Saisir une quantité nulle ou décimale
+| 0 puis 1.5
+| Message "Chaque quantité doit être un nombre entier supérieur ou égal à 1."
+|
+| OK
+
+| GL-07
+| Formulaire "Ajouter un lot"
+| Saisir un prix invalide
+| 0 puis abc
+| Message "Le prix doit être un nombre supérieur à 0."
+|
+| OK
+
+| GL-08
+| Formulaire "Ajouter un lot"
+| Saisir un prix soldé égal ou supérieur au prix
+| Prix 30, solde 30 puis 45
+| Message "Le prix soldé doit être supérieur à 0 et inférieur au prix."
+|
+| OK
+
+| GL-09
+| Formulaire "Ajouter un lot"
+| Reprendre le nom d'un lot existant
+| Nom existant
+| Message "Un autre lot porte déjà ce nom."
+|
+| OK
+
+| GL-10
+| Formulaire "Ajouter un lot"
+| Laisser le nom vide (espaces)
+| 3 espaces
+| Message "Le nom est obligatoire, 100 caractères maximum."
+|
+| OK
+
+| GL-11
+| Formulaire "Ajouter un lot"
+| Créer un lot valide
+| Prix 30,50, solde 25, deux produits (1 et 2)
+| Message de succès ; lot et composition enregistrés
+|
+| OK
+
+| GL-12
+| Avoir fait GL-11
+| Ouvrir la fiche publique du lot
+| visiteur/ficheLot.php?id=…
+| La fiche du nouveau lot s'affiche
+|
+| OK
+
+| GL-13
+| Avoir fait GL-11
+| Modifier le prix, retirer le solde et changer un produit
+| Prix 40
+| Formulaire prérempli ; prix et composition mis à jour
+|
+| OK
+
+| GL-14
+| Avoir fait GL-11
+| Supprimer le lot et confirmer
+| -
+| Lot supprimé de la liste et de la base
+|
+| OK
+
+| GL-15
+| Lot présent dans une commande
+| Supprimer le lot
+| -
+| Message indiquant que le lot a déjà été commandé ; il est conservé
+|
+| OK
 |===
 
 == Connexion administrateur (US35)
