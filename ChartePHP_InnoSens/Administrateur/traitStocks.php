@@ -22,23 +22,16 @@
     }
 
     // La variante doit exister
-    $req = $conn->prepare('SELECT nom_variante FROM Variante_Produit WHERE id_article = :id');
-    $req->execute([':id' => $id]);
-    $variante = $req->fetch();
-    if (!$variante) {
+    $nomVariante = BD_nom_variante($conn, $id);
+    if ($nomVariante === false) {
         revenir('msgErreur', "Variante introuvable.");
     }
 
-    $req = $conn->prepare('UPDATE Variante_Produit SET quantite = :quantite, seuil_alerte_stock = :seuil WHERE id_article = :id');
-    $req->execute([
-        ':quantite' => (int) $quantite,
-        ':seuil'    => (int) $seuil,
-        ':id'       => $id
-    ]);
+    BD_maj_stock_variante($conn, $id, $quantite, $seuil);
 
     // On enregistre l'action dans le journal
-    $element = 'stock de la variante ' . $variante['nom_variante'] . ' (article n°' . $id . ') : quantité ' . (int) $quantite . ', stock minimum ' . (int) $seuil;
+    $element = 'stock de la variante ' . $nomVariante . ' (article n°' . $id . ') : quantité ' . (int) $quantite . ', stock minimum ' . (int) $seuil;
     BD_ajouter_action_journal($conn, $_SESSION['id_admin'], 'Modification', $element);
 
-    revenir('msgSucces', "Le stock de la variante " . $variante['nom_variante'] . " a bien été mis à jour.");
+    revenir('msgSucces', "Le stock de la variante " . $nomVariante . " a bien été mis à jour.");
 ?>

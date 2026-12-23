@@ -68,9 +68,10 @@ try {
     }
 
     // 3. Récupérer et verrouiller les variantes du panier
-    $reqArt = $conn->prepare('SELECT v.id_article, v.quantite AS stock,
+    $reqArt = $conn->prepare('SELECT v.id_article, v.quantite * tp.actif AS stock,
                                    ROUND(v.prix_initial * (1 - v.pourcentage_solde / 100), 2) AS prix
                             FROM Variante_Produit v
+                            INNER JOIN Type_Produit tp ON tp.id_type_produit = v.id_type_produit
                             WHERE v.id_article IN (' . $marques . ')
                             FOR UPDATE');
     $reqArt->execute(array_values($ids));
@@ -148,6 +149,15 @@ try {
     if ($conn->inTransaction()) {
         $conn->rollBack();
     }
-    header('Location: validationCommande.php?msgErreur=' . urlencode($e->getMessage()));
+    $message = $e->getMessage();
+    // Erreur envoyée par la base : on affiche un message lisible pour le client
+    if ($e instanceof PDOException) {
+        $message = "La commande n'a pas pu être enregistrée. Vérifiez votre panier et réessayez.";
+        // 20010 est le numéro d'erreur du trigger t_b_i_Commande (2 impayés ou plus)
+        if ($e->errorInfo[1] == 20010) {
+            $message = 'Commande refusée : vous avez un ou plusieurs impayés en cours.';
+        }
+    }
+    header('Location: validationCommande.php?msgErreur=' . urlencode($message));
     exit();
 }

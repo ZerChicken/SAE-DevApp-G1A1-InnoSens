@@ -1,7 +1,7 @@
 <?php
     require_once(__DIR__ . '/include/cookies.php');
 
-    $choix = $_POST['choix'] ?? '';
+    $choix = isset($_POST['choix']) ? $_POST['choix'] : '';
 
     if ($choix === 'accepter') {
         $consentement = ['preferences' => 1, 'statistiques' => 1];
@@ -24,7 +24,7 @@
     }
 
     // Retour sur la page d'origine : uniquement un chemin interne au site
-    $retour = $_POST['retour'] ?? '/';
+    $retour = isset($_POST['retour']) ? $_POST['retour'] : '/';
     if (substr($retour, 0, 1) !== '/' || substr($retour, 0, 2) === '//') {
         $retour = '/';
     }

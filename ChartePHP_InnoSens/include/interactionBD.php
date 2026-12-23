@@ -20,7 +20,7 @@ function BD_produits_par_categorie($conn, $idCategorie = null) {
                             LEFT JOIN Categorie c4 ON c3.id_categorie_parent = c4.id_categorie
                             LEFT JOIN Variante_Produit vp ON tp.id_type_produit = vp.id_type_produit
                             LEFT JOIN Photos p ON vp.id_article = p.id_variante AND p.photo_principale = TRUE
-                            WHERE tp.vendable_seul = TRUE
+                            WHERE tp.vendable_seul = TRUE AND tp.actif = TRUE
                               AND ? IN (c1.id_categorie, c2.id_categorie, c3.id_categorie, c4.id_categorie)
                             GROUP BY tp.id_type_produit
                             ORDER BY tp.nom_produit
@@ -206,16 +206,21 @@ function BD_appliquer_filtre_lots($conn, $produits) {
 /**
  * Renvoie le stock d'un article (variante ou lot), ou false si l'article n'existe pas
  * Le stock d'un lot est celui de son produit le plus limitant
+ * Pour un produit retiré de la vente, la fonction renvoie 0, même s'il reste du stock dans la base
  */
 function BD_stock_article($conn, $idArticle) {
-    $stmt = $conn->prepare("SELECT quantite FROM Variante_Produit WHERE id_article = ?");
+    $stmt = $conn->prepare("SELECT v.quantite * tp.actif
+                            FROM Variante_Produit v
+                            INNER JOIN Type_Produit tp ON tp.id_type_produit = v.id_type_produit
+                            WHERE v.id_article = ?");
     $stmt->execute([$idArticle]);
     $stock = $stmt->fetchColumn();
 
     if ($stock === false) {
         // on cherche un lot
-        $stmt = $conn->prepare("SELECT MIN(FLOOR(V.quantite / CL.quantite))
+        $stmt = $conn->prepare("SELECT MIN(FLOOR(V.quantite * TP.actif / CL.quantite))
                                 FROM Composition_Lot CL INNER JOIN Variante_Produit V ON V.id_article = CL.id_variante
+                                                        INNER JOIN Type_Produit TP ON TP.id_type_produit = V.id_type_produit
                                 WHERE CL.id_lot = ?");
         $stmt->execute([$idArticle]);
         $stock = $stmt->fetchColumn();
@@ -248,7 +253,7 @@ function BD_tous_les_produits($conn) {
                             JOIN Categorie_Produit cp ON tp.id_type_produit = cp.id_type_produit
                             LEFT JOIN Variante_Produit vp ON tp.id_type_produit = vp.id_type_produit
                             LEFT JOIN Photos p ON vp.id_article = p.id_variante AND p.photo_principale = TRUE
-                            WHERE tp.vendable_seul = TRUE
+                            WHERE tp.vendable_seul = TRUE AND tp.actif = TRUE
                             GROUP BY tp.id_type_produit
                             ORDER BY tp.nom_produit
     ");
@@ -459,7 +464,7 @@ function BD_est_favori($conn, $idClient, $idProduit) {
  */
 function BD_ajouter_favori($conn, $idClient, $idProduit) {
     // Le produit doit exister
-    $stmt = $conn->prepare("SELECT COUNT(*) FROM Type_Produit WHERE id_type_produit = ?");
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM Type_Produit WHERE id_type_produit = ? AND actif = TRUE");
     $stmt->execute([$idProduit]);
     $produitExiste = $stmt->fetchColumn() > 0;
 
@@ -484,7 +489,10 @@ function BD_supprimer_favori($conn, $idClient, $idProduit) {
  * @author Malan
  */
 function BD_nb_favoris($conn, $idClient) {
-    $stmt = $conn->prepare("SELECT COUNT(*) FROM Favoris WHERE id_client = ?");
+    $stmt = $conn->prepare("SELECT COUNT(*)
+                            FROM Favoris f
+                            INNER JOIN Type_Produit tp ON tp.id_type_produit = f.id_type_produit
+                            WHERE f.id_client = ? AND tp.actif = TRUE");
     $stmt->execute([$idClient]);
     return $stmt->fetchColumn();
 }
@@ -504,7 +512,7 @@ function BD_favoris_client($conn, $idClient) {
                             INNER JOIN Type_Produit tp ON tp.id_type_produit = f.id_type_produit
                             LEFT JOIN Variante_Produit vp ON vp.id_type_produit = tp.id_type_produit
                             LEFT JOIN Photos p ON p.id_variante = vp.id_article AND p.photo_principale = TRUE
-                            WHERE f.id_client = ?
+                            WHERE f.id_client = ? AND tp.actif = TRUE
                             GROUP BY tp.id_type_produit, tp.nom_produit, f.date_ajout
                             ORDER BY f.date_ajout DESC, tp.nom_produit");
     $stmt->execute([$idClient]);
@@ -545,6 +553,712 @@ function BD_get_aromes($conn){
                             ORDER BY famille_olfactive DESC");
     $stmt->execute();
     return $stmt->fetchAll();
+}
+
+/* =====================================================================
+ * Administration : stocks, connexion (US35, US37)
+ * ===================================================================== */
+
+/**
+ * Renvoie toutes les variantes avec le nom de leur produit, leur stock et leur stock minimum
+ * @author Uriel
+ */
+function BD_variantes_stock($conn) {
+    $req = $conn->prepare('SELECT v.id_article, t.nom_produit, v.nom_variante, v.contenance_taille, v.quantite, v.seuil_alerte_stock
+                           FROM Variante_Produit v
+                           JOIN Type_Produit t ON t.id_type_produit = v.id_type_produit
+                           ORDER BY t.nom_produit, v.nom_variante');
+    $req->execute();
+    return $req->fetchAll();
+}
+
+/**
+ * Renvoie le nom d'une variante, ou false si elle n'existe pas
+ * @author Uriel
+ */
+function BD_nom_variante($conn, $idArticle) {
+    $req = $conn->prepare('SELECT nom_variante FROM Variante_Produit WHERE id_article = :id');
+    $req->execute([':id' => $idArticle]);
+    return $req->fetchColumn();
+}
+
+/**
+ * Met à jour le stock et le stock minimum d'une variante
+ * @author Uriel
+ */
+function BD_maj_stock_variante($conn, $idArticle, $quantite, $seuil) {
+    $req = $conn->prepare('UPDATE Variante_Produit SET quantite = :quantite, seuil_alerte_stock = :seuil WHERE id_article = :id');
+    $req->execute([
+        ':quantite' => (int) $quantite,
+        ':seuil'    => (int) $seuil,
+        ':id'       => $idArticle
+    ]);
+}
+
+/**
+ * Renvoie l'administrateur qui a cet e-mail (id, nom, prénom, mot de passe haché), ou false
+ * @author Uriel
+ */
+function BD_admin_par_email($conn, $email) {
+    $req = $conn->prepare('SELECT id_admin, nom, prenom, mdp_hashe FROM Admin WHERE email = :email');
+    $req->execute([':email' => $email]);
+    return $req->fetch();
+}
+
+/* =====================================================================
+ * Espace client : informations, mot de passe, adresses (US04, US26)
+ * ===================================================================== */
+
+/**
+ * Renvoie true si l'e-mail est déjà utilisé par un AUTRE client que celui connecté
+ * @author Uriel
+ */
+function BD_email_pris_par_autre_client($conn, $email, $emailActuel) : bool {
+    $req = $conn->prepare('SELECT email FROM Client WHERE email = :email AND email <> :actuel');
+    $req->execute([':email' => $email, ':actuel' => $emailActuel]);
+    return $req->fetch() !== false;
+}
+
+/**
+ * Met à jour le nom, le prénom, l'e-mail et le téléphone du client connecté
+ * @author Uriel
+ */
+function BD_maj_infos_client($conn, $emailActuel, $nom, $prenom, $email, $tel) {
+    $req = $conn->prepare('UPDATE Client SET nom = :nom, prenom = :prenom, email = :email, telephone = :tel
+                           WHERE email = :actuel');
+    $req->execute([
+        ':nom'    => $nom,
+        ':prenom' => $prenom,
+        ':email'  => $email,
+        ':tel'    => empty($tel) ? null : $tel,
+        ':actuel' => $emailActuel
+    ]);
+}
+
+/**
+ * Renvoie le mot de passe haché du client, ou false si l'e-mail est inconnu
+ * @author Uriel
+ */
+function BD_mdp_hashe_client($conn, $email) {
+    $req = $conn->prepare('SELECT mdp_hashe FROM Client WHERE email = :email');
+    $req->execute([':email' => $email]);
+    return $req->fetchColumn();
+}
+
+/**
+ * Enregistre le nouveau mot de passe du client, haché
+ * @author Uriel
+ */
+function BD_maj_mdp_client($conn, $email, $nouveauMdp) {
+    $req = $conn->prepare('UPDATE Client SET mdp_hashe = :mdp WHERE email = :email');
+    $req->execute([
+        ':mdp'   => password_hash($nouveauMdp, PASSWORD_DEFAULT),
+        ':email' => $email
+    ]);
+}
+
+/**
+ * Renvoie les adresses du client connecté
+ * @author Uriel
+ */
+function BD_adresses_client($conn, $email) {
+    $req = $conn->prepare('SELECT a.id_adresse, a.rue, a.complement, a.code_postal, a.ville, a.pays
+                           FROM Adresse a
+                           JOIN Client_Adresse ca ON ca.id_adresse = a.id_adresse
+                           JOIN Client c ON c.id_client = ca.id_client
+                           WHERE c.email = :email');
+    $req->execute([':email' => $email]);
+    return $req->fetchAll();
+}
+
+/**
+ * Renvoie une adresse du client connecté, ou false si elle n'existe pas ou appartient à un autre client
+ * @author Uriel
+ */
+function BD_adresse_client($conn, $idAdresse, $email) {
+    $req = $conn->prepare('SELECT a.rue, a.complement, a.code_postal, a.ville, a.pays
+                           FROM Adresse a
+                           JOIN Client_Adresse ca ON ca.id_adresse = a.id_adresse
+                           JOIN Client c ON c.id_client = ca.id_client
+                           WHERE a.id_adresse = :id AND c.email = :email');
+    $req->execute([':id' => $idAdresse, ':email' => $email]);
+    return $req->fetch();
+}
+
+/**
+ * Renvoie true si l'adresse est dans le carnet du client
+ * @author Uriel
+ */
+function BD_adresse_appartient_au_client($conn, $idAdresse, $idClient) : bool {
+    $req = $conn->prepare('SELECT id_adresse FROM Client_Adresse WHERE id_adresse = :id AND id_client = :client');
+    $req->execute([':id' => $idAdresse, ':client' => $idClient]);
+    return $req->fetch() !== false;
+}
+
+/**
+ * Modifie une adresse
+ * @author Uriel
+ */
+function BD_modifier_adresse($conn, $idAdresse, $rue, $complement, $cp, $ville, $pays) {
+    $req = $conn->prepare('UPDATE Adresse SET rue = :rue, complement = :complement, code_postal = :cp, ville = :ville, pays = :pays
+                           WHERE id_adresse = :id');
+    $req->execute([':rue' => $rue, ':complement' => $complement, ':cp' => $cp, ':ville' => $ville, ':pays' => $pays, ':id' => $idAdresse]);
+}
+
+/**
+ * Ajoute une adresse au carnet du client : l'adresse puis le lien avec le client, dans une transaction
+ * Renvoie true si tout s'est bien passé, false sinon (rien n'est enregistré)
+ * @author Uriel
+ */
+function BD_ajouter_adresse_client($conn, $idClient, $rue, $complement, $cp, $ville, $pays) : bool {
+    $conn->beginTransaction();
+    try {
+        $req = $conn->prepare('INSERT INTO Adresse (rue, complement, code_postal, ville, pays)
+                               VALUES (:rue, :complement, :cp, :ville, :pays)');
+        $req->execute([':rue' => $rue, ':complement' => $complement, ':cp' => $cp, ':ville' => $ville, ':pays' => $pays]);
+        $idAdresse = $conn->lastInsertId();
+
+        $req = $conn->prepare('INSERT INTO Client_Adresse (id_client, id_adresse) VALUES (:client, :adresse)');
+        $req->execute([':client' => $idClient, ':adresse' => $idAdresse]);
+
+        $conn->commit();
+        return true;
+    } catch (PDOException $e) {
+        $conn->rollBack();
+        return false;
+    }
+}
+
+/**
+ * Renvoie true si une commande pas encore livrée utilise l'adresse (livraison ou facturation)
+ * @author Uriel
+ */
+function BD_adresse_utilisee_commande_en_cours($conn, $idAdresse) : bool {
+    $req = $conn->prepare("SELECT COUNT(*) FROM Commande
+                           WHERE (id_adresse_livraison = :id1 OR id_adresse_facturation = :id2)
+                           AND statut_commande <> 'livrée'");
+    $req->execute([':id1' => $idAdresse, ':id2' => $idAdresse]);
+    return $req->fetchColumn() > 0;
+}
+
+/**
+ * Retire une adresse du carnet du client, dans une transaction.
+ * L'adresse elle-même n'est supprimée que si aucune commande (livrée) ne la référence encore.
+ * Renvoie true si tout s'est bien passé, false sinon
+ * @author Uriel
+ */
+function BD_supprimer_adresse_client($conn, $idAdresse, $idClient) : bool {
+    $conn->beginTransaction();
+    try {
+        $req = $conn->prepare('DELETE FROM Client_Adresse WHERE id_adresse = :id AND id_client = :client');
+        $req->execute([':id' => $idAdresse, ':client' => $idClient]);
+
+        $req = $conn->prepare('SELECT COUNT(*) FROM Commande WHERE id_adresse_livraison = :id1 OR id_adresse_facturation = :id2');
+        $req->execute([':id1' => $idAdresse, ':id2' => $idAdresse]);
+        if ($req->fetchColumn() == 0) {
+            $req = $conn->prepare('DELETE FROM Adresse WHERE id_adresse = :id');
+            $req->execute([':id' => $idAdresse]);
+        }
+
+        $conn->commit();
+        return true;
+    } catch (PDOException $e) {
+        $conn->rollBack();
+        return false;
+    }
+}
+
+/* =====================================================================
+ * Modération des avis (US41)
+ * ===================================================================== */
+
+/**
+ * Renvoie tous les avis avec le produit et le client, du plus récent au plus ancien
+ * @author Uriel
+ */
+function BD_avis_moderation($conn) {
+    $req = $conn->prepare('SELECT a.id_avis, a.titre, a.description, a.note, a.date_avis, a.masque,
+                                  a.reponse_admin, a.date_reponse, a.id_type_produit,
+                                  tp.nom_produit, c.prenom, c.nom,
+                                  (SELECT COUNT(*) FROM Photos p WHERE p.id_avis = a.id_avis) AS nb_photos
+                           FROM Avis a
+                           JOIN Type_Produit tp ON tp.id_type_produit = a.id_type_produit
+                           JOIN Client c ON c.id_client = a.id_client
+                           ORDER BY a.date_avis DESC, a.id_avis DESC');
+    $req->execute();
+    return $req->fetchAll();
+}
+
+/**
+ * Renvoie un avis (avec le nom du produit), ou false s'il n'existe pas
+ * @author Uriel
+ */
+function BD_avis_par_id($conn, $idAvis) {
+    $req = $conn->prepare('SELECT a.id_avis, a.masque, a.reponse_admin, tp.nom_produit
+                           FROM Avis a
+                           JOIN Type_Produit tp ON tp.id_type_produit = a.id_type_produit
+                           WHERE a.id_avis = :id');
+    $req->execute([':id' => $idAvis]);
+    return $req->fetch();
+}
+
+/**
+ * Masque (true) ou réaffiche (false) un avis : un avis masqué n'est plus affiché ni compté dans la note moyenne
+ * @author Uriel
+ */
+function BD_masquer_avis($conn, $idAvis, $masque) {
+    $req = $conn->prepare('UPDATE Avis SET masque = :masque WHERE id_avis = :id');
+    $req->execute([':masque' => $masque ? 1 : 0, ':id' => $idAvis]);
+}
+
+/**
+ * Supprime définitivement un avis : ses photos d'abord, puis l'avis, dans une transaction.
+ * Renvoie les chemins des photos supprimées (pour effacer les fichiers), ou false en cas d'erreur
+ * @author Uriel
+ */
+function BD_supprimer_avis($conn, $idAvis) {
+    $conn->beginTransaction();
+    try {
+        $req = $conn->prepare('SELECT chemin_photo FROM Photos WHERE id_avis = :id');
+        $req->execute([':id' => $idAvis]);
+        $chemins = $req->fetchAll(PDO::FETCH_COLUMN);
+
+        $req = $conn->prepare('DELETE FROM Photos WHERE id_avis = :id');
+        $req->execute([':id' => $idAvis]);
+        $req = $conn->prepare('DELETE FROM Avis WHERE id_avis = :id');
+        $req->execute([':id' => $idAvis]);
+
+        $conn->commit();
+        return $chemins;
+    } catch (PDOException $e) {
+        $conn->rollBack();
+        return false;
+    }
+}
+
+/**
+ * Enregistre la réponse de la boutique à un avis, avec la date du jour et l'administrateur.
+ * Une seule réponse par avis : renvoie false si l'avis a déjà une réponse
+ * @author Uriel
+ */
+function BD_repondre_avis($conn, $idAvis, $reponse, $idAdmin) : bool {
+    $req = $conn->prepare('UPDATE Avis SET reponse_admin = :reponse, date_reponse = CURRENT_DATE, id_admin = :admin
+                           WHERE id_avis = :id AND reponse_admin IS NULL');
+    $req->execute([':reponse' => $reponse, ':admin' => $idAdmin, ':id' => $idAvis]);
+    return $req->rowCount() > 0;
+}
+
+/* =====================================================================
+ * Procédures stockées (TS16)
+ * ===================================================================== */
+
+/**
+ * Lance la procédure stockée bloquerComptes : désactive les comptes des clients qui ont
+ * au moins $seuil commandes impayées (la procédure écrit elle-même chaque blocage dans le journal).
+ * Renvoie le nombre de comptes bloqués. Les erreurs de la procédure (20021 seuil invalide,
+ * 20022 administrateur inexistant) remontent sous forme de PDOException.
+ * @author Uriel
+ */
+function BD_bloquer_comptes($conn, $idAdmin, $seuil) : int {
+    $req = $conn->prepare('CALL bloquerComptes(:admin, :seuil, @nbBloques)');
+    $req->execute([':admin' => $idAdmin, ':seuil' => $seuil]);
+    $req->closeCursor();
+    return (int) $conn->query('SELECT @nbBloques')->fetchColumn();
+}
+
+/**
+ * Renvoie tous les produits pour la console d'administration, même ceux retirés de la vente
+ * @author Malan
+ */
+function BD_produits_admin($conn) {
+    $stmt = $conn->prepare("SELECT tp.id_type_produit, tp.nom_produit, tp.vendable_seul, tp.actif,
+                                MAX(c.nom_categorie) AS nom_categorie,
+                                COUNT(vp.id_article) AS nb_variantes,
+                                SUM(vp.quantite) AS stock_total
+                            FROM Type_Produit tp
+                            LEFT JOIN Categorie_Produit cp ON cp.id_type_produit = tp.id_type_produit
+                            LEFT JOIN Categorie c ON c.id_categorie = cp.id_categorie
+                            LEFT JOIN Variante_Produit vp ON vp.id_type_produit = tp.id_type_produit
+                            GROUP BY tp.id_type_produit, tp.nom_produit, tp.vendable_seul, tp.actif
+                            ORDER BY tp.nom_produit");
+    $stmt->execute();
+    return $stmt->fetchAll();
+}
+
+/**
+ * Renvoie un produit avec l'identifiant de sa catégorie, ou false s'il n'existe pas
+ * @author Malan
+ */
+function BD_produit($conn, $idProduit) {
+    $stmt = $conn->prepare("SELECT tp.*, cp.id_categorie
+                            FROM Type_Produit tp
+                            LEFT JOIN Categorie_Produit cp ON cp.id_type_produit = tp.id_type_produit
+                            WHERE tp.id_type_produit = ?");
+    $stmt->execute([$idProduit]);
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Renvoie true si un autre produit porte déjà ce nom
+ * @author Malan
+ */
+function BD_nom_produit_existe($conn, $nom, $idProduit) {
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM Type_Produit WHERE nom_produit = ? AND id_type_produit <> ?");
+    $stmt->execute([$nom, $idProduit]);
+    return $stmt->fetchColumn() > 0;
+}
+
+/**
+ * Renvoie true si la catégorie existe
+ * @author Malan
+ */
+function BD_categorie_existe($conn, $idCategorie) {
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM Categorie WHERE id_categorie = ?");
+    $stmt->execute([$idCategorie]);
+    return $stmt->fetchColumn() > 0;
+}
+
+/**
+ * Crée un produit dans une catégorie et renvoie son identifiant
+ * Il n'est pas encore en vente, car il n'a pas de variante
+ * $infos contient les colonnes du produit : nom_produit, description_generale...
+ * @author Malan
+ */
+function BD_ajouter_produit($conn, $infos, $idCategorie) {
+    $conn->beginTransaction();
+    $stmt = $conn->prepare("INSERT INTO Type_Produit (nom_produit, description_generale, aspects_techniques,
+                                commentaire_entretien, composition_inci, conseils_utilisation, precautions_emploi,
+                                type_peau_cheveux, notes_olfactives, texture, temps_pose, niveau_fixation, matiere,
+                                vendable_seul, actif)
+                            VALUES (:nom_produit, :description_generale, :aspects_techniques,
+                                :commentaire_entretien, :composition_inci, :conseils_utilisation, :precautions_emploi,
+                                :type_peau_cheveux, :notes_olfactives, :texture, :temps_pose, :niveau_fixation, :matiere,
+                                :vendable_seul, FALSE)");
+    $stmt->execute($infos);
+    $idProduit = $conn->lastInsertId();
+
+    $stmt = $conn->prepare("INSERT INTO Categorie_Produit (id_categorie, id_type_produit) VALUES (?, ?)");
+    $stmt->execute([$idCategorie, $idProduit]);
+    $conn->commit();
+
+    return $idProduit;
+}
+
+/**
+ * Modifie les informations et la catégorie d'un produit
+ * @author Malan
+ */
+function BD_modifier_produit($conn, $idProduit, $infos, $idCategorie) {
+    $conn->beginTransaction();
+    $infos['id_type_produit'] = $idProduit;
+    $stmt = $conn->prepare("UPDATE Type_Produit
+                            SET nom_produit = :nom_produit, description_generale = :description_generale,
+                                aspects_techniques = :aspects_techniques, commentaire_entretien = :commentaire_entretien,
+                                composition_inci = :composition_inci, conseils_utilisation = :conseils_utilisation,
+                                precautions_emploi = :precautions_emploi, type_peau_cheveux = :type_peau_cheveux,
+                                notes_olfactives = :notes_olfactives, texture = :texture, temps_pose = :temps_pose,
+                                niveau_fixation = :niveau_fixation, matiere = :matiere, vendable_seul = :vendable_seul
+                            WHERE id_type_produit = :id_type_produit");
+    $stmt->execute($infos);
+
+    // On remplace l'ancienne catégorie par la nouvelle
+    $stmt = $conn->prepare("DELETE FROM Categorie_Produit WHERE id_type_produit = ?");
+    $stmt->execute([$idProduit]);
+    $stmt = $conn->prepare("INSERT INTO Categorie_Produit (id_categorie, id_type_produit) VALUES (?, ?)");
+    $stmt->execute([$idCategorie, $idProduit]);
+    $conn->commit();
+}
+
+/**
+ * Renvoie le nombre de variantes d'un produit
+ * @author Malan
+ */
+function BD_nb_variantes($conn, $idProduit) {
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM Variante_Produit WHERE id_type_produit = ?");
+    $stmt->execute([$idProduit]);
+    return $stmt->fetchColumn();
+}
+
+/**
+ * Renvoie true si le produit a déjà été commandé ou s'il fait partie d'un lot
+ * Dans ce cas, on ne peut pas le supprimer de la base
+ * @author Malan
+ */
+function BD_produit_utilise($conn, $idProduit) {
+    $stmt = $conn->prepare("SELECT COUNT(*)
+                            FROM Ligne_Commande lc
+                            INNER JOIN Variante_Produit vp ON vp.id_article = lc.id_article
+                            WHERE vp.id_type_produit = ?");
+    $stmt->execute([$idProduit]);
+    $nbCommandes = $stmt->fetchColumn();
+
+    $stmt = $conn->prepare("SELECT COUNT(*)
+                            FROM Composition_Lot cl
+                            INNER JOIN Variante_Produit vp ON vp.id_article = cl.id_variante
+                            WHERE vp.id_type_produit = ?");
+    $stmt->execute([$idProduit]);
+    $nbLots = $stmt->fetchColumn();
+
+    return $nbCommandes > 0 || $nbLots > 0;
+}
+
+/**
+ * Permets de changer l'état d'un produit 
+ * @author Malan
+ */
+function BD_changer_vente_produit($conn, $idProduit, $actif) {
+    $stmt = $conn->prepare("UPDATE Type_Produit SET actif = ? WHERE id_type_produit = ?");
+    $stmt->execute([$actif, $idProduit]);
+}
+
+/**
+ * Supprime un produit et tout ce qui dépend de lui
+ * @author Malan
+ */
+function BD_supprimer_produit($conn, $idProduit) {
+    // On garde les identifiants des variantes, pour supprimer aussi leurs articles
+    $stmt = $conn->prepare("SELECT id_article FROM Variante_Produit WHERE id_type_produit = ?");
+    $stmt->execute([$idProduit]);
+    $variantes = $stmt->fetchAll();
+
+    $conn->beginTransaction();
+    foreach ($variantes as $variante) {
+        $idArticle = $variante['id_article'];
+        $stmt = $conn->prepare("DELETE FROM Photos WHERE id_variante = ?");
+        $stmt->execute([$idArticle]);
+        $stmt = $conn->prepare("DELETE FROM Variante_Produit WHERE id_article = ?");
+        $stmt->execute([$idArticle]);
+        $stmt = $conn->prepare("DELETE FROM Article WHERE id_article = ?");
+        $stmt->execute([$idArticle]);
+    }
+    $stmt = $conn->prepare("DELETE FROM Favoris WHERE id_type_produit = ?");
+    $stmt->execute([$idProduit]);
+    $stmt = $conn->prepare("DELETE FROM Produit_Regroupement WHERE id_type_produit = ?");
+    $stmt->execute([$idProduit]);
+    $stmt = $conn->prepare("DELETE FROM Produit_Apparente WHERE id_type_produit_1 = ? OR id_type_produit_2 = ?");
+    $stmt->execute([$idProduit, $idProduit]);
+    $stmt = $conn->prepare("DELETE FROM Categorie_Produit WHERE id_type_produit = ?");
+    $stmt->execute([$idProduit]);
+    $stmt = $conn->prepare("DELETE FROM Type_Produit WHERE id_type_produit = ?");
+    $stmt->execute([$idProduit]);
+    $conn->commit();
+}
+
+/**
+ * Renvoie toutes les variantes d'un produit
+ * @author Malan
+ */
+function BD_variantes_produit($conn, $idProduit) {
+    $stmt = $conn->prepare("SELECT * FROM Variante_Produit WHERE id_type_produit = ? ORDER BY id_article");
+    $stmt->execute([$idProduit]);
+    return $stmt->fetchAll();
+}
+
+/**
+ * Renvoie une variante, ou false si elle n'existe pas
+ * @author Malan
+ */
+function BD_variante($conn, $idArticle) {
+    $stmt = $conn->prepare("SELECT * FROM Variante_Produit WHERE id_article = ?");
+    $stmt->execute([$idArticle]);
+    return $stmt->fetch();
+}
+
+/**
+ * Renvoie true si le produit a une autre variante avec ce nom et cette contenance
+ * @author Malan
+ */
+function BD_variante_existe($conn, $idProduit, $nom, $contenance, $idArticle) {
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM Variante_Produit
+                            WHERE id_type_produit = ? AND nom_variante = ? AND contenance_taille = ? AND id_article <> ?");
+    $stmt->execute([$idProduit, $nom, $contenance, $idArticle]);
+    return $stmt->fetchColumn() > 0;
+}
+
+/**
+ * Ajoute une variante à un produit
+ * On crée d'abord l'article, puis la variante avec le même identifiant
+ * $infos contient les colonnes de la variante : nom_variante, prix_initial...
+ * @author Malan
+ */
+function BD_ajouter_variante($conn, $idProduit, $infos) {
+    $conn->beginTransaction();
+    $stmt = $conn->prepare("INSERT INTO Article (type_article) VALUES ('VARIANTE')");
+    $stmt->execute();
+
+    $infos['id_article'] = $conn->lastInsertId();
+    $infos['id_type_produit'] = $idProduit;
+    $stmt = $conn->prepare("INSERT INTO Variante_Produit (id_article, nom_variante, description, contenance_taille,
+                                prix_initial, pourcentage_solde, quantite, seuil_alerte_stock, id_type_produit)
+                            VALUES (:id_article, :nom_variante, :description, :contenance_taille,
+                                :prix_initial, :pourcentage_solde, :quantite, :seuil_alerte_stock, :id_type_produit)");
+    $stmt->execute($infos);
+    $conn->commit();
+}
+
+/**
+ * Modifie une variante
+ * @author Malan
+ */
+function BD_modifier_variante($conn, $idArticle, $infos) {
+    $infos['id_article'] = $idArticle;
+    $stmt = $conn->prepare("UPDATE Variante_Produit
+                            SET nom_variante = :nom_variante, description = :description,
+                                contenance_taille = :contenance_taille, prix_initial = :prix_initial,
+                                pourcentage_solde = :pourcentage_solde, quantite = :quantite,
+                                seuil_alerte_stock = :seuil_alerte_stock
+                            WHERE id_article = :id_article");
+    $stmt->execute($infos);
+}
+
+/**
+ * Renvoie true si la variante a déjà été commandée ou si elle fait partie d'un lot
+ * Dans ce cas, on ne peut pas la supprimer de la base
+ * @author Malan
+ */
+function BD_variante_utilisee($conn, $idArticle) {
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM Ligne_Commande WHERE id_article = ?");
+    $stmt->execute([$idArticle]);
+    $nbCommandes = $stmt->fetchColumn();
+
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM Composition_Lot WHERE id_variante = ?");
+    $stmt->execute([$idArticle]);
+    $nbLots = $stmt->fetchColumn();
+
+    return $nbCommandes > 0 || $nbLots > 0;
+}
+
+/**
+ * Supprime une variante, ses photos et son article
+ * @author Malan
+ */
+function BD_supprimer_variante($conn, $idArticle) {
+    $conn->beginTransaction();
+    $stmt = $conn->prepare("DELETE FROM Photos WHERE id_variante = ?");
+    $stmt->execute([$idArticle]);
+    $stmt = $conn->prepare("DELETE FROM Variante_Produit WHERE id_article = ?");
+    $stmt->execute([$idArticle]);
+    $stmt = $conn->prepare("DELETE FROM Article WHERE id_article = ?");
+    $stmt->execute([$idArticle]);
+    $conn->commit();
+}
+
+/**
+ * Renvoie les photos d'une variante, la principale en premier
+ * @author Malan
+ */
+function BD_photos_variante($conn, $idArticle) {
+    $stmt = $conn->prepare("SELECT * FROM Photos WHERE id_variante = ? ORDER BY photo_principale DESC, id_photo");
+    $stmt->execute([$idArticle]);
+    return $stmt->fetchAll();
+}
+
+/**
+ * Renvoie une photo, ou false si elle n'existe pas
+ * @author Malan
+ */
+function BD_photo($conn, $idPhoto) {
+    $stmt = $conn->prepare("SELECT * FROM Photos WHERE id_photo = ?");
+    $stmt->execute([$idPhoto]);
+    return $stmt->fetch();
+}
+
+/**
+ * Ajoute une photo à une variante, $type vaut 'normale', 'principale' ou 'texture'
+ * @author Malan
+ */
+function BD_ajouter_photo($conn, $idArticle, $chemin, $alt, $type) {
+    $texture = 0;
+    if ($type == 'texture') {
+        $texture = 1;
+    }
+    $stmt = $conn->prepare("INSERT INTO Photos (chemin_photo, alt_photo, texture, id_variante) VALUES (?, ?, ?, ?)");
+    $stmt->execute([$chemin, $alt, $texture, $idArticle]);
+
+    if ($type == 'principale') {
+        BD_choisir_photo_principale($conn, $conn->lastInsertId(), $idArticle);
+    } else {
+        BD_verifier_photo_principale($conn, $idArticle);
+    }
+}
+
+/**
+ * Choisit la photo principale d'une variante : il n'y en a qu'une, donc on enlève l'ancienne
+ * @author Malan
+ */
+function BD_choisir_photo_principale($conn, $idPhoto, $idArticle) {
+    $stmt = $conn->prepare("UPDATE Photos SET photo_principale = FALSE WHERE id_variante = ?");
+    $stmt->execute([$idArticle]);
+    $stmt = $conn->prepare("UPDATE Photos SET photo_principale = TRUE WHERE id_photo = ?");
+    $stmt->execute([$idPhoto]);
+}
+
+/**
+ * Si la variante n'a pas de photo principale, sa première photo normale le devient
+ * @author Malan
+ */
+function BD_verifier_photo_principale($conn, $idArticle) {
+    $photos = BD_photos_variante($conn, $idArticle);
+    foreach ($photos as $photo) {
+        if ($photo['photo_principale']) {
+            return;
+        }
+    }
+    foreach ($photos as $photo) {
+        if (!$photo['texture']) {
+            BD_choisir_photo_principale($conn, $photo['id_photo'], $idArticle);
+            return;
+        }
+    }
+}
+
+/**
+ * Supprime une photo d'une variante
+ * @author Malan
+ */
+function BD_supprimer_photo($conn, $idPhoto, $idArticle) {
+    $stmt = $conn->prepare("DELETE FROM Photos WHERE id_photo = ?");
+    $stmt->execute([$idPhoto]);
+    BD_verifier_photo_principale($conn, $idArticle);
+}
+
+/**
+ * Renvoie tous les regroupements (Nouveautés, Soldes...)
+ * @author Malan
+ */
+function BD_regroupements($conn) {
+    $stmt = $conn->prepare("SELECT * FROM Regroupement ORDER BY nom_regroupement");
+    $stmt->execute();
+    return $stmt->fetchAll();
+}
+
+/**
+ * Renvoie les identifiants des regroupements d'un produit
+ * @author Malan
+ */
+function BD_regroupements_produit($conn, $idProduit) {
+    $stmt = $conn->prepare("SELECT id_regroupement FROM Produit_Regroupement WHERE id_type_produit = ?");
+    $stmt->execute([$idProduit]);
+    return array_column($stmt->fetchAll(), 'id_regroupement');
+}
+
+/**
+ * Remplace les regroupements d'un produit par ceux qui ont été cochés
+ * @author Malan
+ */
+function BD_modifier_regroupements($conn, $idProduit, $idsCoches) {
+    $conn->beginTransaction();
+    $stmt = $conn->prepare("DELETE FROM Produit_Regroupement WHERE id_type_produit = ?");
+    $stmt->execute([$idProduit]);
+
+    // On parcourt les regroupements de la base : un identifiant inventé est donc ignoré
+    foreach (BD_regroupements($conn) as $regroupement) {
+        if (in_array($regroupement['id_regroupement'], $idsCoches)) {
+            $stmt = $conn->prepare("INSERT INTO Produit_Regroupement (id_type_produit, id_regroupement) VALUES (?, ?)");
+            $stmt->execute([$idProduit, $regroupement['id_regroupement']]);
+        }
+    }
+    $conn->commit();
 }
 
 /** Enregistre une création et ses aromes, renvoie false si echec de l'ajout (nom déjà existant) ou true sinon

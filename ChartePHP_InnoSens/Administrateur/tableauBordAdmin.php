@@ -10,10 +10,12 @@
             <div class="col-lg-6 hero-texte d-flex flex-column justify-content-center">
                 <span class="hero-eyebrow">Mon Compte</span>
                 <?php echo "<h1>Bienvenue, ".htmlentities($_SESSION['prenom'])." !</h1>";?>
+                <a href="gestionProduits.php">Gérer les produits</a>
                 <a href="gestionSttocks.php">Gérer les stocks</a>
                 <a href="gestionCreations.php">Valider les créations</a>
                 <a href="gestionCommandes.php">Gérer les commandes</a>
                 <a href="gestionClients.php">Gérer les clients</a>
+                <a href="moderationAvis.php">Modérer les avis</a>
                 <a href="journalActions.php">Journal des actions</a>
             </div>
         </div>
@@ -31,4 +33,4 @@
 
 <?php
     require_once(__DIR__ . '/../include/footer.php');
-?>
+?>

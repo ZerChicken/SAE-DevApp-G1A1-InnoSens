@@ -21,6 +21,25 @@ La flèche à côté de la liste inverse l'ordre : ∧ pour croissant, ∨ pour 
 
 Le tri conserve la catégorie, la recherche et les filtres choisis. Avec le filtre "Lots", le tri par note est sans effet.
 
+== Découvrir la marque : Notre philosophie
+
+La page *Notre philosophie* présente les valeurs d'InnoSens. Elle est accessible depuis le menu, en haut de chaque page, et depuis le lien *Notre philosophie* du pied de page.
+
+== Donner un avis sur un produit
+
+Vous pouvez donner votre avis sur les produits d'une commande livrée, une fois connecté.
+
+. Ouvrez *Mon compte*, puis *Voir mes commandes*.
+. Sur une commande au statut *livrée*, cliquez sur *Donner mon avis*. Depuis le détail de la commande, le bouton *Laisser un avis* d'un produit ouvre le formulaire avec ce produit déjà choisi.
+. Choisissez le produit et la note, de 0 à 4 étoiles.
+. Écrivez votre commentaire (1000 caractères au maximum). Le titre est facultatif (100 caractères au maximum).
+. Ajoutez si vous le souhaitez jusqu'à 3 photos, au format jpg, png ou webp, de 2 Mo au maximum chacune.
+. Cliquez sur *Publier mon avis*.
+
+Vous arrivez sur la fiche du produit, avec le message "Merci, votre avis a bien été publié." et votre avis dans la partie *Avis des clients*.
+
+Un seul avis est possible par produit et par commande. Un avis n'est accepté que pour un produit d'une de vos commandes livrées. L'équipe InnoSens peut répondre à votre avis : la réponse s'affiche juste en dessous.
+
 == Composer son parfum
 
 La page "Parfum personnalisé" demande d'être connecté.

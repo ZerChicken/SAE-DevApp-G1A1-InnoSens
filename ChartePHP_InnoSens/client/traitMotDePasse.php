@@ -1,6 +1,7 @@
 <?php
     require_once(__DIR__ . '/../include/verifConnexion.php');
     require_once(__DIR__ . '/../include/connectBd.php');
+    require_once(__DIR__ . '/../include/interactionBD.php');
 
     function revenir($type, $msg){
         header('Location: mesInformations.php?' . $type . '=' . urlencode($msg));
@@ -20,20 +21,17 @@
     }
 
     // 1. Vérification de l'ancien mot de passe
-    $req = $conn->prepare('SELECT mdp_hashe FROM Client WHERE email = :email');
-    $req->execute([':email' => $_SESSION['email']]);
-    $client = $req->fetch();
-    if (!$client || !password_verify($ancien, $client['mdp_hashe'])) {
+    $mdpHashe = BD_mdp_hashe_client($conn, $_SESSION['email']);
+    if ($mdpHashe === false || !password_verify($ancien, $mdpHashe)) {
         revenir('msgErreurMdp', "Le mot de passe actuel est incorrect.");
     }
 
-    // 2. Politique de mot de passe : 8 caractères, majuscule, minuscule, chiffre, spécial
-    if (strlen($nouveau) < 8
-        || !preg_match('#[a-z]#', $nouveau)
+    // 2. Politique de mot de passe (backlog US04) : majuscule, minuscule, chiffre et caractère spécial
+    if (!preg_match('#[a-z]#', $nouveau)
         || !preg_match('#[A-Z]#', $nouveau)
         || !preg_match('#[0-9]#', $nouveau)
         || !preg_match('#[^a-zA-Z0-9]#', $nouveau)) {
-        revenir('msgErreurMdp', "Le nouveau mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.");
+        revenir('msgErreurMdp', "Le nouveau mot de passe doit contenir au moins une majuscule, une minuscule, un chiffre et un caractère spécial.");
     }
 
     // 3. Les deux saisies doivent être identiques
@@ -42,11 +40,7 @@
     }
 
     // 4. Enregistrement haché
-    $req = $conn->prepare('UPDATE Client SET mdp_hashe = :mdp WHERE email = :email');
-    $req->execute([
-        ':mdp'   => password_hash($nouveau, PASSWORD_DEFAULT),
-        ':email' => $_SESSION['email']
-    ]);
+    BD_maj_mdp_client($conn, $_SESSION['email'], $nouveau);
 
     revenir('msgSuccesMdp', "Votre mot de passe a bien été modifié.");
-?>
+?>

@@ -18,7 +18,9 @@
 | Version | Date | Modifications
 | V1 | 03/12/2026 | Création : méthode, environnement, recette de la connexion client (US02.1 et mémorisation de l'identifiant)
 | V2 | 14/12/2026 | Connexion client mise à jour pour la base de données, ajout de l'inscription (US01.1), de la navigation, de la déconnexion, de l'accès aux pages protégées et de la connexion administrateur
-| V3 | 17/12/2026 | Ajout des fonctionnalités du sprint 3 : catégories, filtres, recherche, fiche produit et variantes, rupture, lots, avis, panier, commande et paiement, connexion administrateur, gestion des stocks, mes informations, adresses, bandeau de cookies, tri des résultats et parfum personnalisé. Environnement mis à jour (base rechargée avec `reconstruire_bd.bat`), navigation mise à jour pour le nouveau menu
+| V3 | 17/12/2026 | Ajout des fonctionnalités du sprint 3 : catégories, filtres, recherche, fiche produit et variantes, rupture, lots, avis, panier, commande et paiement, connexion administrateur, gestion des stocks, mes informations, adresses, bandeau de cookies et tri des résultats. Environnement mis à jour (base rechargée avec `reconstruire_bd.bat`), navigation mise à jour pour le nouveau menu
+| V3 | 23/12/2026 | Ajout du dépôt d'un avis (US31), de la modération des avis (US41), de la page Notre philosophie (US07) et du blocage des mauvais payeurs (TS16.3). `reconstruire_bd.bat` charge aussi les procédures stockées, le trigger des avis et le compte administrateur. Règle du mot de passe mise à jour (MI-08)
+| V3 | 23/12/2026 | Ajout de la recette du parfum personnalisé (US32)
 |===
 
 toc::[]
@@ -54,14 +56,14 @@ Chaque fonctionnalité livrée ajoute sa partie. Une fonctionnalité n'est consi
 |===
 | Élément | Valeur
 | Serveur | PHP (version à noter), lancé avec `lancer_site.bat` ou `php -S localhost:8000` depuis `ChartePHP_InnoSens`
-| Base de données | MariaDB du dossier `mariadb`, base `innosens` chargée avec `reconstruire_bd.bat` (scripts `scriptCreationBDInnoSens.sql` puis `scriptInsertionsBDInnoSens.sql` du dossier `ChartePHP_InnoSens/sql`), puis `documents/Livrables_BD/donnees_test_admin.sql` pour le compte administrateur
+| Base de données | MariaDB du dossier `mariadb`, base `innosens` chargée avec `reconstruire_bd.bat` (scripts `scriptCreationBDInnoSens.sql` puis `scriptInsertionsBDInnoSens.sql` du dossier `ChartePHP_InnoSens/sql`, puis `procedure.sql`, `scriptTriggersBDInnoSens.sql` et `donnees_test_admin.sql` pour les procédures stockées, le trigger des avis et le compte administrateur)
 | Navigateurs | Firefox et Chrome, dernière version
 | Données | Compte client créé par le test IN-01 : recette@innosens.fr / Recette2026. Compte administrateur : admin@innosens.fr / Admin2026
 |===
 
 Avant chaque série de tests :
 
-* recharger la base avec `reconstruire_bd.bat`, puis charger `donnees_test_admin.sql`, pour partir des mêmes données ;
+* recharger la base avec `reconstruire_bd.bat` pour partir des mêmes données ;
 * supprimer les cookies du site (outils de développement du navigateur, onglet Stockage ou Application) ;
 * sur la première page ouverte, cliquer sur "Accepter" dans le bandeau de cookies, sauf pour les tests CK qui portent sur ce bandeau ;
 * vider le panier s'il contient des articles d'une série précédente.
@@ -93,12 +95,16 @@ Les quantités en stock données dans les tests sont celles du jeu de données d
 | Panier (US22 et US23) | Sacha | 13 | 0 | 0 | 13
 | Commande, paiement et historique (US24, US27 et US30) | Sacha | 15 | 0 | 0 | 15
 | Parfum personnalisé (US32) | Ewen | 22 | 22 | 0 | 0
-| Connexion administrateur (US35) | Uriel | 8 | 0 | 0 | 8
-| Gestion des stocks (US37) | Uriel | 9 | 0 | 0 | 9
-| Mes informations et sécurité (US04) | Uriel | 11 | 0 | 0 | 11
-| Gérer ses adresses (US26) | Uriel | 8 | 0 | 0 | 8
-| Bandeau de cookies (US05) | Uriel | 9 | 0 | 0 | 9
-| *Total* | | *192* | *67* | *0* | *125*
+| Connexion administrateur (US35) | Uriel | 8 | 8 | 0 | 0
+| Gestion des stocks (US37) | Uriel | 9 | 9 | 0 | 0
+| Mes informations et sécurité (US04) | Uriel | 11 | 11 | 0 | 0
+| Gérer ses adresses (US26) | Uriel | 8 | 8 | 0 | 0
+| Bandeau de cookies (US05) | Uriel | 9 | 9 | 0 | 0
+| Page Notre philosophie (US07) | Uriel | 5 | 5 | 0 | 0
+| Dépôt d'un avis (US31) | Uriel | 14 | 14 | 0 | 0
+| Modération des avis (US41) | Uriel | 10 | 10 | 0 | 0
+| Blocage des mauvais payeurs (TS16.3) | Uriel | 6 | 6 | 0 | 0
+| *Total* | | *227* | *147* | *0* | *80*
 |===
 
 
@@ -1096,104 +1102,104 @@ RE-05 et RE-06 : dans `BD_appliquer_filtre_recherche`, la deuxième boucle relit
 | Ouvrir le panier
 | localhost:8000/visiteur/panier.php
 | "Mon panier", "Votre panier est vide." et le bouton "Voir le catalogue"
-| 
-| NT
+| Page "Mon panier" affichée avec le message "Votre panier est vide." et le bouton "Voir le catalogue"
+| OK
 
 | PA-02
 | Fiche Eau de parfum Ambre doux, variante 30 ml (FP-01)
 | Choisir la quantité 2 et cliquer sur "Ajouter au panier"
 | quantité 2
 | Retour sur la fiche avec le message vert "Le produit a bien été ajouté à votre panier." et le bouton "Voir mon panier"
-| 
-| NT
+| Redirection vers la fiche avec bandeau vert de confirmation et lien "Voir mon panier"
+| OK
 
 | PA-03
 | Avoir fait PA-02
 | Cliquer sur "Voir mon panier"
 | -
 | Ligne "Eau de parfum Ambre doux - 30 ml", prix unitaire 39,90 €, quantité 2, sous-total 79,80 € et "Total : 79,80 €"
-| 
-| NT
+| Ligne affichée à 39,90 €, qté 2, sous-total 79,80 € et total 79,80 €
+| OK
 
 | PA-04
 | Avoir fait PA-02
 | Sur la fiche, ajouter encore 10 flacons de la même variante
 | quantité 10
 | Message "L'article a été ajouté (quantité limitée au stock disponible)." et quantité 11 dans le panier (stock de la variante)
-| 
-| NT
+| Ajout plafonné au stock disponible (11) avec message d'information
+| OK
 
 | PA-05
 | Panier de PA-03
 | Ajouter un produit soldé
 | localhost:8000/visiteur/ficheProduit.php?id=3&variante=7, quantité 1
 | Nouvelle ligne avec "18,90 €" barré et 15,12 €. Le total est la somme des sous-totaux (94,92 €)
-| 
-| NT
+| Prix barré affiché, remise appliquée (15,12 €) et total recalculé à 94,92 €
+| OK
 
 | PA-06
 | Panier de PA-03
 | Mettre la quantité à 3 et cliquer sur "OK"
 | 3
 | Message "Quantité mise à jour." et sous-total 119,70 €
-| 
-| NT
+| Quantité passée à 3, message de confirmation et sous-total 119,70 €
+| OK
 
 | PA-07
 | Panier de PA-03
 | Mettre une quantité supérieure au stock et cliquer sur "OK"
 | 50
 | Message rouge "La quantité a été ajustée au stock disponible (11)." et quantité 11
-| 
-| NT
+| Alerte rouge affichée et quantité recadrée à 11
+| OK
 
 | PA-08
 | Panier de PA-03
 | Mettre la quantité à 0 et cliquer sur "OK"
 | 0
 | Message "L'article a été retiré du panier." et la ligne disparaît
-| 
-| NT
+| Ligne supprimée avec message de retrait
+| OK
 
 | PA-09
 | Panier de PA-03
 | Cliquer sur "Supprimer" sur la ligne
 | -
 | Message "L'article a été supprimé du panier." et la ligne disparaît
-| 
-| NT
+| Ligne supprimée avec message de confirmation
+| OK
 
 | PA-10
 | Panier avec au moins deux lignes
 | Cliquer sur "Vider le panier"
 | -
 | Message "Le panier a été vidé." puis "Votre panier est vide."
-| 
-| NT
+| Panier vidé et état vide affiché
+| OK
 
 | PA-11
 | Ne pas être connecté, panier non vide
 | Regarder le bas du panier
 | -
 | Boutons "Se connecter" et "Créer un compte pour commander", pas de bouton "Valider mon panier"
-| 
-| NT
+| Boutons de connexion/inscription présents, validation masquée
+| OK
 
 | PA-12
 | Avoir fait PA-11
 | Se connecter (CO-02), puis rouvrir le panier
 | recette@innosens.fr / Recette2026
 | Les articles ajoutés avant la connexion sont toujours là et le bouton "Valider mon panier" s'affiche
-| 
-| NT
+| Panier conservé après connexion et bouton "Valider mon panier" visible
+| OK
 
 | PA-13
 | Panier avec 5 flacons d'Ambre doux 30 ml, puis stock de la variante mis à 2 (ST-03 ou SQL)
 | Recharger le panier
 | `UPDATE Variante_Produit SET quantite = 2 WHERE id_article = 41;`
 | "Stock max : 2" en rouge sur la ligne, message "Une quantité dépasse le stock disponible. Modifiez votre panier avant de continuer." et pas de bouton "Valider mon panier". Remettre ensuite le stock à 11
-| 
-| NT
+| Alerte stock max affichée, validation bloquée ; stock remis à 11 en fin de test
+| OK
 |===
 
 == Commande, paiement et historique (US24, US27 et US30)
@@ -1213,120 +1219,258 @@ RE-05 et RE-06 : dans `BD_appliquer_filtre_recherche`, la deuxième boucle relit
 | Ouvrir l'historique des commandes
 | localhost:8000/client/historiqueCommandes.php
 | "Mes commandes" et "Vous n'avez pas encore passé de commande."
-| 
-| NT
+| Page "Mes commandes" affichée avec le message d'absence de commande
+| OK
 
 | CM-02
 | Ne pas être connecté
 | Ouvrir directement la validation de commande
 | localhost:8000/client/validationCommande.php
 | Retour sur la page de connexion avec "Veuillez vous connecter."
-| 
-| NT
+| Redirection vers la connexion avec message demandé
+| OK
 
 | CM-03
 | Panier : 2 flacons d'Ambre doux 30 ml (PA-03)
 | Cliquer sur "Valider mon panier"
 | -
 | Page "Valider ma commande" : articles, "Total : 79,80 €", listes "Adresse de livraison" et "Adresse de facturation" avec "12 rue des Lilas, 31100 Toulouse", lien "Gérer mes adresses" et bouton "Valider ma commande" actif
-| 
-| NT
+| Récapitulatif complet, adresses chargées et bouton actif
+| OK
 
 | CM-04
 | Avoir fait CM-03
 | Cliquer sur "Valider ma commande"
 | -
 | Page "Merci, votre commande est enregistrée" avec le numéro, la date, "Statut : devis", les deux adresses, les articles et le total. Le panier est vide
-| 
-| NT
+| Confirmation affichée au statut `devis`, panier vidé
+| OK
 
 | CM-05
 | Avoir fait CM-04
 | Dans le client MariaDB, chercher la commande et ses lignes
 | `SELECT c.statut_commande, c.montant_total, lc.id_article, lc.quantite_commandee FROM Commande c JOIN Ligne_Commande lc ON lc.id_commande = c.id_commande JOIN Client cl ON cl.id_client = c.id_client WHERE cl.email = 'recette@innosens.fr';`
 | Une ligne : statut devis, montant 79.80, article 41, quantité 2
-| 
-| NT
+| Ligne confirmée en base (`devis`, 79.80, article 41, qté 2)
+| OK
 
 | CM-06
 | Avoir fait CM-04
 | Vérifier le stock de la variante commandée
 | `SELECT quantite FROM Variante_Produit WHERE id_article = 41;`
 | 9 (11 moins les 2 flacons commandés)
-| 
-| NT
+| Stock décrémenté à 9 en base
+| OK
 
 | CM-07
 | Avoir fait CM-04
 | Cliquer sur "Procéder au paiement"
 | -
 | Page "Paiement de la commande #..." avec "Statut actuel : devis", le montant à régler et les modes Carte bancaire (CB), PayPal et Virement bancaire
-| 
-| NT
+| Écran de paiement affiché avec les 3 modes proposés
+| OK
 
 | CM-08
 | Avoir fait CM-07
 | Cliquer sur "Valider le paiement" sans choisir de mode
 | -
 | Le navigateur bloque l'envoi et demande de choisir une option
-| 
-| NT
+| Validation HTML5 bloquée, soumission empêchée
+| OK
 
 | CM-09
 | Avoir fait CM-07
 | Choisir "Carte bancaire (CB)" et valider le paiement
 | CB
 | Page de confirmation avec "Statut : réglée". En base, un règlement "validé", méthode CB, avec une référence qui commence par TRX-
-| 
-| NT
+| Commande passée à `réglée`, règlement `validé` avec référence `TRX-...`
+| OK
 
 | CM-10
 | Nouvelle commande au statut devis (CM-03 et CM-04)
 | Payer par virement
 | Virement bancaire
 | La commande reste au statut "devis". En base, un règlement "en attente", sans référence
-| 
-| NT
+| Statut maintenu à `devis`, règlement `en attente` sans référence
+| OK
 
 | CM-11
 | Aucun
 | Ouvrir le paiement d'une commande d'un autre client
 | localhost:8000/client/paiement.php?id_commande=1
 | Retour sur "Mes commandes" : un client ne peut pas payer la commande d'un autre
-| 
-| NT
+| Accès refusé et redirection vers "Mes commandes"
+| OK
 
 | CM-12
 | Avoir fait CM-09
 | Ouvrir l'historique des commandes
 | localhost:8000/client/historiqueCommandes.php
 | La commande s'affiche avec son numéro, sa date, son statut, ses articles, les frais de livraison et le total
-| 
-| NT
+| Commande visible dans l'historique avec détails et totaux
+| OK
 
 | CM-13
 | Panier : Coffret Bonne mine (LO-05)
 | Cliquer sur "Valider mon panier"
 | -
 | Le coffret apparaît dans le récapitulatif de la commande avec son prix
-| 
-| NT
+| Coffret présent dans le récapitulatif avec son tarif
+| OK
 
 | CM-14
 | Avoir fait CM-12
 | Ouvrir le détail d'une commande (US30.2)
 | localhost:8000/client/detailCommande.php
 | Le détail de la commande s'affiche
-| 
-| NT
+| Fiche détaillée affichée (adresses, lignes, montants)
+| OK
 
 | CM-15
 | Commande impayée du client (US24.3)
 | Ouvrir la validation de commande
 | -
 | Message "Vous avez un ou plusieurs impayés en cours : la validation de commande est bloquée tant que la situation n'est pas régularisée." et bouton grisé
-| 
-| NT
+| Blocage affiché et bouton de validation désactivé
+| OK
+|===
+
+== Gestion des comptes clients (US40)
+
+*Critères d'acceptation (backlog)* : liste des comptes clients ; consultation de la fiche détaillée (adresses, historique des commandes) ; activation/désactivation du compte (`compte_actif`) ; protection CSRF ; suppression sécurisée (bloquée si commandes ou avis liés, transactionnelle sinon).
+
+*Responsable* : Sacha AYME
+
+*Prérequis commun* : être connecté avec un compte administrateur (`verifConnexionAdmin.php`).
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| CL-01
+| Aucun
+| Ouvrir la page de gestion des clients
+| localhost:8000/Administrateur/gestionClients.php
+| Tableau des clients avec nom, prénom, e-mail, CA cumulé, badge Actif/Désactivé et boutons Profil, Désactiver/Réactiver, Supprimer
+| Tableau chargé avec badges et actions par client
+| OK
+
+| CL-02
+| Avoir fait CL-01
+| Cliquer sur "Profil" d'un client
+| ?id_client=1
+| Affichage de la fiche client (e-mail, téléphone, CA cumulé, adresses et historique des commandes) avec bouton "Fermer"
+| Fiche client affichée avec adresses et commandes
+| OK
+
+| CL-03
+| Avoir fait CL-01
+| Cliquer sur "Désactiver" puis "Réactiver" sur un client
+| action=toggle_actif + csrf_token valide
+| Message vert de mise à jour, bascule `compte_actif` en base et changement du badge Actif / Désactivé
+| Bascule `compte_actif` effective en base et badge mis à jour
+| OK
+
+| CL-04
+| Avoir fait CL-01
+| Envoyer un POST `toggle_actif` sans jeton CSRF ou avec un jeton invalide
+| csrf_token invalide
+| Message rouge "Jeton de sécurité invalide. Rechargez la page et réessayez." et `compte_actif` inchangé
+| Rejet CSRF confirmé, statut client inchangé
+| OK
+
+| CL-05
+| Client ayant au moins une commande ou un avis
+| Cliquer sur "Supprimer" et confirmer
+| action=supprimer
+| Message rouge bloquant la suppression avec le nombre de commandes et d'avis liés ; compte conservé en base
+| Suppression bloquée avec message explicatif, compte conservé
+| OK
+
+| CL-06
+| Client sans commande ni avis
+| Cliquer sur "Supprimer" et confirmer
+| action=supprimer
+| Suppression transactionnelle des tables annexes (`Client_Adresse`, `Favoris`, `Carte_Bancaire`) puis du client ; message vert de confirmation
+| Transaction validée, dépendances et compte supprimés
+| OK
+
+| CL-07
+| Ne pas être connecté en admin
+| Ouvrir directement la page
+| localhost:8000/Administrateur/gestionClients.php
+| Redirection vers la page de connexion administrateur
+| Redirection vers la connexion admin
+| OK
+|===
+
+== Gestion des commandes (US44)
+
+*Critères d'acceptation (backlog)* : consultation des commandes clients ; filtrage par statut (`devis`, `réglée`, `expédiée`, `livrée`, `impaye`) ; avancement séquentiel des statuts (`devis` → `réglée` → `expédiée` → `livrée`) ; blocage des états terminaux ou en impayé.
+
+*Responsable* : Sacha AYME
+
+*Prérequis commun* : être connecté avec un compte administrateur (`verifConnexionAdmin.php`).
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| GC-01
+| Aucun
+| Ouvrir la page de gestion des commandes
+| localhost:8000/Administrateur/gestionCommandes.php
+| Liste des commandes triées par date décroissante avec N°, client, e-mail, date, montant, badge de statut et bouton d'action adapté
+| Liste triée affichée avec statuts et boutons d'action
+| OK
+
+| GC-02
+| Avoir fait GC-01
+| Sélectionner un statut dans le filtre déroulant
+| ?statut=réglée
+| Rechargement de la page affichant uniquement les commandes au statut `réglée`
+| Filtrage appliqué, seules les commandes `réglée` sont listées
+| OK
+
+| GC-03
+| Avoir fait GC-01
+| Cliquer sur "Passer à réglée" sur une commande en `devis`
+| id_commande (POST)
+| Mise à jour en base vers `réglée`, message vert de confirmation et répercussion côté client
+| Statut mis à jour en `réglée` avec confirmation
+| OK
+
+| GC-04
+| Avoir fait GC-01
+| Cliquer sur "Passer à expédiée" puis "Passer à livrée"
+| id_commande (POST)
+| Enchaînement `réglée` → `expédiée` → `livrée` ; une fois `livrée`, affichage de "Terminée" sans bouton d'action
+| Transitions exécutées puis état "Terminée" affiché
+| OK
+
+| GC-05
+| Commande au statut `impaye`
+| Observer la ligne de commande
+| statut_commande = 'impaye'
+| Mention rouge "Impayé" sans bouton d'avancement ; tentative de changement refusée avec message d'erreur
+| Mention "Impayé" affichée, avancement bloqué
+| OK
+
+| GC-06
+| Avoir fait GC-01
+| Envoyer un identifiant invalide ou inexistant en POST
+| id_commande=0 ou 999999
+| Message rouge ("Numéro de commande invalide." ou "Commande introuvable.") sans modification en base
+| Erreur affichée, aucune modification en base
+| OK
+
+| GC-07
+| Ne pas être connecté en admin
+| Ouvrir directement la page
+| localhost:8000/Administrateur/gestionCommandes.php
+| Redirection vers la page de connexion administrateur
+| Redirection vers la connexion admin
+| OK
 |===
 
 [NOTE]
@@ -1544,64 +1688,64 @@ Les pages du dossier `Administrateur` commencent par `include/verifConnexionAdmi
 | Ouvrir la page de connexion administrateur
 | localhost:8000/formConnexionAdmin.php
 | Le formulaire "Connexion Administrateur" s'affiche avec les champs e-mail et mot de passe et le bouton "Se connecter"
-| 
-| NT
+| Formulaire "Connexion Administrateur" avec e-mail, mot de passe et bouton "Se connecter"
+| OK
 
 | AD-02
 | Base rechargée avec le compte administrateur
 | Saisir les identifiants et cliquer sur "Se connecter"
 | admin@innosens.fr / Admin2026
 | Arrivée sur le tableau de bord (`Administrateur/tableauBordAdmin.php`) avec "Bienvenue, Test !", le lien "Gérer les stocks" et le lien "Déconnexion"
-| 
-| NT
+| Tableau de bord avec "Bienvenue, Test !", le lien "Gérer les stocks" et "Déconnexion"
+| OK
 
 | AD-03
 | Page de connexion administrateur ouverte
 | Saisir un mauvais mot de passe et se connecter
 | admin@innosens.fr / admin2026
 | Retour sur la page de connexion administrateur avec le message rouge "Le mot de passe ou l'email est incorrect."
-| 
-| NT
+| Retour sur la connexion administrateur avec "Le mot de passe ou l'email est incorrect."
+| OK
 
 | AD-04
 | Page de connexion administrateur ouverte
 | Se connecter avec le compte d'un client
 | recette@innosens.fr / Recette2026
 | Même message que AD-03 : un compte client ne donne pas accès au back-office
-| 
-| NT
+| Même message que AD-03 : "Le mot de passe ou l'email est incorrect."
+| OK
 
 | AD-05
 | Aucun
 | Ouvrir directement l'adresse de la page de traitement
 | localhost:8000/traitConnexionAdmin.php
 | Retour sur la page de connexion administrateur avec le message "Erreur d'identification... Recommencez"
-| 
-| NT
+| Retour sur la connexion administrateur avec "Erreur d'identification... Recommencez"
+| OK
 
 | AD-06
 | Aucun administrateur connecté
 | Ouvrir directement une page du back-office
 | localhost:8000/Administrateur/gestionSttocks.php
 | Retour sur la page de connexion administrateur avec le message "Veuillez vous connecter."
-| 
-| NT
+| Retour sur la connexion administrateur avec "Veuillez vous connecter."
+| OK
 
 | AD-07
 | Être connecté en tant que client (CO-02), pas en administrateur
 | Ouvrir directement le tableau de bord
 | localhost:8000/Administrateur/tableauBordAdmin.php
 | Même résultat que AD-06 : la session d'un client ne donne pas accès au back-office
-| 
-| NT
+| Connecté en client : retour sur la connexion administrateur avec "Veuillez vous connecter."
+| OK
 
 | AD-08
 | Être connecté en administrateur (AD-02)
 | Cliquer sur "Déconnexion", puis ouvrir le tableau de bord
 | localhost:8000/Administrateur/tableauBordAdmin.php
 | Retour sur la page de connexion administrateur après la déconnexion. L'ouverture du tableau de bord renvoie vers la connexion avec "Veuillez vous connecter."
-| 
-| NT
+| Après "Déconnexion" : retour sur la connexion administrateur. Le tableau de bord renvoie ensuite vers la connexion avec "Veuillez vous connecter."
+| OK
 |===
 
 
@@ -1622,72 +1766,72 @@ Les pages du dossier `Administrateur` commencent par `include/verifConnexionAdmi
 | Sur le tableau de bord, cliquer sur "Gérer les stocks"
 | -
 | Page "Gestion des stocks" : tableau des 99 variantes triées par produit, colonnes Produit, Variante, Stock actuel, Stock minimum et État, et message jaune "7 variante(s) sous le stock minimum : pensez au réapprovisionnement."
-| 
-| NT
+| Page "Gestion des stocks" : 99 variantes, colonnes Produit, Variante, Stock actuel, Stock minimum, État, message "7 variante(s) sous le stock minimum : pensez au réapprovisionnement."
+| OK
 
 | ST-02
 | Avoir fait ST-01
 | Repérer trois lignes
 | Eau de parfum Ambre doux 50 ml, Bronzer crème Brun profond, Eau de parfum Santal 30 ml
 | Ambre doux 50 ml : stock 0, badge rouge "Rupture", ligne en rouge. Brun profond : 8 pour un minimum de 15, badge jaune "Sous le minimum", ligne en rouge. Santal 30 ml : badge vert "OK"
-| 
-| NT
+| Ambre doux 50 ml : 0, badge "Rupture", ligne rouge. Brun profond : 8 pour 15, badge "Sous le minimum", ligne rouge. Santal 30 ml : badge "OK"
+| OK
 
 | ST-03
 | Avoir fait ST-01
 | Sur la ligne Eau de parfum Santal 30 ml, saisir un stock sous le minimum et cliquer sur "Enregistrer"
 | Stock actuel 2, Stock minimum 10
 | Message vert "Le stock de la variante 30 ml a bien été mis à jour.", badge "Sous le minimum" sur la ligne et message jaune qui passe à 8 variantes
-| 
-| NT
+| Message vert "Le stock de la variante 30 ml a bien été mis à jour.", badge "Sous le minimum" et message jaune à 8 variantes
+| OK
 
 | ST-04
 | Avoir fait ST-03
 | Ouvrir la fiche Eau de parfum Santal, variante 30 ml
 | localhost:8000/visiteur/ficheProduit.php?id=14
 | Disponibilité "Plus que 2 en stock" : la fiche utilise le nouveau stock
-| 
-| NT
+| Fiche Santal, variante 30 ml : "Plus que 2 en stock"
+| OK
 
 | ST-05
 | Avoir fait ST-01
 | Saisir un stock négatif et cliquer sur "Enregistrer"
 | -3
 | Le navigateur bloque l'envoi avec "La valeur doit être supérieure ou égale à 0."
-| 
-| NT
+| Le navigateur bloque l'envoi et affiche son message de validation (valeur minimale 0)
+| OK
 
 | ST-06
 | Avoir fait ST-01
 | Avec les outils de développement, retirer l'attribut `min` du champ, saisir un stock négatif et enregistrer
 | -3
 | Message rouge "Le stock et le stock minimum doivent être des nombres entiers supérieurs ou égaux à 0." et stock inchangé : le contrôle est aussi fait côté serveur
-| 
-| NT
+| Message rouge "Le stock et le stock minimum doivent être des nombres entiers supérieurs ou égaux à 0." et stock inchangé (2)
+| OK
 
 | ST-07
 | Avoir fait ST-01
 | Vider le champ du stock minimum et cliquer sur "Enregistrer"
 | champ vide
 | Le navigateur bloque l'envoi et indique que le champ est obligatoire
-| 
-| NT
+| Le navigateur bloque l'envoi et indique que le champ est obligatoire
+| OK
 
 | ST-08
 | Être connecté en administrateur
 | Ouvrir directement la page de traitement
 | localhost:8000/Administrateur/traitStocks.php
 | Retour sur la gestion des stocks avec le message "Erreur lors de l'envoi du formulaire."
-| 
-| NT
+| Retour sur la gestion des stocks avec "Erreur lors de l'envoi du formulaire."
+| OK
 
 | ST-09
 | Avoir fait ST-03
 | Remettre le stock d'origine de la ligne Santal 30 ml
 | Stock actuel 130, Stock minimum 5
 | Message de confirmation et badge "OK". Le message jaune revient à 7 variantes
-| 
-| NT
+| Message de confirmation, badge "OK" et message jaune revenu à 7 variantes
+| OK
 |===
 
 == Mes informations et sécurité (US04)
@@ -1707,88 +1851,88 @@ Les pages du dossier `Administrateur` commencent par `include/verifConnexionAdmi
 | Sur l'espace client, cliquer sur "Mes informations et sécurité"
 | -
 | Partie "Mes informations" avec le formulaire prérempli (Recette, Jean, recette@innosens.fr, téléphone vide) et partie "Sécurité" avec les trois champs de mot de passe
-| 
-| NT
+| Partie "Mes informations" préremplie (Recette, Jean, recette@innosens.fr, téléphone vide) et partie "Sécurité" avec les trois champs
+| OK
 
 | MI-02
 | Avoir fait MI-01
 | Saisir un téléphone et cliquer sur "Enregistrer"
 | 0612345678
 | Message vert "Vos informations ont bien été modifiées." et le téléphone reste affiché après rechargement de la page
-| 
-| NT
+| Message vert "Vos informations ont bien été modifiées.", téléphone 0612345678 toujours affiché après rechargement
+| OK
 
 | MI-03
 | Avoir fait MI-01
 | Saisir un nom avec un chiffre et enregistrer
 | Recette2
 | Message rouge "Le nom doit être composé de 1 à 50 lettres (sans accent)." et nom inchangé en base
-| 
-| NT
+| Message rouge "Le nom doit être composé de 1 à 50 lettres (sans accent).", nom inchangé en base (Recette)
+| OK
 
 | MI-04
 | Avoir fait MI-01
 | Saisir un téléphone de 9 chiffres et enregistrer
 | 061234567
 | Message "Le numéro doit se composer d'uniquement 10 chiffres."
-| 
-| NT
+| Message "Le numéro doit se composer d'uniquement 10 chiffres."
+| OK
 
 | MI-05
 | Avoir fait MI-01
 | Saisir l'e-mail d'un autre client et enregistrer
 | camille.martin@exemple.fr
 | Message "Cet e-mail est déjà utilisé par un autre compte."
-| 
-| NT
+| Message "Cet e-mail est déjà utilisé par un autre compte."
+| OK
 
 | MI-06
 | Avoir fait MI-01
 | Changer l'e-mail, se déconnecter et se reconnecter avec le nouvel e-mail, puis remettre l'ancien
 | recette2@innosens.fr / Recette2026
 | Message de confirmation, la connexion fonctionne avec le nouvel e-mail, puis l'ancien e-mail est remis sans erreur
-| 
-| NT
+| Message de confirmation, connexion réussie avec recette2@innosens.fr, puis ancien e-mail remis sans erreur
+| OK
 
 | MI-07
 | Avoir fait MI-01
 | Dans "Sécurité", saisir un mauvais mot de passe actuel
 | Faux2026! / Recette2027! / Recette2027!
 | Message rouge "Le mot de passe actuel est incorrect." dans la partie Sécurité
-| 
-| NT
+| Message rouge "Le mot de passe actuel est incorrect." dans la partie Sécurité
+| OK
 
 | MI-08
 | Avoir fait MI-01
 | Saisir un nouveau mot de passe trop simple
 | Recette2026 / recette / recette
-| Message "Le nouveau mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial."
-| 
-| NT
+| Message "Le nouveau mot de passe doit contenir au moins une majuscule, une minuscule, un chiffre et un caractère spécial." (le backlog de l'US04 ne fixe pas de longueur minimale)
+| Message "Le nouveau mot de passe doit contenir au moins une majuscule, une minuscule, un chiffre et un caractère spécial."
+| OK
 
 | MI-09
 | Avoir fait MI-01
 | Saisir deux nouveaux mots de passe différents
 | Recette2026 / Recette2027! / Recette2028!
 | Message "Les deux nouveaux mots de passe ne correspondent pas."
-| 
-| NT
+| Message "Les deux nouveaux mots de passe ne correspondent pas."
+| OK
 
 | MI-10
 | Avoir fait MI-01
 | Changer le mot de passe, se déconnecter, puis se connecter avec l'ancien puis avec le nouveau
 | Recette2026 / Recette2027! / Recette2027!
 | Message vert "Votre mot de passe a bien été modifié.". La connexion avec Recette2026 est refusée, celle avec Recette2027! fonctionne
-| 
-| NT
+| Message vert "Votre mot de passe a bien été modifié.". Connexion avec Recette2026 refusée, connexion avec Recette2027! réussie
+| OK
 
 | MI-11
 | Ne pas être connecté
 | Ouvrir directement la page
 | localhost:8000/client/mesInformations.php
 | Retour sur la page de connexion avec "Veuillez vous connecter."
-| 
-| NT
+| Retour sur la page de connexion avec "Veuillez vous connecter."
+| OK
 |===
 
 == Gérer ses adresses (US26)
@@ -1808,64 +1952,64 @@ Les pages du dossier `Administrateur` commencent par `include/verifConnexionAdmi
 | Sur l'espace client, cliquer sur "Mes adresses"
 | -
 | Page "Mes adresses" avec l'adresse 12 rue des Lilas, 31100 Toulouse, France, ses boutons "Modifier" et "Supprimer", et le bouton "Ajouter une adresse"
-| 
-| NT
+| Page "Mes adresses" avec 12 rue des Lilas, 31100 Toulouse, France, les boutons "Modifier" et "Supprimer" et "Ajouter une adresse"
+| OK
 
 | AR-02
 | Avoir fait AR-01
 | Cliquer sur "Ajouter une adresse", remplir le formulaire et enregistrer
 | 5 allee des Pins / Bat B / 31500 / Toulouse / France
 | Retour sur "Mes adresses" avec le message vert "L'adresse a bien été ajoutée." et deux adresses dans la liste
-| 
-| NT
+| Message vert "L'adresse a bien été ajoutée." et 2 adresses dans la liste
+| OK
 
 | AR-03
 | Formulaire "Ajouter une adresse" ouvert
 | Saisir une ville avec un tiret
 | Saint-Orens
 | Message "La ville doit être composée de 1 à 50 lettres (sans accent) ou espaces."
-| 
-| NT
+| Message "La ville doit être composée de 1 à 50 lettres (sans accent) ou espaces."
+| OK
 
 | AR-04
 | Formulaire "Ajouter une adresse" ouvert
 | Saisir un code postal avec une lettre
 | 31A00
 | Message "Le code postal doit se constituer de 1 à 10 chiffres."
-| 
-| NT
+| Message "Le code postal doit se constituer de 1 à 10 chiffres."
+| OK
 
 | AR-05
 | Avoir fait AR-02
 | Cliquer sur "Modifier" sous la nouvelle adresse, changer le code postal et enregistrer
 | 31200
 | Formulaire "Modifier une adresse" prérempli, puis message "L'adresse a bien été modifiée." et code postal 31200 dans la liste
-| 
-| NT
+| Formulaire "Modifier une adresse" prérempli, puis "L'adresse a bien été modifiée." et 31200 dans la liste
+| OK
 
 | AR-06
 | Aucun
 | Ouvrir la modification d'une adresse d'un autre client
 | localhost:8000/client/formAdresse.php?id=1
 | Retour sur "Mes adresses" avec le message rouge "Adresse introuvable."
-| 
-| NT
+| Retour sur "Mes adresses" avec "Adresse introuvable."
+| OK
 
 | AR-07
 | Avoir fait AR-02
 | Cliquer sur "Supprimer" sous la nouvelle adresse et confirmer
 | -
 | Une fenêtre demande confirmation, puis message "L'adresse a bien été supprimée." et l'adresse disparaît
-| 
-| NT
+| Fenêtre "Voulez-vous vraiment supprimer cette adresse ?", puis "L'adresse a bien été supprimée." et l'adresse disparaît
+| OK
 
 | AR-08
 | Commande au statut devis avec l'adresse 12 rue des Lilas (CM-04)
 | Cliquer sur "Supprimer" sous cette adresse et confirmer
 | -
 | Message rouge "Cette adresse est utilisée par une commande en cours : elle ne pourra être supprimée qu'après la livraison." et l'adresse reste dans la liste
-| 
-| NT
+| Message rouge "Cette adresse est utilisée par une commande en cours : elle ne pourra être supprimée qu'après la livraison." et l'adresse reste dans la liste (commande au statut devis créée en SQL)
+| OK
 |===
 
 == Bandeau de cookies (US05)
@@ -1885,70 +2029,551 @@ Les pages du dossier `Administrateur` commencent par `include/verifConnexionAdmi
 | Ouvrir le site
 | localhost:8000
 | Un bandeau s'affiche en bas de la page avec le texte sur les cookies et les boutons "Accepter", "Refuser" et "Personnaliser"
-| 
-| NT
+| Bandeau affiché en bas de l'accueil avec le texte sur les cookies et les boutons Accepter, Refuser et Personnaliser
+| OK
 
 | CK-02
 | Avoir fait CK-01
 | Cliquer sur "Personnaliser"
 | -
 | Le bandeau s'agrandit avec "Cookies essentiels (toujours actifs)" coché et grisé, les cases Préférences et Statistiques, et le bouton "Enregistrer mes choix"
-| 
-| NT
+| Le bandeau s'agrandit : "Cookies essentiels (toujours actifs)" coché et grisé, cases Préférences et Statistiques, bouton "Enregistrer mes choix"
+| OK
 
 | CK-03
 | Avoir fait CK-01
 | Cliquer sur "Accepter", puis changer de page
 | -
 | Le bandeau disparaît et ne revient pas. Le cookie `consentement_cookies` contient preferences 1 et statistiques 1 et expire dans 6 mois
-| 
-| NT
+| Bandeau disparu, absent sur le catalogue. consentement_cookies = {"preferences": 1, "statistiques": 1}, expire dans 183 jours (6 mois)
+| OK
 
 | CK-04
 | Avoir fait CK-01
 | Cliquer sur "Refuser"
 | -
 | Le bandeau disparaît. Le cookie `consentement_cookies` contient preferences 0 et statistiques 0
-| 
-| NT
+| Bandeau disparu. consentement_cookies = {"preferences": 0, "statistiques": 0}
+| OK
 
 | CK-05
 | Avoir fait CK-04
 | Se connecter en cochant "Se souvenir de moi"
 | recette@innosens.fr / Recette2026
 | Seuls les cookies `PHPSESSID` et `consentement_cookies` sont présents : aucun cookie `email`
-| 
-| NT
+| Connexion réussie. Cookies présents : PHPSESSID, consentement_cookies. Aucun cookie email
+| OK
 
 | CK-06
 | Avoir fait CK-02
 | Cocher seulement "Préférences" et cliquer sur "Enregistrer mes choix"
 | -
 | Le bandeau disparaît. Le cookie `consentement_cookies` contient preferences 1 et statistiques 0
-| 
-| NT
+| Bandeau disparu. consentement_cookies = {"preferences": 1, "statistiques": 0}
+| OK
 
 | CK-07
 | Cookie `email` présent (CO-09)
 | Cliquer sur "Gérer mes cookies" dans le pied de page, puis sur "Refuser"
 | -
 | Le bandeau réapparaît avec les choix actuels cochés. Après "Refuser", le cookie `email` est supprimé
-| 
-| NT
+| Cookie email présent avant. "Gérer mes cookies" réaffiche le bandeau avec Préférences et Statistiques cochées ; après "Refuser", le cookie email est supprimé
+| OK
 
 | CK-08
 | Avoir fait CK-01
 | Ouvrir une catégorie (CA-03), puis cliquer sur "Accepter"
 | -
 | Retour sur la même page (`catalogue.php?id_cat=16`) et non sur l'accueil
-| 
-| NT
+| Retour sur /visiteur/catalogue.php?id_cat=16
+| OK
 
 | CK-09
 | Avoir fait CK-01
 | Avec les outils de développement, remplacer la valeur du champ caché `retour` par une adresse externe, puis cliquer sur "Accepter"
 | https://exemple.com
 | Le visiteur reste sur le site (redirection vers la racine) : le retour n'accepte que les pages du site
-| 
+| Le visiteur reste sur le site : redirection vers la racine puis l'accueil (/visiteur/accueil.php), pas vers exemple.com
+| OK
+|===
+
+== Page Notre philosophie (US07)
+
+*Critères d'acceptation (backlog)* : lien dans le menu et dans le pied de page de toutes les pages ; textes et visuels de la MOA, images avec texte alternatif ; charte graphique respectée ; affichage correct sur mobile, tablette et ordinateur.
+
+*Responsable* : Uriel DEGRUGILLIER
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| PH-01
+| Aucun
+| Dans le menu, cliquer sur "Notre philosophie"
+| -
+| La page `visiteur/philosophie.php` s'affiche avec "Notre philosophie" souligné dans le menu, le titre "Prendre soin de soi, naturellement.", une photo, la partie "Nos engagements" (4 encadrés) et la partie "Des parfums élaborés à Grasse" avec le bouton "Découvrir la collection"
+| Page affichée avec "Notre philosophie" souligné dans le menu, le titre "Prendre soin de soi, naturellement.", une photo, "Nos engagements" (4 encadrés) et "Des parfums élaborés à Grasse" avec le bouton "Découvrir la collection"
+| OK
+
+| PH-02
+| Être sur une autre page, par exemple le catalogue
+| Cliquer sur "Notre philosophie" dans le pied de page
+| -
+| La page Notre philosophie s'affiche. Le lien est présent dans le pied de page de toutes les pages, y compris dans l'espace client et le back-office
+| Le lien du pied de page du catalogue ouvre la page. Le lien est aussi présent dans l'espace client et le back-office
+| OK
+
+| PH-03
+| Avoir fait PH-01
+| Avec les outils de développement, inspecter les deux images
+| -
+| Chaque image a un texte alternatif (`alt`) qui décrit la photo
+| Les 2 images ont un texte alternatif qui décrit la photo : "Crème de jour, crème de nuit et exfoliant doux InnoSens posés sur un fond clair" / "Flacon de l'eau de parfum Ambre doux InnoSens en 50 ml"
+| OK
+
+| PH-04
+| Avoir fait PH-01
+| Passer en affichage mobile (outils de développement, largeur 375 pixels), puis tablette (768 pixels)
+| -
+| Les blocs s'empilent les uns sous les autres, les 4 encadrés passent sur une ou deux colonnes, sans défilement horizontal ni texte coupé
+| En 375 et 768 pixels : les blocs s'empilent, les encadrés passent sur une puis deux colonnes, sans défilement horizontal
+| OK
+
+| PH-05
+| Avoir fait PH-01
+| Cliquer sur "Découvrir la collection"
+| -
+| La page "Nos produits" s'affiche
+| La page "Nos produits" s'affiche
+| OK
+|===
+
+[NOTE]
+====
+Les textes de la page ont été écrits à partir des contenus du site en attendant ceux de la MOA. Ils sont à remplacer par les textes fournis par InnoSens, sans en changer le sens.
+====
+
+== Dépôt d'un avis (US31)
+
+*Critères d'acceptation (backlog)* : réservé aux clients connectés, uniquement pour un produit d'une commande livrée, contrôlé en base par un trigger ; un seul avis par produit et par commande ; note entière de 0 à 4 et commentaire obligatoires ; photos facultatives en jpg, png ou webp, 3 au maximum, 2 Mo au maximum chacune ; message de confirmation et avis visible sur la fiche produit.
+
+*Responsable* : Uriel DEGRUGILLIER
+
+*Prérequis commun* : le compte de recette n'a pas de commande livrée. Les tests utilisent donc la cliente Camille Martin (commande 14 livrée, commande 26 au statut devis), dont on remplace le mot de passe par celui du compte de recette :
+
+[source,sql]
+----
+UPDATE Client SET mdp_hashe = (SELECT m FROM (SELECT mdp_hashe AS m FROM Client WHERE email = 'recette@innosens.fr') t)
+WHERE email = 'camille.martin@exemple.fr';
+----
+
+Se connecter ensuite avec camille.martin@exemple.fr et le mot de passe du compte de recette.
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| DA-01
+| Connectée avec Camille
+| Ouvrir "Voir mes commandes" depuis l'espace client
+| localhost:8000/client/historiqueCommandes.php
+| Les commandes livrées, dont la commande 14, ont un bouton "Donner mon avis". Les commandes qui ne sont pas livrées (par exemple la 26) n'en ont pas
+| 3 commandes livrées ont un bouton "Donner mon avis", dont la 14. La commande 26 (devis) n'en a pas
+| OK
+
+| DA-02
+| Avoir fait DA-01
+| Ouvrir le détail de la commande 14, puis cliquer sur "Laisser un avis" sur la ligne Eau de parfum Éveil
+| localhost:8000/client/detailCommande.php?id_commande=14
+| Le formulaire "Donner mon avis" s'ouvre avec le produit Eau de parfum Éveil déjà choisi
+| Le formulaire "Donner mon avis" s'ouvre avec Eau de parfum Éveil déjà choisi
+| OK
+
+| DA-03
+| Formulaire de la commande 14 ouvert
+| Cliquer sur "Publier mon avis" sans choisir de note ni écrire de commentaire
+| -
+| Le navigateur bloque l'envoi et indique que les champs sont obligatoires
+| Le navigateur bloque l'envoi : la note et le commentaire sont obligatoires
+| OK
+
+| DA-04
+| Formulaire de la commande 14 ouvert
+| Choisir Eau de parfum Éveil, une note, un titre, un commentaire et une photo, puis publier
+| 4 / Super / Très bon parfum / une image png de moins de 2 Mo
+| Arrivée sur la fiche Eau de parfum Éveil avec le message vert "Merci, votre avis a bien été publié.". L'avis s'affiche dans "Avis des clients" avec la photo, et la note moyenne passe à "4,0/4 (2 avis)"
+| Fiche Eau de parfum Éveil avec "Merci, votre avis a bien été publié.", avis "Super" affiché avec sa photo, note "4,0/4 (2 avis)"
+| OK
+
+| DA-05
+| Avoir fait DA-04
+| Rouvrir le formulaire de la commande 14
+| localhost:8000/client/fromAvis.php?commande=14
+| Eau de parfum Éveil n'est plus proposé dans la liste des produits : un seul avis par produit et par commande
+| Eau de parfum Éveil n'est plus proposé dans la liste des produits
+| OK
+
+| DA-06
+| Avoir fait DA-04
+| Avec les outils de développement, ajouter dans la liste une option Éveil (valeur 11) et publier un deuxième avis sur ce produit
+| valeur 11
+| Retour sur le formulaire avec le message "Vous avez déjà donné votre avis sur ce produit pour cette commande."
+| Message "Vous avez déjà donné votre avis sur ce produit pour cette commande."
+| OK
+
+| DA-07
+| Connectée avec Camille
+| Ouvrir le formulaire d'une commande qui n'est pas livrée
+| localhost:8000/client/fromAvis.php?commande=26
+| Message rouge "Vous pouvez donner un avis seulement sur les produits d'une de vos commandes livrées." et aucun formulaire
+| Message rouge "Vous pouvez donner un avis seulement sur les produits d'une de vos commandes livrées." et aucun formulaire
+| OK
+
+| DA-08
+| Formulaire de la commande 14 ouvert
+| Avec les outils de développement, remplacer la valeur du champ caché `id_commande` par 26, puis publier un avis
+| 26
+| Message "Vous pouvez donner un avis seulement sur un produit d'une de vos commandes livrées." : le trigger `trg_verif_avis` refuse l'avis en base
+| Message "Vous pouvez donner un avis seulement sur un produit d'une de vos commandes livrées." : le trigger trg_verif_avis refuse l'avis
+| OK
+
+| DA-09
+| Formulaire de la commande 14 ouvert
+| Avec les outils de développement, changer la valeur d'une note en 5, la choisir et publier
+| note 5
+| Message "La note doit être un nombre entier de 0 à 4."
+| Message "La note doit être un nombre entier de 0 à 4."
+| OK
+
+| DA-10
+| Formulaire de la commande 14 ouvert
+| Publier un avis avec une photo trop lourde
+| image de plus de 2 Mo
+| Message "Chaque photo doit faire 2 Mo au maximum." et aucun avis enregistré
+| Message "Chaque photo doit faire 2 Mo au maximum." et aucun avis enregistré
+| OK
+
+| DA-11
+| Formulaire de la commande 14 ouvert
+| Publier un avis avec un fichier qui n'est pas une image
+| un fichier pdf renommé en .jpg
+| Message "Les photos doivent être au format jpg, png ou webp."
+| Message "Les photos doivent être au format jpg, png ou webp."
+| OK
+
+| DA-12
+| Formulaire de la commande 14 ouvert
+| Publier un avis avec 4 photos
+| 4 images png
+| Message "Vous pouvez envoyer 3 photos au maximum."
+| Message "Vous pouvez envoyer 3 photos au maximum."
+| OK
+
+| DA-13
+| Formulaire de la commande 14 ouvert
+| Publier un avis dont le commentaire contient une balise HTML
+| <b>gras</b>
+| Sur la fiche produit, le texte `<b>gras</b>` s'affiche tel quel, sans mettre le mot en gras
+| Sur la fiche Eau de parfum Brume, le texte "<b>gras</b>" s'affiche tel quel, sans gras
+| OK
+
+| DA-14
+| Ne pas être connecté
+| Ouvrir directement le formulaire
+| localhost:8000/client/fromAvis.php?commande=14
+| Retour sur la page de connexion avec "Veuillez vous connecter."
+| Retour sur la page de connexion avec "Veuillez vous connecter."
+| OK
+|===
+
+== Modération des avis (US41)
+
+*Critères d'acceptation (backlog)* : liste des avis avec produit, client, note, date et état ; un avis est masquable (réversible, absent de la fiche produit) ou supprimable (avec confirmation, définitif), et il est alors retiré de la note moyenne ; une seule réponse officielle par avis, non vide, de 500 caractères au maximum, affichée sous l'avis avec la date ; chaque action est tracée dans le journal.
+
+*Responsable* : Uriel DEGRUGILLIER
+
+*Prérequis commun* : être connecté en administrateur (AD-02).
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| MO-01
+| Aucun
+| Sur le tableau de bord, cliquer sur "Modérer les avis"
+| -
+| Page "Modération des avis" : nombre d'avis et d'avis masqués, puis un tableau avec le produit, le client, la note en étoiles, la date, le texte, l'état "Visible" ou "Masqué", la réponse de la boutique et les boutons "Masquer" et "Supprimer"
+| Page "Modération des avis" : "27 avis, dont 0 masqué(s)", tableau Produit, Client, Note, Date, Avis, État, Réponse de la boutique, Actions avec Masquer et Supprimer
+| OK
+
+| MO-02
+| Avoir fait MO-01
+| Sur l'avis "Parfait" d'Eau de parfum Ambre doux, cliquer sur "Masquer", puis ouvrir la fiche du produit
+| localhost:8000/visiteur/ficheProduit.php?id=15
+| Message vert "L'avis n°22 a été masqué.", ligne grisée avec le badge "Masqué". Sur la fiche, l'avis et sa photo ont disparu et la note passe à "3,0/4 (1 avis)"
+| Message "L'avis n°22 a été masqué.", ligne grisée "Masqué". Sur la fiche, l'avis "Parfait" et sa photo ont disparu, note "3,0/4 (1 avis)"
+| OK
+
+| MO-03
+| Avoir fait MO-02
+| Cliquer sur "Réafficher", puis rouvrir la fiche du produit
+| -
+| Message "L'avis n°22 est de nouveau visible.". Sur la fiche, l'avis revient et la note repasse à "3,5/4 (2 avis)"
+| Message "L'avis n°22 est de nouveau visible.", note revenue à "3,5/4 (2 avis)"
+| OK
+
+| MO-04
+| Un avis sans réponse (DA-04)
+| Écrire une réponse et cliquer sur "Publier la réponse", puis ouvrir la fiche du produit
+| Merci pour votre avis !
+| Message "La réponse à l'avis n°... a été publiée.". La colonne affiche la réponse et sa date à la place du formulaire. Sur la fiche, "Réponse d'InnoSens, le ..." s'affiche sous l'avis
+| Message "La réponse à l'avis n°26 a été publiée.", la réponse et sa date remplacent le formulaire. Sur la fiche, "Réponse d'InnoSens, le 23/12/2026" sous l'avis
+| OK
+
+| MO-05
+| Avis sans réponse
+| Avec les outils de développement, retirer l'attribut `required` de la case, n'écrire que des espaces et publier
+| "   "
+| Message rouge "La réponse ne peut pas être vide."
+| Message rouge "La réponse ne peut pas être vide."
+| OK
+
+| MO-06
+| Avis sans réponse
+| Avec les outils de développement, retirer l'attribut `maxlength`, coller une réponse trop longue et publier
+| 501 caractères
+| Message rouge "La réponse doit contenir au maximum 500 caractères."
+| Message rouge "La réponse doit contenir au maximum 500 caractères."
+| OK
+
+| MO-07
+| Avoir fait MO-04
+| Avec les outils de développement, envoyer une deuxième réponse sur le même avis (par exemple en rechargeant le formulaire d'avant MO-04)
+| -
+| Message rouge "L'avis n°... a déjà une réponse de la boutique." : une seule réponse par avis
+| Message rouge "L'avis n°26 a déjà une réponse de la boutique."
+| OK
+
+| MO-08
+| Avis avec photo (DA-04)
+| Cliquer sur "Supprimer" et confirmer, puis ouvrir la fiche du produit
+| -
+| Une fenêtre demande confirmation, puis message "L'avis n°... a été supprimé.". L'avis n'est plus dans la liste ni sur la fiche, la note moyenne est recalculée, et le fichier de la photo a disparu du dossier `images/avis`
+| Fenêtre "Supprimer définitivement cet avis et ses photos ?", puis "L'avis n°26 a été supprimé.". L'avis a disparu de la liste et de la fiche (note "4,0/4 (1 avis)"), et le fichier images/avis/avis_26_1.png est effacé
+| OK
+
+| MO-09
+| Avoir fait MO-02 à MO-08
+| Ouvrir "Journal des actions" depuis le tableau de bord
+| -
+| Une ligne par action : masquage, réaffichage, réponse et suppression, avec le numéro de l'avis, le produit et l'administrateur
+| Le journal contient une ligne par action (masquage, réaffichage, réponse, suppression) avec l'avis, le produit et l'administrateur Test Admin
+| OK
+
+| MO-10
+| Aucun administrateur connecté
+| Ouvrir directement la page de modération
+| localhost:8000/Administrateur/moderationAvis.php
+| Retour sur la connexion administrateur avec "Veuillez vous connecter."
+| Retour sur la connexion administrateur avec "Veuillez vous connecter."
+| OK
+|===
+
+== Blocage des mauvais payeurs (TS16.3)
+
+*Critères d'acceptation (issue)* : lancement de la procédure stockée `bloquerComptes` depuis la gestion des clients, avec l'administrateur connecté et un seuil saisi ; accès réservé à l'administrateur ; nombre de comptes bloqués affiché ; erreurs 20021 et 20022 avec un message clair.
+
+*Responsable* : Uriel DEGRUGILLIER
+
+*Prérequis commun* : être connecté en administrateur (AD-02), page "Gérer les clients" ouverte. Dans le jeu de données, 3 clients ont 2 commandes impayées (Yasmine Michel, Adam Garnier, Noah Guerin) et 9 clients en ont une.
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| BC-01
+| Aucun
+| Lire le cadre "Bloquer les mauvais payeurs"
+| -
+| Un champ "Nombre d'impayés" (2 par défaut) et un bouton "Bloquer les comptes"
+| Cadre avec le champ "Nombre d'impayés" (2 par défaut) et le bouton "Bloquer les comptes"
+| OK
+
+| BC-02
+| Aucun
+| Saisir un seuil, cliquer sur "Bloquer les comptes" et confirmer
+| 5
+| Message vert "Aucun compte bloqué : aucun client actif n'a 5 commande(s) impayée(s) ou plus."
+| Message vert "Aucun compte bloqué : aucun client actif n'a 5 commande(s) impayée(s) ou plus."
+| OK
+
+| BC-03
+| Aucun
+| Saisir un seuil, cliquer sur "Bloquer les comptes" et confirmer
+| 2
+| Message vert "3 compte(s) bloqué(s) : clients avec 2 commande(s) impayée(s) ou plus. ...". Yasmine Michel, Adam Garnier et Noah Guerin passent à l'état "Désactivé"
+| Confirmation demandée, puis message "3 compte(s) bloqué(s) ...". Guerin Noah : Désactivé, Garnier Adam : Désactivé, Michel Yasmine : Désactivé
+| OK
+
+| BC-04
+| Avoir fait BC-03
+| Ouvrir "Journal des actions"
+| -
+| 3 lignes "Compte bloqué : ... - 2 commande(s) impayée(s)" au nom de l'administrateur connecté
+| 3 lignes "Compte bloqué : ... - 2 commande(s) impayée(s)" (Yasmine Michel, Adam Garnier, Noah Guerin)
+| OK
+
+| BC-05
+| Aucun
+| Avec les outils de développement, retirer l'attribut `min` du champ, saisir 0 et lancer le blocage
+| 0
+| Message rouge "Le seuil d'impayés doit être au moins 1." : erreur 20021 de la procédure
+| Message rouge "Le seuil d'impayés doit être au moins 1." (erreur 20021 de la procédure)
+| OK
+
+| BC-06
+| Avoir fait BC-03
+| Se connecter avec le compte d'un client bloqué, après lui avoir donné le mot de passe du compte de recette (même requête que pour les tests DA)
+| -
+| Retour sur la page de connexion avec le message "Votre compte est désactivé. Contactez le service client d'InnoSens."
+| Connexion de Yasmine Michel refusée : "Votre compte est désactivé. Contactez le service client d'InnoSens."
+| OK
+|===
+
+== Gestion des comptes clients (US40)
+
+Critères d'acceptation (backlog) : liste des comptes clients ; consultation de la fiche détaillée (adresses, historique des commandes) ; activation/désactivation du compte (compte_actif) ; protection CSRF ; suppression sécurisée (bloquée si commandes ou avis liés, transactionnelle sinon).
+
+Responsable : Sacha AYME
+
+Prérequis commun : être connecté avec un compte administrateur (verifConnexionAdmin.php).
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| CL-01
+| Aucun
+| Ouvrir la page de gestion des clients
+| localhost:8000/Administrateur/gestionClients.php
+| Tableau des clients avec nom, prénom, e-mail, CA cumulé, badge Actif/Désactivé et boutons Profil, Désactiver/Réactiver, Supprimer
+|
+| NT
+
+| CL-02
+| Avoir fait CL-01
+| Cliquer sur "Profil" d'un client
+| ?id_client=1
+| Affichage de la fiche client (e-mail, téléphone, CA cumulé, adresses et historique des commandes) avec bouton "Fermer"
+|
+| NT
+
+| CL-03
+| Avoir fait CL-01
+| Cliquer sur "Désactiver" puis "Réactiver" sur un client
+| action=toggle_actif + csrf_token valide
+| Message vert de mise à jour, bascule compte_actif en base et changement du badge Actif / Désactivé
+|
+| NT
+
+| CL-04
+| Avoir fait CL-01
+| Envoyer un POST toggle_actif sans jeton CSRF ou avec un jeton invalide
+| csrf_token invalide
+| Message rouge "Jeton de sécurité invalide. Rechargez la page et réessayez." et compte_actif inchangé
+|
+| NT
+
+| CL-05
+| Client ayant au moins une commande ou un avis
+| Cliquer sur "Supprimer" et confirmer
+| action=supprimer
+| Message rouge bloquant la suppression avec le nombre de commandes et d'avis liés ; compte conservé en base
+|
+| NT
+
+| CL-06
+| Client sans commande ni avis
+| Cliquer sur "Supprimer" et confirmer
+| action=supprimer
+| Suppression transactionnelle des tables annexes (Client_Adresse, Favoris, Carte_Bancaire) puis du client ; message vert de confirmation
+|
+| NT
+
+| CL-07
+| Ne pas être connecté en admin
+| Ouvrir directement la page
+| localhost:8000/Administrateur/gestionClients.php
+| Redirection vers la page de connexion administrateur
+|
+| NT
+|===
+
+== Gestion des commandes (US44)
+
+Critères d'acceptation (backlog) : consultation des commandes clients ; filtrage par statut (devis, réglée, expédiée, livrée, impaye) ; avancement séquentiel des statuts (devis → réglée → expédiée → livrée) ; blocage des états terminaux ou en impayé.
+
+Responsable : Sacha AYME
+
+Prérequis commun : être connecté avec un compte administrateur (verifConnexionAdmin.php).
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| GC-01
+| Aucun
+| Ouvrir la page de gestion des commandes
+| localhost:8000/Administrateur/gestionCommandes.php
+| Liste des commandes triées par date décroissante avec N°, client, e-mail, date, montant, badge de statut et bouton d'action adapté
+|
+| NT
+
+| GC-02
+| Avoir fait GC-01
+| Sélectionner un statut dans le filtre déroulant
+| ?statut=réglée
+| Rechargement de la page affichant uniquement les commandes au statut réglée
+|
+| NT
+
+| GC-03
+| Avoir fait GC-01
+| Cliquer sur "Passer à réglée" sur une commande en devis
+| id_commande (POST)
+| Mise à jour en base vers réglée, message vert de confirmation et répercussion côté client
+|
+| NT
+
+| GC-04
+| Avoir fait GC-01
+| Cliquer sur "Passer à expédiée" puis "Passer à livrée"
+| id_commande (POST)
+| Enchaînement réglée → expédiée → livrée ; une fois livrée, affichage de "Terminée" sans bouton d'action
+|
+| NT
+
+| GC-05
+| Commande au statut impaye
+| Observer la ligne de commande
+| statut_commande = 'impaye'
+| Mention rouge "Impayé" sans bouton d'avancement ; tentative de changement refusée avec message d'erreur
+|
+| NT
+
+| GC-06
+| Avoir fait GC-01
+| Envoyer un identifiant invalide ou inexistant en POST
+| id_commande=0 ou 999999
+| Message rouge ("Numéro de commande invalide." ou "Commande introuvable.") sans modification en base
+|
+| NT
+
+| GC-07
+| Ne pas être connecté en admin
+| Ouvrir directement la page
+| localhost:8000/Administrateur/gestionCommandes.php
+| Redirection vers la page de connexion administrateur
+|
 | NT
 |===
