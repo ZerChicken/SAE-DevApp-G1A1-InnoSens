@@ -14,6 +14,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $tokenPost = $_POST['csrf_token'] ?? '';
     if (!hash_equals($_SESSION['csrf_token'], $tokenPost)) {
         $messageErreur = "Jeton de sécurité invalide. Rechargez la page et réessayez.";
+    } elseif ((isset($_POST['action']) ? $_POST['action'] : '') === 'bloquer_comptes') {
+        // TS16.3 : procédure stockée bloquerComptes (désactive les clients qui ont trop de commandes impayées)
+        $seuil = trim(isset($_POST['seuil']) ? $_POST['seuil'] : '');
+        if (!preg_match('#^[0-9]{1,3}$#', $seuil)) {
+            $messageErreur = "Le seuil doit être un nombre entier.";
+        } else {
+            try {
+                $nbBloques = BD_bloquer_comptes($conn, $_SESSION['id_admin'], (int) $seuil);
+                if ($nbBloques === 0) {
+                    $messageOk = "Aucun compte bloqué : aucun client actif n'a " . (int) $seuil . " commande(s) impayée(s) ou plus.";
+                } else {
+                    $messageOk = $nbBloques . " compte(s) bloqué(s) : clients avec " . (int) $seuil . " commande(s) impayée(s) ou plus. Chaque blocage est noté dans le journal des actions.";
+                }
+            } catch (PDOException $e) {
+                // Les erreurs levées par la procédure ont leur propre numéro (MYSQL_ERRNO)
+                $codeErreur = isset($e->errorInfo[1]) ? $e->errorInfo[1] : 0;
+                if ($codeErreur == 20021) {
+                    $messageErreur = "Le seuil d'impayés doit être au moins 1.";
+                } elseif ($codeErreur == 20022) {
+                    $messageErreur = "Administrateur inconnu : reconnectez-vous puis recommencez.";
+                } else {
+                    $messageErreur = "Le blocage des comptes n'a pas pu être lancé.";
+                }
+            }
+        }
     } elseif (isset($_POST['action'], $_POST['id_client'])) {
         $idClient = (int) $_POST['id_client'];
         $action = $_POST['action'];
@@ -125,6 +150,23 @@ require_once(__DIR__ . '/../include/header.php');
         <?php if ($messageErreur !== '') { ?>
             <div class="alert alert-danger rounded-0"><?= htmlentities($messageErreur) ?></div>
         <?php } ?>
+
+        <div class="card rounded-0 mb-4">
+            <div class="card-body">
+                <h2 class="h6">Bloquer les mauvais payeurs</h2>
+                <p class="small text-muted">Désactive les comptes des clients qui ont au moins ce nombre de commandes impayées (paiement refusé, ou virement en attente depuis plus de 7 jours).</p>
+                <form method="post" class="d-flex flex-wrap align-items-end gap-2"
+                      onsubmit="return confirm('Bloquer tous les comptes qui atteignent ce nombre d\'impayés ?');">
+                    <input type="hidden" name="csrf_token" value="<?= htmlentities($_SESSION['csrf_token']) ?>">
+                    <input type="hidden" name="action" value="bloquer_comptes">
+                    <div>
+                        <label for="seuil" class="form-label small mb-1">Nombre d'impayés</label>
+                        <input type="number" class="form-control form-control-sm rounded-0" id="seuil" name="seuil" min="1" step="1" value="2" required style="width: 120px;">
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-0">Bloquer les comptes</button>
+                </form>
+            </div>
+        </div>
 
         <?php if ($clientSelectionne) { ?>
             <div class="card rounded-0 mb-4">

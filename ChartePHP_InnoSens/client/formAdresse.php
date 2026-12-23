@@ -1,6 +1,7 @@
 <?php
     require_once(__DIR__ . '/../include/verifConnexion.php');
     require_once(__DIR__ . '/../include/connectBd.php');
+    require_once(__DIR__ . '/../include/interactionBD.php');
 
     $id = 0;
     $adresse = ['rue' => '', 'complement' => '', 'code_postal' => '', 'ville' => '', 'pays' => 'France'];
@@ -8,13 +9,7 @@
     // Si un id est passé : mode modification, on vérifie que l'adresse appartient au client
     if (isset($_GET['id'])) {
         $id = (int) $_GET['id'];
-        $req = $conn->prepare('SELECT a.rue, a.complement, a.code_postal, a.ville, a.pays
-                               FROM Adresse a
-                               JOIN Client_Adresse ca ON ca.id_adresse = a.id_adresse
-                               JOIN Client c ON c.id_client = ca.id_client
-                               WHERE a.id_adresse = :id AND c.email = :email');
-        $req->execute([':id' => $id, ':email' => $_SESSION['email']]);
-        $adresse = $req->fetch();
+        $adresse = BD_adresse_client($conn, $id, $_SESSION['email']);
         if (!$adresse) {
             header('Location: mesAdresses.php?msgErreur=' . urlencode("Adresse introuvable."));
             exit();
@@ -36,7 +31,7 @@
             </div>
             <div class="mb-3">
                 <label for="complement" class="form-label">Complément</label>
-                <input type="text" class="form-control" id="complement" name="complement" value="<?= htmlentities($adresse['complement'] ?? '') ?>">
+                <input type="text" class="form-control" id="complement" name="complement" value="<?= htmlentities(isset($adresse['complement']) ? $adresse['complement'] : '') ?>">
             </div>
             <div class="mb-3">
                 <label for="cp" class="form-label">Code postal</label><span class="etoilerouge">*</span>
@@ -55,4 +50,4 @@
         <a href="mesAdresses.php" class="d-block text-center mt-3">Retour à mes adresses</a>
     </div>
 </main>
-<?php require_once(__DIR__ . '/../include/footer.php'); ?>
+<?php require_once(__DIR__ . '/../include/footer.php'); ?>

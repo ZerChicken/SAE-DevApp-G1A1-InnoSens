@@ -1,14 +1,10 @@
 <?php
     require_once(__DIR__ . '/../include/verifConnexionAdmin.php');
     require_once(__DIR__ . '/../include/connectBd.php');
+    require_once(__DIR__ . '/../include/interactionBD.php');
 
     // Toutes les variantes, avec le nom de leur produit
-    $req = $conn->prepare('SELECT v.id_article, t.nom_produit, v.nom_variante, v.contenance_taille, v.quantite, v.seuil_alerte_stock
-                           FROM Variante_Produit v
-                           JOIN Type_Produit t ON t.id_type_produit = v.id_type_produit
-                           ORDER BY t.nom_produit, v.nom_variante');
-    $req->execute();
-    $variantes = $req->fetchAll();
+    $variantes = BD_variantes_stock($conn);
 
     // Nombre de variantes sous le stock minimum, pour le message d'alerte
     $nbAlertes = 0;
@@ -51,7 +47,7 @@
                 ?>
                     <tr class="<?php echo $classeLigne; ?>">
                         <td><?php echo htmlentities($v['nom_produit']); ?></td>
-                        <td><?php echo htmlentities($v['nom_variante'] . ' ' . ($v['contenance_taille'] ?? '')); ?></td>
+                        <td><?php echo htmlentities($v['nom_variante'] . ' ' . (isset($v['contenance_taille']) ? $v['contenance_taille'] : '')); ?></td>
                         <td>
                             <input type="number" class="form-control form-control-sm" name="quantite" min="0" step="1"
                                    value="<?php echo (int) $v['quantite']; ?>" form="stock<?php echo $id; ?>" required>

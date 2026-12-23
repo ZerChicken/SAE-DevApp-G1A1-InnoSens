@@ -21,6 +21,12 @@ if (isset($_POST['Valider'])) {
     if (!empty($mail) && !empty($mdp)) {
         $connexion_validee = BD_connexion_valide($conn, $mail, $mdp);
         if ($connexion_validee) {
+            // Un compte désactivé ne peut plus se connecter
+            $client = BD_recuperer_infos_client($conn, $mail);
+            if (empty($client['compte_actif'])) {
+                header('Location: formConnexion.php?msgErreur=' . urlencode("Votre compte est désactivé. Contactez le service client d'InnoSens."));
+                exit();
+            }
             session_regenerate_id(true);
             stocker_infos_clients_dans_session($conn, $mail);
 

@@ -1,15 +1,14 @@
 <?php
 session_start();
 require_once('./include/connectBd.php');
+require_once('./include/interactionBD.php');
 
 if (isset($_POST['Valider'])) {
     $mail = trim($_POST['email']);
     $mdp  = $_POST['mdp'];
 
     if (!empty($mail) && !empty($mdp)) {
-        $req = $conn->prepare('SELECT id_admin, nom, prenom, mdp_hashe FROM Admin WHERE email = :email');
-        $req->execute([':email' => $mail]);
-        $admin = $req->fetch();
+        $admin = BD_admin_par_email($conn, $mail);
         if (!empty($admin['id_admin']) && password_verify($mdp, $admin['mdp_hashe'])) {
             session_regenerate_id(true);
             $_SESSION['id_admin'] = $admin['id_admin'];
@@ -29,4 +28,4 @@ if (isset($_POST['Valider'])) {
     header('Location: formConnexionAdmin.php?msgErreur=' . urlencode("Erreur d'identification... Recommencez"));
     exit();
 }
-?>
+?>

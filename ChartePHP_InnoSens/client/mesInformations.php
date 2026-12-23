@@ -1,11 +1,10 @@
 <?php
     require_once(__DIR__ . '/../include/verifConnexion.php');
     require_once(__DIR__ . '/../include/connectBd.php');
+    require_once(__DIR__ . '/../include/interactionBD.php');
 
     // On relit les infos en base pour afficher les valeurs à jour
-    $req = $conn->prepare('SELECT nom, prenom, email, telephone FROM Client WHERE email = :email');
-    $req->execute([':email' => $_SESSION['email']]);
-    $client = $req->fetch();
+    $client = BD_recuperer_infos_client($conn, $_SESSION['email']);
 
     require_once(__DIR__ . '/../include/head.php');
     require_once(__DIR__ . '/../include/header.php');
@@ -32,7 +31,7 @@
             </div>
             <div class="mb-3">
                 <label for="tel" class="form-label">Téléphone</label>
-                <input type="text" class="form-control" id="tel" name="tel" value="<?= htmlentities($client['telephone'] ?? '') ?>">
+                <input type="text" class="form-control" id="tel" name="tel" value="<?= htmlentities(isset($client['telephone']) ? $client['telephone'] : '') ?>">
             </div>
             <button type="submit" name="Valider" class="btn btn-primary w-100 rounded-0">Enregistrer</button>
         </form>
@@ -52,7 +51,7 @@
             <div class="mb-3">
                 <label for="nouveauMdp" class="form-label">Nouveau mot de passe</label>
                 <input type="password" class="form-control" id="nouveauMdp" name="nouveauMdp" required>
-                <small class="text-muted">8 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial.</small>
+                <small class="text-muted">Avec au moins une majuscule, une minuscule, un chiffre et un caractère spécial.</small>
             </div>
             <div class="mb-3">
                 <label for="confirmMdp" class="form-label">Confirmer le nouveau mot de passe</label>
@@ -62,4 +61,4 @@
         </form>
     </div>
 </main>
-<?php require_once(__DIR__ . '/../include/footer.php'); ?>
+<?php require_once(__DIR__ . '/../include/footer.php'); ?>

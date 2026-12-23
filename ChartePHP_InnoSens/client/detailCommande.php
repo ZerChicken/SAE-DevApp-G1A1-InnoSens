@@ -142,7 +142,7 @@ require_once(__DIR__ . '/../include/header.php');
                                         <?php if ($commande['statut_commande'] === 'livrée') { ?>
                                             <td class="text-end">
                                                 <?php if (!empty($l['id_type_produit'])) { ?>
-                                                    <a href="fromAvis.php?id_commande=<?= (int) $commande['id_commande'] ?>&id_produit=<?= (int) $l['id_type_produit'] ?>" class="btn btn-sm btn-outline-dark rounded-0">
+                                                    <a href="fromAvis.php?commande=<?= (int) $commande['id_commande'] ?>&amp;produit=<?= (int) $l['id_type_produit'] ?>" class="btn btn-sm btn-outline-dark rounded-0">
                                                         Laisser un avis
                                                     </a>
                                                 <?php } else { ?>
@@ -179,4 +179,4 @@ require_once(__DIR__ . '/../include/header.php');
     </div>
 </main>
 
-<?php require_once(__DIR__ . '/../include/footer.php'); ?>
+<?php require_once(__DIR__ . '/../include/footer.php'); ?>
