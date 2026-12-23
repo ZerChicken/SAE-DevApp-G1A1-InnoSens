@@ -1038,4 +1038,221 @@ function BD_supprimer_produit($conn, $idProduit) {
     $conn->commit();
 }
 
+/**
+ * Renvoie toutes les variantes d'un produit
+ * @author Malan
+ */
+function BD_variantes_produit($conn, $idProduit) {
+    $stmt = $conn->prepare("SELECT * FROM Variante_Produit WHERE id_type_produit = ? ORDER BY id_article");
+    $stmt->execute([$idProduit]);
+    return $stmt->fetchAll();
+}
+
+/**
+ * Renvoie une variante, ou false si elle n'existe pas
+ * @author Malan
+ */
+function BD_variante($conn, $idArticle) {
+    $stmt = $conn->prepare("SELECT * FROM Variante_Produit WHERE id_article = ?");
+    $stmt->execute([$idArticle]);
+    return $stmt->fetch();
+}
+
+/**
+ * Renvoie true si le produit a une autre variante avec ce nom et cette contenance
+ * @author Malan
+ */
+function BD_variante_existe($conn, $idProduit, $nom, $contenance, $idArticle) {
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM Variante_Produit
+                            WHERE id_type_produit = ? AND nom_variante = ? AND contenance_taille = ? AND id_article <> ?");
+    $stmt->execute([$idProduit, $nom, $contenance, $idArticle]);
+    return $stmt->fetchColumn() > 0;
+}
+
+/**
+ * Ajoute une variante à un produit
+ * On crée d'abord l'article, puis la variante avec le même identifiant
+ * $infos contient les colonnes de la variante : nom_variante, prix_initial...
+ * @author Malan
+ */
+function BD_ajouter_variante($conn, $idProduit, $infos) {
+    $conn->beginTransaction();
+    $stmt = $conn->prepare("INSERT INTO Article (type_article) VALUES ('VARIANTE')");
+    $stmt->execute();
+
+    $infos['id_article'] = $conn->lastInsertId();
+    $infos['id_type_produit'] = $idProduit;
+    $stmt = $conn->prepare("INSERT INTO Variante_Produit (id_article, nom_variante, description, contenance_taille,
+                                prix_initial, pourcentage_solde, quantite, seuil_alerte_stock, id_type_produit)
+                            VALUES (:id_article, :nom_variante, :description, :contenance_taille,
+                                :prix_initial, :pourcentage_solde, :quantite, :seuil_alerte_stock, :id_type_produit)");
+    $stmt->execute($infos);
+    $conn->commit();
+}
+
+/**
+ * Modifie une variante
+ * @author Malan
+ */
+function BD_modifier_variante($conn, $idArticle, $infos) {
+    $infos['id_article'] = $idArticle;
+    $stmt = $conn->prepare("UPDATE Variante_Produit
+                            SET nom_variante = :nom_variante, description = :description,
+                                contenance_taille = :contenance_taille, prix_initial = :prix_initial,
+                                pourcentage_solde = :pourcentage_solde, quantite = :quantite,
+                                seuil_alerte_stock = :seuil_alerte_stock
+                            WHERE id_article = :id_article");
+    $stmt->execute($infos);
+}
+
+/**
+ * Renvoie true si la variante a déjà été commandée ou si elle fait partie d'un lot
+ * Dans ce cas, on ne peut pas la supprimer de la base
+ * @author Malan
+ */
+function BD_variante_utilisee($conn, $idArticle) {
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM Ligne_Commande WHERE id_article = ?");
+    $stmt->execute([$idArticle]);
+    $nbCommandes = $stmt->fetchColumn();
+
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM Composition_Lot WHERE id_variante = ?");
+    $stmt->execute([$idArticle]);
+    $nbLots = $stmt->fetchColumn();
+
+    return $nbCommandes > 0 || $nbLots > 0;
+}
+
+/**
+ * Supprime une variante, ses photos et son article
+ * @author Malan
+ */
+function BD_supprimer_variante($conn, $idArticle) {
+    $conn->beginTransaction();
+    $stmt = $conn->prepare("DELETE FROM Photos WHERE id_variante = ?");
+    $stmt->execute([$idArticle]);
+    $stmt = $conn->prepare("DELETE FROM Variante_Produit WHERE id_article = ?");
+    $stmt->execute([$idArticle]);
+    $stmt = $conn->prepare("DELETE FROM Article WHERE id_article = ?");
+    $stmt->execute([$idArticle]);
+    $conn->commit();
+}
+
+/**
+ * Renvoie les photos d'une variante, la principale en premier
+ * @author Malan
+ */
+function BD_photos_variante($conn, $idArticle) {
+    $stmt = $conn->prepare("SELECT * FROM Photos WHERE id_variante = ? ORDER BY photo_principale DESC, id_photo");
+    $stmt->execute([$idArticle]);
+    return $stmt->fetchAll();
+}
+
+/**
+ * Renvoie une photo, ou false si elle n'existe pas
+ * @author Malan
+ */
+function BD_photo($conn, $idPhoto) {
+    $stmt = $conn->prepare("SELECT * FROM Photos WHERE id_photo = ?");
+    $stmt->execute([$idPhoto]);
+    return $stmt->fetch();
+}
+
+/**
+ * Ajoute une photo à une variante, $type vaut 'normale', 'principale' ou 'texture'
+ * @author Malan
+ */
+function BD_ajouter_photo($conn, $idArticle, $chemin, $alt, $type) {
+    $texture = 0;
+    if ($type == 'texture') {
+        $texture = 1;
+    }
+    $stmt = $conn->prepare("INSERT INTO Photos (chemin_photo, alt_photo, texture, id_variante) VALUES (?, ?, ?, ?)");
+    $stmt->execute([$chemin, $alt, $texture, $idArticle]);
+
+    if ($type == 'principale') {
+        BD_choisir_photo_principale($conn, $conn->lastInsertId(), $idArticle);
+    } else {
+        BD_verifier_photo_principale($conn, $idArticle);
+    }
+}
+
+/**
+ * Choisit la photo principale d'une variante : il n'y en a qu'une, donc on enlève l'ancienne
+ * @author Malan
+ */
+function BD_choisir_photo_principale($conn, $idPhoto, $idArticle) {
+    $stmt = $conn->prepare("UPDATE Photos SET photo_principale = FALSE WHERE id_variante = ?");
+    $stmt->execute([$idArticle]);
+    $stmt = $conn->prepare("UPDATE Photos SET photo_principale = TRUE WHERE id_photo = ?");
+    $stmt->execute([$idPhoto]);
+}
+
+/**
+ * Si la variante n'a pas de photo principale, sa première photo normale le devient
+ * @author Malan
+ */
+function BD_verifier_photo_principale($conn, $idArticle) {
+    $photos = BD_photos_variante($conn, $idArticle);
+    foreach ($photos as $photo) {
+        if ($photo['photo_principale']) {
+            return;
+        }
+    }
+    foreach ($photos as $photo) {
+        if (!$photo['texture']) {
+            BD_choisir_photo_principale($conn, $photo['id_photo'], $idArticle);
+            return;
+        }
+    }
+}
+
+/**
+ * Supprime une photo d'une variante
+ * @author Malan
+ */
+function BD_supprimer_photo($conn, $idPhoto, $idArticle) {
+    $stmt = $conn->prepare("DELETE FROM Photos WHERE id_photo = ?");
+    $stmt->execute([$idPhoto]);
+    BD_verifier_photo_principale($conn, $idArticle);
+}
+
+/**
+ * Renvoie tous les regroupements (Nouveautés, Soldes...)
+ * @author Malan
+ */
+function BD_regroupements($conn) {
+    $stmt = $conn->prepare("SELECT * FROM Regroupement ORDER BY nom_regroupement");
+    $stmt->execute();
+    return $stmt->fetchAll();
+}
+
+/**
+ * Renvoie les identifiants des regroupements d'un produit
+ * @author Malan
+ */
+function BD_regroupements_produit($conn, $idProduit) {
+    $stmt = $conn->prepare("SELECT id_regroupement FROM Produit_Regroupement WHERE id_type_produit = ?");
+    $stmt->execute([$idProduit]);
+    return array_column($stmt->fetchAll(), 'id_regroupement');
+}
+
+/**
+ * Remplace les regroupements d'un produit par ceux qui ont été cochés
+ * @author Malan
+ */
+function BD_modifier_regroupements($conn, $idProduit, $idsCoches) {
+    $conn->beginTransaction();
+    $stmt = $conn->prepare("DELETE FROM Produit_Regroupement WHERE id_type_produit = ?");
+    $stmt->execute([$idProduit]);
+
+    // On parcourt les regroupements de la base : un identifiant inventé est donc ignoré
+    foreach (BD_regroupements($conn) as $regroupement) {
+        if (in_array($regroupement['id_regroupement'], $idsCoches)) {
+            $stmt = $conn->prepare("INSERT INTO Produit_Regroupement (id_type_produit, id_regroupement) VALUES (?, ?)");
+            $stmt->execute([$idProduit, $regroupement['id_regroupement']]);
+        }
+    }
+    $conn->commit();
+}
+
 ?>

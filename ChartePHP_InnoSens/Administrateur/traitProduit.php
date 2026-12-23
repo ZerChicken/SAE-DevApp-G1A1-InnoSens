@@ -2,6 +2,7 @@
 require_once(__DIR__ . '/../include/verifConnexionAdmin.php');
 require_once(__DIR__ . '/../include/connectBd.php');
 require_once(__DIR__ . '/../include/interactionBD.php');
+require_once(__DIR__ . '/../include/envoiPhoto.php');
 
 $idProduit = 0;
 if (isset($_POST['id_produit'])) {
@@ -32,7 +33,15 @@ if (isset($_POST['supprimer'])) {
         $typeMessage = 'msgErreur';
         $message = 'Le produit ' . $nom . " ne peut pas être supprimé : il est en vente, a déjà été commandé ou fait partie d'un lot.";
     } else {
+        // On garde la liste des photos d'abord puis on effaces leurs fichiers 
+        $photos = [];
+        foreach (BD_variantes_produit($conn, $idProduit) as $variante) {
+            $photos = array_merge($photos, BD_photos_variante($conn, $variante['id_article']));
+        }
         BD_supprimer_produit($conn, $idProduit);
+        foreach ($photos as $photo) {
+            supprimer_fichier_photo($photo['chemin_photo']);
+        }
         BD_ajouter_action_journal($conn, $_SESSION['id_admin'], 'Suppression', $element);
         $message = 'Le produit ' . $nom . ' a été supprimé.';
     }
