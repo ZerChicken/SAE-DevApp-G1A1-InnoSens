@@ -25,6 +25,33 @@ Le tri conserve la catégorie, la recherche et les filtres choisis. Avec le filt
 
 La page *Notre philosophie* présente les valeurs d'InnoSens. Elle est accessible depuis le menu, en haut de chaque page, et depuis le lien *Notre philosophie* du pied de page.
 
+== Garder ses produits favoris
+
+Les favoris permettent de retrouver facilement les produits qui vous plaisent. Il faut être connecté pour les utiliser.
+
+=== Ajouter un favori
+
+. Ouvrez la fiche du produit.
+. Cliquez sur *Ajouter à mes favoris*, sous le bouton *Ajouter au panier*.
+
+Le cœur devient plein et le bouton devient *Retirer de mes favoris*. Le nombre affiché sur le cœur, en haut de chaque page, augmente de 1.
+
+Si vous n'êtes pas connecté, la page de connexion s'affiche avec le message "Veuillez vous connecter.". Connectez-vous, puis revenez sur la fiche du produit pour l'ajouter.
+
+Les favoris concernent les produits : un lot ne peut pas être ajouté.
+
+=== Voir ses favoris
+
+Cliquez sur le cœur en haut de la page, ou ouvrez *Mon compte*, puis *Voir mes favoris*. La page *Mes favoris* affiche la photo, le nom et le prix de chaque produit, en commençant par le dernier ajouté. *Voir Plus* ouvre la fiche du produit.
+
+Si vous n'avez pas de favori, la page affiche "Aucun favori" et le bouton *Voir le catalogue*.
+
+Un produit retiré de la vente n'apparaît plus dans vos favoris. Il y revient s'il est remis en vente.
+
+=== Retirer un favori
+
+Cliquez sur *Retirer* sous le produit dans la page *Mes favoris*, ou sur *Retirer de mes favoris* sur la fiche du produit.
+
 == Donner un avis sur un produit
 
 Vous pouvez donner votre avis sur les produits d'une commande livrée, une fois connecté.
