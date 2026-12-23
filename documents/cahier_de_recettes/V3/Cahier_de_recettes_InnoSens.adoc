@@ -2109,3 +2109,141 @@ Se connecter ensuite avec camille.martin@exemple.fr et le mot de passe du compte
 | Connexion de Yasmine Michel refusée : "Votre compte est désactivé. Contactez le service client d'InnoSens."
 | OK
 |===
+
+== Gestion des comptes clients (US40)
+
+Critères d'acceptation (backlog) : liste des comptes clients ; consultation de la fiche détaillée (adresses, historique des commandes) ; activation/désactivation du compte (compte_actif) ; protection CSRF ; suppression sécurisée (bloquée si commandes ou avis liés, transactionnelle sinon).
+
+Responsable : Sacha AYME
+
+Prérequis commun : être connecté avec un compte administrateur (verifConnexionAdmin.php).
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| CL-01
+| Aucun
+| Ouvrir la page de gestion des clients
+| localhost:8000/Administrateur/gestionClients.php
+| Tableau des clients avec nom, prénom, e-mail, CA cumulé, badge Actif/Désactivé et boutons Profil, Désactiver/Réactiver, Supprimer
+|
+| NT
+
+| CL-02
+| Avoir fait CL-01
+| Cliquer sur "Profil" d'un client
+| ?id_client=1
+| Affichage de la fiche client (e-mail, téléphone, CA cumulé, adresses et historique des commandes) avec bouton "Fermer"
+|
+| NT
+
+| CL-03
+| Avoir fait CL-01
+| Cliquer sur "Désactiver" puis "Réactiver" sur un client
+| action=toggle_actif + csrf_token valide
+| Message vert de mise à jour, bascule compte_actif en base et changement du badge Actif / Désactivé
+|
+| NT
+
+| CL-04
+| Avoir fait CL-01
+| Envoyer un POST toggle_actif sans jeton CSRF ou avec un jeton invalide
+| csrf_token invalide
+| Message rouge "Jeton de sécurité invalide. Rechargez la page et réessayez." et compte_actif inchangé
+|
+| NT
+
+| CL-05
+| Client ayant au moins une commande ou un avis
+| Cliquer sur "Supprimer" et confirmer
+| action=supprimer
+| Message rouge bloquant la suppression avec le nombre de commandes et d'avis liés ; compte conservé en base
+|
+| NT
+
+| CL-06
+| Client sans commande ni avis
+| Cliquer sur "Supprimer" et confirmer
+| action=supprimer
+| Suppression transactionnelle des tables annexes (Client_Adresse, Favoris, Carte_Bancaire) puis du client ; message vert de confirmation
+|
+| NT
+
+| CL-07
+| Ne pas être connecté en admin
+| Ouvrir directement la page
+| localhost:8000/Administrateur/gestionClients.php
+| Redirection vers la page de connexion administrateur
+|
+| NT
+|===
+
+== Gestion des commandes (US44)
+
+Critères d'acceptation (backlog) : consultation des commandes clients ; filtrage par statut (devis, réglée, expédiée, livrée, impaye) ; avancement séquentiel des statuts (devis → réglée → expédiée → livrée) ; blocage des états terminaux ou en impayé.
+
+Responsable : Sacha AYME
+
+Prérequis commun : être connecté avec un compte administrateur (verifConnexionAdmin.php).
+
+[cols="1,2,3,2,4,2,1",options="header"]
+|===
+| ID | Prérequis | Action | Données | Résultat attendu | Résultat obtenu | Statut
+
+| GC-01
+| Aucun
+| Ouvrir la page de gestion des commandes
+| localhost:8000/Administrateur/gestionCommandes.php
+| Liste des commandes triées par date décroissante avec N°, client, e-mail, date, montant, badge de statut et bouton d'action adapté
+|
+| NT
+
+| GC-02
+| Avoir fait GC-01
+| Sélectionner un statut dans le filtre déroulant
+| ?statut=réglée
+| Rechargement de la page affichant uniquement les commandes au statut réglée
+|
+| NT
+
+| GC-03
+| Avoir fait GC-01
+| Cliquer sur "Passer à réglée" sur une commande en devis
+| id_commande (POST)
+| Mise à jour en base vers réglée, message vert de confirmation et répercussion côté client
+|
+| NT
+
+| GC-04
+| Avoir fait GC-01
+| Cliquer sur "Passer à expédiée" puis "Passer à livrée"
+| id_commande (POST)
+| Enchaînement réglée → expédiée → livrée ; une fois livrée, affichage de "Terminée" sans bouton d'action
+|
+| NT
+
+| GC-05
+| Commande au statut impaye
+| Observer la ligne de commande
+| statut_commande = 'impaye'
+| Mention rouge "Impayé" sans bouton d'avancement ; tentative de changement refusée avec message d'erreur
+|
+| NT
+
+| GC-06
+| Avoir fait GC-01
+| Envoyer un identifiant invalide ou inexistant en POST
+| id_commande=0 ou 999999
+| Message rouge ("Numéro de commande invalide." ou "Commande introuvable.") sans modification en base
+|
+| NT
+
+| GC-07
+| Ne pas être connecté en admin
+| Ouvrir directement la page
+| localhost:8000/Administrateur/gestionCommandes.php
+| Redirection vers la page de connexion administrateur
+|
+| NT
+|===
