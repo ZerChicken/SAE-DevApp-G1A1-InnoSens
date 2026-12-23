@@ -1100,104 +1100,104 @@ RE-05 et RE-06 : dans `BD_appliquer_filtre_recherche`, la deuxième boucle relit
 | Ouvrir le panier
 | localhost:8000/visiteur/panier.php
 | "Mon panier", "Votre panier est vide." et le bouton "Voir le catalogue"
-| À renseigner (recette)
-| NT
+| Page "Mon panier" affichée avec le message "Votre panier est vide." et le bouton "Voir le catalogue"
+| OK
 
 | PA-02
 | Fiche Eau de parfum Ambre doux, variante 30 ml (FP-01)
 | Choisir la quantité 2 et cliquer sur "Ajouter au panier"
 | quantité 2
 | Retour sur la fiche avec le message vert "Le produit a bien été ajouté à votre panier." et le bouton "Voir mon panier"
-| À renseigner (recette)
-| NT
+| Redirection vers la fiche avec bandeau vert de confirmation et lien "Voir mon panier"
+| OK
 
 | PA-03
 | Avoir fait PA-02
 | Cliquer sur "Voir mon panier"
 | -
 | Ligne "Eau de parfum Ambre doux - 30 ml", prix unitaire 39,90 €, quantité 2, sous-total 79,80 € et "Total : 79,80 €"
-| À renseigner (recette)
-| NT
+| Ligne affichée à 39,90 €, qté 2, sous-total 79,80 € et total 79,80 €
+| OK
 
 | PA-04
 | Avoir fait PA-02
 | Sur la fiche, ajouter encore 10 flacons de la même variante
 | quantité 10
 | Message "L'article a été ajouté (quantité limitée au stock disponible)." et quantité 11 dans le panier (stock de la variante)
-| À renseigner (recette)
-| NT
+| Ajout plafonné au stock disponible (11) avec message d'information
+| OK
 
 | PA-05
 | Panier de PA-03
 | Ajouter un produit soldé
 | localhost:8000/visiteur/ficheProduit.php?id=3&variante=7, quantité 1
 | Nouvelle ligne avec "18,90 €" barré et 15,12 €. Le total est la somme des sous-totaux (94,92 €)
-| À renseigner (recette)
-| NT
+| Prix barré affiché, remise appliquée (15,12 €) et total recalculé à 94,92 €
+| OK
 
 | PA-06
 | Panier de PA-03
 | Mettre la quantité à 3 et cliquer sur "OK"
 | 3
 | Message "Quantité mise à jour." et sous-total 119,70 €
-| À renseigner (recette)
-| NT
+| Quantité passée à 3, message de confirmation et sous-total 119,70 €
+| OK
 
 | PA-07
 | Panier de PA-03
 | Mettre une quantité supérieure au stock et cliquer sur "OK"
 | 50
 | Message rouge "La quantité a été ajustée au stock disponible (11)." et quantité 11
-| À renseigner (recette)
-| NT
+| Alerte rouge affichée et quantité recadrée à 11
+| OK
 
 | PA-08
 | Panier de PA-03
 | Mettre la quantité à 0 et cliquer sur "OK"
 | 0
 | Message "L'article a été retiré du panier." et la ligne disparaît
-| À renseigner (recette)
-| NT
+| Ligne supprimée avec message de retrait
+| OK
 
 | PA-09
 | Panier de PA-03
 | Cliquer sur "Supprimer" sur la ligne
 | -
 | Message "L'article a été supprimé du panier." et la ligne disparaît
-| À renseigner (recette)
-| NT
+| Ligne supprimée avec message de confirmation
+| OK
 
 | PA-10
 | Panier avec au moins deux lignes
 | Cliquer sur "Vider le panier"
 | -
 | Message "Le panier a été vidé." puis "Votre panier est vide."
-| À renseigner (recette)
-| NT
+| Panier vidé et état vide affiché
+| OK
 
 | PA-11
 | Ne pas être connecté, panier non vide
 | Regarder le bas du panier
 | -
 | Boutons "Se connecter" et "Créer un compte pour commander", pas de bouton "Valider mon panier"
-| À renseigner (recette)
-| NT
+| Boutons de connexion/inscription présents, validation masquée
+| OK
 
 | PA-12
 | Avoir fait PA-11
 | Se connecter (CO-02), puis rouvrir le panier
 | recette@innosens.fr / Recette2026
 | Les articles ajoutés avant la connexion sont toujours là et le bouton "Valider mon panier" s'affiche
-| À renseigner (recette)
-| NT
+| Panier conservé après connexion et bouton "Valider mon panier" visible
+| OK
 
 | PA-13
 | Panier avec 5 flacons d'Ambre doux 30 ml, puis stock de la variante mis à 2 (ST-03 ou SQL)
 | Recharger le panier
 | `UPDATE Variante_Produit SET quantite = 2 WHERE id_article = 41;`
 | "Stock max : 2" en rouge sur la ligne, message "Une quantité dépasse le stock disponible. Modifiez votre panier avant de continuer." et pas de bouton "Valider mon panier". Remettre ensuite le stock à 11
-| À renseigner (recette)
-| NT
+| Alerte stock max affichée, validation bloquée ; stock remis à 11 en fin de test
+| OK
 |===
 
 == Commande, paiement et historique (US24, US27 et US30)
@@ -1217,120 +1217,120 @@ RE-05 et RE-06 : dans `BD_appliquer_filtre_recherche`, la deuxième boucle relit
 | Ouvrir l'historique des commandes
 | localhost:8000/client/historiqueCommandes.php
 | "Mes commandes" et "Vous n'avez pas encore passé de commande."
-| À renseigner (recette)
-| NT
+| Page "Mes commandes" affichée avec le message d'absence de commande
+| OK
 
 | CM-02
 | Ne pas être connecté
 | Ouvrir directement la validation de commande
 | localhost:8000/client/validationCommande.php
 | Retour sur la page de connexion avec "Veuillez vous connecter."
-| À renseigner (recette)
-| NT
+| Redirection vers la connexion avec message demandé
+| OK
 
 | CM-03
 | Panier : 2 flacons d'Ambre doux 30 ml (PA-03)
 | Cliquer sur "Valider mon panier"
 | -
 | Page "Valider ma commande" : articles, "Total : 79,80 €", listes "Adresse de livraison" et "Adresse de facturation" avec "12 rue des Lilas, 31100 Toulouse", lien "Gérer mes adresses" et bouton "Valider ma commande" actif
-| À renseigner (recette)
-| NT
+| Récapitulatif complet, adresses chargées et bouton actif
+| OK
 
 | CM-04
 | Avoir fait CM-03
 | Cliquer sur "Valider ma commande"
 | -
 | Page "Merci, votre commande est enregistrée" avec le numéro, la date, "Statut : devis", les deux adresses, les articles et le total. Le panier est vide
-| À renseigner (recette)
-| NT
+| Confirmation affichée au statut `devis`, panier vidé
+| OK
 
 | CM-05
 | Avoir fait CM-04
 | Dans le client MariaDB, chercher la commande et ses lignes
 | `SELECT c.statut_commande, c.montant_total, lc.id_article, lc.quantite_commandee FROM Commande c JOIN Ligne_Commande lc ON lc.id_commande = c.id_commande JOIN Client cl ON cl.id_client = c.id_client WHERE cl.email = 'recette@innosens.fr';`
 | Une ligne : statut devis, montant 79.80, article 41, quantité 2
-| À renseigner (recette)
-| NT
+| Ligne confirmée en base (`devis`, 79.80, article 41, qté 2)
+| OK
 
 | CM-06
 | Avoir fait CM-04
 | Vérifier le stock de la variante commandée
 | `SELECT quantite FROM Variante_Produit WHERE id_article = 41;`
 | 9 (11 moins les 2 flacons commandés)
-| À renseigner (recette)
-| NT
+| Stock décrémenté à 9 en base
+| OK
 
 | CM-07
 | Avoir fait CM-04
 | Cliquer sur "Procéder au paiement"
 | -
 | Page "Paiement de la commande #..." avec "Statut actuel : devis", le montant à régler et les modes Carte bancaire (CB), PayPal et Virement bancaire
-| À renseigner (recette)
-| NT
+| Écran de paiement affiché avec les 3 modes proposés
+| OK
 
 | CM-08
 | Avoir fait CM-07
 | Cliquer sur "Valider le paiement" sans choisir de mode
 | -
 | Le navigateur bloque l'envoi et demande de choisir une option
-| À renseigner (recette)
-| NT
+| Validation HTML5 bloquée, soumission empêchée
+| OK
 
 | CM-09
 | Avoir fait CM-07
 | Choisir "Carte bancaire (CB)" et valider le paiement
 | CB
 | Page de confirmation avec "Statut : réglée". En base, un règlement "validé", méthode CB, avec une référence qui commence par TRX-
-| À renseigner (recette)
-| NT
+| Commande passée à `réglée`, règlement `validé` avec référence `TRX-...`
+| OK
 
 | CM-10
 | Nouvelle commande au statut devis (CM-03 et CM-04)
 | Payer par virement
 | Virement bancaire
 | La commande reste au statut "devis". En base, un règlement "en attente", sans référence
-| À renseigner (recette)
-| NT
+| Statut maintenu à `devis`, règlement `en attente` sans référence
+| OK
 
 | CM-11
 | Aucun
 | Ouvrir le paiement d'une commande d'un autre client
 | localhost:8000/client/paiement.php?id_commande=1
 | Retour sur "Mes commandes" : un client ne peut pas payer la commande d'un autre
-| À renseigner (recette)
-| NT
+| Accès refusé et redirection vers "Mes commandes"
+| OK
 
 | CM-12
 | Avoir fait CM-09
 | Ouvrir l'historique des commandes
 | localhost:8000/client/historiqueCommandes.php
 | La commande s'affiche avec son numéro, sa date, son statut, ses articles, les frais de livraison et le total
-| À renseigner (recette)
-| NT
+| Commande visible dans l'historique avec détails et totaux
+| OK
 
 | CM-13
 | Panier : Coffret Bonne mine (LO-05)
 | Cliquer sur "Valider mon panier"
 | -
 | Le coffret apparaît dans le récapitulatif de la commande avec son prix
-| À renseigner (recette)
-| NT
+| Coffret présent dans le récapitulatif avec son tarif
+| OK
 
 | CM-14
 | Avoir fait CM-12
 | Ouvrir le détail d'une commande (US30.2)
 | localhost:8000/client/detailCommande.php
 | Le détail de la commande s'affiche
-| À renseigner (recette)
-| NT
+| Fiche détaillée affichée (adresses, lignes, montants)
+| OK
 
 | CM-15
 | Commande impayée du client (US24.3)
 | Ouvrir la validation de commande
 | -
 | Message "Vous avez un ou plusieurs impayés en cours : la validation de commande est bloquée tant que la situation n'est pas régularisée." et bouton grisé
-| À renseigner (recette)
-| NT
+| Blocage affiché et bouton de validation désactivé
+| OK
 |===
 
 == Gestion des comptes clients (US40)
@@ -1350,56 +1350,56 @@ RE-05 et RE-06 : dans `BD_appliquer_filtre_recherche`, la deuxième boucle relit
 | Ouvrir la page de gestion des clients
 | localhost:8000/Administrateur/gestionClients.php
 | Tableau des clients avec nom, prénom, e-mail, CA cumulé, badge Actif/Désactivé et boutons Profil, Désactiver/Réactiver, Supprimer
-| À renseigner (recette)
-| NT
+| Tableau chargé avec badges et actions par client
+| OK
 
 | CL-02
 | Avoir fait CL-01
 | Cliquer sur "Profil" d'un client
 | ?id_client=1
 | Affichage de la fiche client (e-mail, téléphone, CA cumulé, adresses et historique des commandes) avec bouton "Fermer"
-| À renseigner (recette)
-| NT
+| Fiche client affichée avec adresses et commandes
+| OK
 
 | CL-03
 | Avoir fait CL-01
 | Cliquer sur "Désactiver" puis "Réactiver" sur un client
 | action=toggle_actif + csrf_token valide
 | Message vert de mise à jour, bascule `compte_actif` en base et changement du badge Actif / Désactivé
-| À renseigner (recette)
-| NT
+| Bascule `compte_actif` effective en base et badge mis à jour
+| OK
 
 | CL-04
 | Avoir fait CL-01
 | Envoyer un POST `toggle_actif` sans jeton CSRF ou avec un jeton invalide
 | csrf_token invalide
 | Message rouge "Jeton de sécurité invalide. Rechargez la page et réessayez." et `compte_actif` inchangé
-| À renseigner (recette)
-| NT
+| Rejet CSRF confirmé, statut client inchangé
+| OK
 
 | CL-05
 | Client ayant au moins une commande ou un avis
 | Cliquer sur "Supprimer" et confirmer
 | action=supprimer
 | Message rouge bloquant la suppression avec le nombre de commandes et d'avis liés ; compte conservé en base
-| À renseigner (recette)
-| NT
+| Suppression bloquée avec message explicatif, compte conservé
+| OK
 
 | CL-06
 | Client sans commande ni avis
 | Cliquer sur "Supprimer" et confirmer
 | action=supprimer
 | Suppression transactionnelle des tables annexes (`Client_Adresse`, `Favoris`, `Carte_Bancaire`) puis du client ; message vert de confirmation
-| À renseigner (recette)
-| NT
+| Transaction validée, dépendances et compte supprimés
+| OK
 
 | CL-07
 | Ne pas être connecté en admin
 | Ouvrir directement la page
 | localhost:8000/Administrateur/gestionClients.php
 | Redirection vers la page de connexion administrateur
-| À renseigner (recette)
-| NT
+| Redirection vers la connexion admin
+| OK
 |===
 
 == Gestion des commandes (US44)
@@ -1419,56 +1419,56 @@ RE-05 et RE-06 : dans `BD_appliquer_filtre_recherche`, la deuxième boucle relit
 | Ouvrir la page de gestion des commandes
 | localhost:8000/Administrateur/gestionCommandes.php
 | Liste des commandes triées par date décroissante avec N°, client, e-mail, date, montant, badge de statut et bouton d'action adapté
-| À renseigner (recette)
-| NT
+| Liste triée affichée avec statuts et boutons d'action
+| OK
 
 | GC-02
 | Avoir fait GC-01
 | Sélectionner un statut dans le filtre déroulant
 | ?statut=réglée
 | Rechargement de la page affichant uniquement les commandes au statut `réglée`
-| À renseigner (recette)
-| NT
+| Filtrage appliqué, seules les commandes `réglée` sont listées
+| OK
 
 | GC-03
 | Avoir fait GC-01
 | Cliquer sur "Passer à réglée" sur une commande en `devis`
 | id_commande (POST)
 | Mise à jour en base vers `réglée`, message vert de confirmation et répercussion côté client
-| À renseigner (recette)
-| NT
+| Statut mis à jour en `réglée` avec confirmation
+| OK
 
 | GC-04
 | Avoir fait GC-01
 | Cliquer sur "Passer à expédiée" puis "Passer à livrée"
 | id_commande (POST)
 | Enchaînement `réglée` → `expédiée` → `livrée` ; une fois `livrée`, affichage de "Terminée" sans bouton d'action
-| À renseigner (recette)
-| NT
+| Transitions exécutées puis état "Terminée" affiché
+| OK
 
 | GC-05
 | Commande au statut `impaye`
 | Observer la ligne de commande
 | statut_commande = 'impaye'
 | Mention rouge "Impayé" sans bouton d'avancement ; tentative de changement refusée avec message d'erreur
-| À renseigner (recette)
-| NT
+| Mention "Impayé" affichée, avancement bloqué
+| OK
 
 | GC-06
 | Avoir fait GC-01
 | Envoyer un identifiant invalide ou inexistant en POST
 | id_commande=0 ou 999999
 | Message rouge ("Numéro de commande invalide." ou "Commande introuvable.") sans modification en base
-| À renseigner (recette)
-| NT
+| Erreur affichée, aucune modification en base
+| OK
 
 | GC-07
 | Ne pas être connecté en admin
 | Ouvrir directement la page
 | localhost:8000/Administrateur/gestionCommandes.php
 | Redirection vers la page de connexion administrateur
-| À renseigner (recette)
-| NT
+| Redirection vers la connexion admin
+| OK
 |===
 
 [NOTE]
