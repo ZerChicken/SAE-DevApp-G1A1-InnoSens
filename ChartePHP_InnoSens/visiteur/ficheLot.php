@@ -34,7 +34,7 @@ if (!$lot) {
 
 // Les produits du lot, avec leur quantité dans le lot
 $req = $conn->prepare("SELECT CL.quantite AS quantite_lot, V.nom_variante, V.contenance_taille, V.quantite AS stock,
-                              TP.nom_produit, TP.description_generale, P.chemin_photo, P.alt_photo
+                              TP.nom_produit, TP.description_generale, TP.aspects_techniques, P.chemin_photo, P.alt_photo
                        FROM Composition_Lot CL INNER JOIN Variante_Produit V ON V.id_article = CL.id_variante
                                                INNER JOIN Type_Produit TP ON TP.id_type_produit = V.id_type_produit
                                                LEFT JOIN Photos P ON P.id_variante = V.id_article AND P.photo_principale = TRUE
@@ -161,6 +161,9 @@ require_once(__DIR__ . '/../include/header.php');
                 echo '<div>';
                 echo '<h3>' . htmlspecialchars($nom) . '</h3>';
                 echo '<p>' . htmlspecialchars($composant['description_generale']) . '</p>';
+                if ($composant['aspects_techniques']) {
+                    echo '<p><strong>Aspects techniques :</strong> ' . htmlspecialchars($composant['aspects_techniques']) . '</p>';
+                }
                 echo '<p>Quantité dans le lot : <strong>' . $composant['quantite_lot'] . '</strong></p>';
 
                 // En rupture s'il n'y en a plus assez pour faire un lot
