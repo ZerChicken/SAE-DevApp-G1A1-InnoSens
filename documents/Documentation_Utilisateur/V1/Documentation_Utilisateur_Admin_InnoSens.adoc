@@ -17,6 +17,7 @@
 | Version | Date | Modifications
 | V1 | 03/12/2026 | Création : prise en main, connexion et déconnexion, plan des fonctionnalités de la console
 | V2 | 23/12/2026 | Gestion des stocks, blocage des mauvais payeurs et modération des avis
+| V2 | 23/12/2026 | Gestion des produits, contenu du site et journal des actions
 |===
 
 toc::[]
@@ -108,25 +109,94 @@ _[Capture du tableau de bord à ajouter]_
 
 == Gérer les produits
 
-[NOTE]
-.Fonctionnalité prévue (sprint 3) - à compléter par le développeur de la page
-====
-Pour chaque action ci-dessous : étapes numérotées avec le nom exact des boutons, une capture, et ce qui se passe en cas d'erreur.
-====
+Sur le tableau de bord, cliquez sur *Gérer les produits*. Le tableau liste tous les produits avec leur catégorie, leur nombre de variantes, leur stock total et leur état :
+
+* *En vente* : le produit est visible dans le catalogue ;
+* *En vente dans un lot seulement* : le produit n'est pas dans le catalogue, il est vendu à l'intérieur d'un lot ;
+* *Pas en vente* : les clients ne voient pas le produit.
+
+Un produit (par exemple une crème) peut exister en plusieurs variantes (contenance, teinte). Le produit regroupe les informations communes (description, composition, conseils d'utilisation), et chaque variante a son prix, son stock et ses photos.
+
+Chaque action sur un produit, une variante ou une photo est notée dans le <<journal,journal des actions>>.
 
 === Ajouter un produit
 
-Un produit (par exemple une crème) peut exister en plusieurs variantes (contenance, teinte). Le produit regroupe les informations communes (description, composition, conseils d'utilisation), et chaque variante a son prix et son stock.
+L'ajout se fait en quatre étapes : le produit, ses variantes, leurs photos, puis la mise en vente.
 
-À compléter : étapes pour créer le produit, puis ses variantes, et ajouter ses photos.
+*1. Créer le produit*
+
+. Cliquez sur *Ajouter un produit*.
+. Remplissez le nom, la catégorie et la description, qui sont obligatoires. Les autres champs (composition, entretien, texture...) sont facultatifs : remplissez ceux qui correspondent au produit.
+. Laissez *Vendu seul* coché, sauf si le produit est vendu seulement dans un lot.
+. Cochez les regroupements voulus, par exemple *Nouveautés* ou *Idées cadeaux*.
+. Cliquez sur *Enregistrer*. La page des variantes du produit s'ouvre.
+
+*2. Ajouter une variante*
+
+. Cliquez sur *Ajouter une variante*.
+. Remplissez le nom (par exemple une teinte), la contenance ou la taille, le prix, le stock et le seuil d'alerte. Pour une remise, voir <<remise>>.
+. Cliquez sur *Enregistrer*. Recommencez pour chaque variante.
+
+*3. Ajouter les photos*
+
+. Sous la variante, choisissez une photo sur votre ordinateur (jpg, png ou webp, 2 Mo au maximum).
+. Écrivez le *texte alternatif* : une courte phrase qui décrit la photo, pour les personnes malvoyantes.
+. Choisissez le type : *Principale* (la photo affichée en premier), *Normale* ou *Texture*.
+. Cliquez sur *Ajouter*.
+
+Le bouton *Mettre en principale* change la photo principale. Le bouton *Supprimer*, sous une photo, l'efface définitivement.
+
+*4. Mettre le produit en vente*
+
+Un nouveau produit n'est pas encore visible par les clients. Revenez à la liste avec *Gestion des produits*, puis cliquez sur *Mettre en vente* sur sa ligne. Le produit doit avoir au moins une variante.
 
 === Modifier un produit
 
-À compléter : retrouver un produit, modifier ses informations ou une variante, appliquer une remise.
+Dans la liste des produits :
 
-=== Retirer un produit
+* *Modifier* ouvre les informations du produit ;
+* *Variantes* ouvre ses variantes et leurs photos. Cliquez ensuite sur *Modifier* sous la variante voulue.
 
-À compléter : différence entre retirer un produit de la vente et le supprimer, et ce que deviennent les commandes passées qui le contiennent.
+Changez les champs, puis cliquez sur *Enregistrer*. Un message vert confirme la modification, qui est visible tout de suite sur le site.
+
+[[remise]]
+==== Appliquer une remise
+
+. Cliquez sur *Variantes* sur la ligne du produit, puis sur *Modifier* sous la variante.
+. Dans *Solde en %*, saisissez un nombre entier entre 1 et 99.
+. Cliquez sur *Enregistrer*. Le site calcule le nouveau prix et affiche l'ancien barré.
+
+Pour arrêter la remise, remettez 0. La remise s'applique à une seule variante : recommencez pour les autres si besoin.
+
+=== Retirer ou supprimer un produit
+
+*Retirer* un produit arrête sa vente, mais le garde dans la console. Cliquez sur *Retirer* sur sa ligne, puis confirmez :
+
+* les clients ne le voient plus dans le catalogue et ne peuvent plus le commander ;
+* les lots qui le contiennent passent en rupture de stock ;
+* les commandes déjà passées ne changent pas.
+
+Le bouton *Mettre en vente* le remet sur le site.
+
+*Supprimer* un produit l'efface définitivement, avec ses variantes et ses photos. Le bouton *Supprimer* apparaît seulement si le produit est retiré de la vente, n'a jamais été commandé et ne fait partie d'aucun lot.
+
+Une variante se supprime de la même façon depuis la page *Variantes*, si elle n'a jamais été commandée et ne fait partie d'aucun lot. Sinon, mettez son stock à 0 pour ne plus la vendre.
+
+=== En cas d'erreur
+
+Si une information n'est pas correcte, un message rouge s'affiche et rien n'est enregistré.
+
+[cols="2,3",options="header"]
+|===
+| Ce qui s'affiche | Que faire
+| Un autre produit porte déjà ce nom. | Choisissez un autre nom, ou modifiez le produit qui existe déjà
+| Le prix doit être un nombre supérieur à 0, avec 2 chiffres maximum après la virgule. | Saisissez seulement le nombre, sans le signe €, par exemple 12,50
+| Ce produit a déjà une variante avec ce nom et cette contenance. | Changez le nom ou la contenance, ou modifiez la variante qui existe déjà
+| Ajoutez au moins une variante au produit [...] avant de le mettre en vente. | Cliquez sur *Variantes* et ajoutez une variante
+| C'est la seule variante du produit : retirez d'abord le produit de la vente. | Cliquez sur *Retirer* dans la liste des produits, puis supprimez la variante
+| La photo doit être au format jpg, png ou webp. | Enregistrez la photo dans un de ces formats, puis recommencez
+| La photo doit faire 2 Mo au maximum. | Réduisez la taille de la photo, puis recommencez
+|===
 
 == Gérer les stocks
 
@@ -149,11 +219,27 @@ Le stock baisse automatiquement à chaque commande : il n'y a rien à faire dans
 
 == Gérer les catégories
 
-[NOTE]
-.Fonctionnalité prévue (sprint 3) - à compléter par le développeur de la page
-====
-À compléter : créer, renommer et supprimer une catégorie, créer une sous-catégorie, ranger un produit dans une catégorie.
-====
+Depuis le tableau de bord, cliquez sur *Gérer les catégories*. La liste montre les catégories avec leur niveau ; les changements apparaissent aussitôt dans le menu du site.
+
+=== Créer une catégorie ou une sous-catégorie
+
+. Saisissez le nom.
+. Choisissez la catégorie parente, ou laissez *Aucune* pour une catégorie principale.
+. Cliquez sur *Enregistrer*.
+
+Deux catégories d'un même parent ne peuvent pas porter le même nom.
+
+=== Renommer ou déplacer une catégorie
+
+Cliquez sur *Modifier*, changez le nom ou la catégorie parente, puis enregistrez. Une catégorie se déplace avec ses sous-catégories ; elle ne peut pas être placée sous l'une d'elles.
+
+=== Supprimer une catégorie
+
+Cliquez sur *Supprimer* puis confirmez. Une catégorie qui contient des produits, des lots ou des sous-catégories ne peut pas être supprimée.
+
+=== Ranger un produit dans une catégorie
+
+La catégorie d'un produit se choisit dans le formulaire du produit (*Gérer les produits*).
 
 Le catalogue accepte au maximum 4 niveaux de catégories (par exemple Soins > Visage > Crèmes > Crèmes de nuit).
 
@@ -224,22 +310,70 @@ Une commande passe par les statuts suivants : *devis*, puis *réglée*, puis *ex
 
 == Modifier le contenu du site
 
-[NOTE]
-.Fonctionnalité prévue (sprint 3) - à compléter par le développeur de la page
+Sur le tableau de bord, cliquez sur *Gérer les pages*. Le tableau liste les pages que vous pouvez modifier : *Accueil*, *Notre philosophie* et les pages que vous avez créées. Le bouton *Voir la page* ouvre la page comme la voient les clients.
+
+=== Modifier un texte
+
+. Cliquez sur *Modifier* sur la ligne de la page. Chaque partie de la page a son propre cadre, par exemple *Haut de la page*.
+. Changez les textes du cadre voulu.
+. Cliquez sur *Enregistrer* en bas de ce cadre.
+
+Le message vert "Le contenu a été modifié." s'affiche, et le changement est visible tout de suite sur le site.
+
+[IMPORTANT]
 ====
-À compléter : choisir une page, modifier un texte, remplacer une image (formats et taille conseillés), créer une nouvelle page et l'ajouter au menu, prévisualiser avant de publier.
+Chaque cadre s'enregistre séparément : enregistrez un cadre avant de passer au suivant, sinon vos changements sont perdus. Il n'y a pas d'aperçu avant la publication : relisez votre texte avant d'enregistrer.
 ====
+
+Les textes ne peuvent pas être vides. Les retours à la ligne d'un texte sont gardés. Les balises HTML ne sont pas prises en compte : elles s'affichent telles quelles. Dans le *Bandeau sous l'image* de la page d'accueil, écrivez un atout par ligne.
+
+=== Changer une image
+
+. Dans le cadre de l'image, choisissez un fichier dans *Nouvelle image* (jpg, png ou webp, 2 Mo au maximum).
+. Mettez à jour le *texte alternatif*, qui décrit l'image pour les personnes malvoyantes.
+. Cliquez sur *Enregistrer*.
+
+La nouvelle image remplace l'ancienne : gardez une copie de l'ancienne si vous pourriez vouloir la remettre. Si vous ne choisissez pas de fichier, l'image actuelle est gardée.
+
+=== Créer une page
+
+. Cliquez sur *Créer une page*.
+. Saisissez le titre, par exemple "Mentions légales".
+. Saisissez l'identifiant : c'est la fin de l'adresse de la page, par exemple `mentions-legales`. Il contient seulement des minuscules sans accent, des chiffres et des tirets.
+. Écrivez le contenu. Vous pouvez aussi ajouter une image avec son texte alternatif.
+. Cliquez sur *Créer la page*.
+
+La page est en ligne tout de suite, et un lien vers elle s'ajoute en bas de toutes les pages du site. Les noms "Mentions légales", "Confidentialité" et "CGV" y sont déjà affichés sans lien : utilisez exactement ces titres pour qu'ils deviennent des liens. L'identifiant ne peut plus être changé ensuite, et une page ne peut pas être supprimée depuis la console : vérifiez bien vos informations avant de la créer.
+
+=== En cas d'erreur
+
+[cols="2,3",options="header"]
+|===
+| Ce qui s'affiche | Que faire
+| Une page a déjà ce titre. | Choisissez un autre titre, ou modifiez la page qui existe déjà
+| Une page a déjà cet identifiant. | Choisissez un autre identifiant
+| L'identifiant doit contenir seulement des minuscules sans accent, des chiffres et des tirets [...] | Enlevez les majuscules, les accents et les espaces
+| Le texte alternatif est obligatoire (255 caractères maximum). | Décrivez l'image en une courte phrase
+| La photo doit être au format jpg, png ou webp. | Enregistrez l'image dans un de ces formats, puis recommencez
+| La photo doit faire 2 Mo au maximum. | Réduisez la taille de l'image, puis recommencez
+|===
+
+Chaque modification et chaque création de page est notée dans le <<journal,journal des actions>>.
 
 [[journal]]
 == Consulter le journal des actions
 
-[NOTE]
-.Fonctionnalité prévue (sprint 3) - à compléter par le développeur de la page
-====
-À compléter : afficher le journal, le filtrer par date ou par administrateur.
-====
+Sur le tableau de bord, cliquez sur *Journal des actions*. Le journal permet de savoir ce qui a été changé dans la console, quand et par qui.
 
-Chaque ligne du journal indique la date et l'heure, l'administrateur qui a fait l'action, et l'action réalisée (par exemple "Modification du stock de la variante Crème de jour 50 ml").
+Chaque ligne indique :
+
+* la *date et l'heure* de l'action ;
+* l'*administrateur* qui l'a faite ;
+* l'*action* : une création, une modification ou une suppression, avec l'élément concerné. Par exemple : "Modification : commande n°100 passée de réglée à expédiée".
+
+Les actions les plus récentes sont en haut. Le journal affiche 20 actions par page : utilisez *Page suivante* et *Page précédente* en bas du tableau pour voir les autres. Si rien n'a encore été fait, la page affiche "Aucune action enregistrée".
+
+Le journal note les actions sur les produits, les stocks, les commandes, les comptes clients, les avis, les créations de parfum et les pages du site. Il se remplit tout seul, et aucune ligne ne peut être modifiée ou supprimée depuis la console.
 
 == Valider les créations de parfum
 

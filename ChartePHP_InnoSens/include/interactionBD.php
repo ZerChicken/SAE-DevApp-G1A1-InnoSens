@@ -1469,7 +1469,10 @@ function BD_lots_admin($conn) {
     return $stmt->fetchAll();
 }
 
-/** @author Ewen */
+/**
+ * Renvoie le nom, le prix et le prix soldé d'un lot, ou false s'il n'existe pas.
+ * @author Ewen
+ */
 function BD_lot($conn, $idLot) {
     $stmt = $conn->prepare("SELECT nom_lot, prix_vente, prix_solde FROM Lot_Produits WHERE id_article = ?");
     $stmt->execute([$idLot]);
@@ -1498,7 +1501,11 @@ function BD_variantes_pour_lot($conn) {
     return $stmt->fetchAll();
 }
 
-/** @author Ewen */
+/**
+ * Renvoie true si un autre lot porte déjà ce nom.
+ * Avec $idLot = 0 (nouveau lot), tous les lots existants sont comparés.
+ * @author Ewen
+ */
 function BD_nom_lot_existe($conn, $nom, $idLot) {
     $stmt = $conn->prepare("SELECT COUNT(*) FROM Lot_Produits WHERE nom_lot = ? AND id_article <> ?");
     $stmt->execute([$nom, $idLot]);
@@ -1530,7 +1537,11 @@ function BD_enregistrer_lot($conn, $idLot, $nom, $prix, $prixSolde, $composition
     $conn->commit();
 }
 
-/** @author Ewen */
+/**
+ * Renvoie true si le lot apparaît dans au moins une commande.
+ * Sert à empêcher la suppression d'un lot déjà commandé.
+ * @author Ewen
+ */
 function BD_lot_commande($conn, $idLot) {
     $stmt = $conn->prepare("SELECT COUNT(*) FROM Ligne_Commande WHERE id_article = ?");
     $stmt->execute([$idLot]);
@@ -1553,7 +1564,11 @@ function BD_supprimer_lot($conn, $idLot) {
     $conn->commit();
 }
 
-/** @author Ewen */
+/**
+ * Renvoie les chemins des photos d'un lot,
+ * pour pouvoir supprimer les fichiers en même temps que le lot.
+ * @author Ewen
+ */
 function BD_photos_lot($conn, $idLot) {
     $stmt = $conn->prepare("SELECT chemin_photo FROM Photos WHERE id_lot = ?");
     $stmt->execute([$idLot]);
