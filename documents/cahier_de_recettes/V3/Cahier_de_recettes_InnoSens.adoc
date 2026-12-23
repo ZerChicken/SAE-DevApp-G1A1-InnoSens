@@ -828,53 +828,6 @@ RE-05 et RE-06 : dans `BD_appliquer_filtre_recherche`, la deuxième boucle relit
 | OK
 |===
 
-=== Captures d'écran
-
-.TR-01 - Tri par prix croissant
-====
-image::images/TR-01.png[TR-01]
-====
-
-.TR-02 - Tri par prix décroissant
-====
-image::images/TR-02.png[TR-02]
-====
-
-.TR-03 - Tri par note croissante
-====
-image::images/TR-03.png[TR-03]
-====
-
-.TR-04 - Tri par note décroissante
-====
-image::images/TR-04.png[TR-04]
-====
-
-.TR-05 - Retour sans tri
-====
-image::images/TR-05.png[TR-05]
-====
-
-.TR-06 - Tri avec filtre de note
-====
-image::images/TR-06.png[TR-06]
-====
-
-.TR-07 - Tri avec recherche et prix maximum
-====
-image::images/TR-07.png[TR-07]
-====
-
-.TR-08 - Catégorie vide
-====
-image::images/TR-08.png[TR-08]
-====
-
-.TR-09 - Paramètre de tri invalide
-====
-image::images/TR-09.png[TR-09]
-====
-
 == Fiche produit et choix d'une variante (US14 et US15)
 
 *Critères d'acceptation (backlog)* : fiche détaillée avec photos, description, prix et note ; choix d'une variante (contenance ou teinte) qui met à jour la photo, le prix et le stock.
