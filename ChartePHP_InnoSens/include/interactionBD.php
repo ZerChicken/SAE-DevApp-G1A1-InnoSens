@@ -1333,4 +1333,110 @@ function BD_changer_statut_creation($conn, $idArticle, $statut){
     return $stmt->rowCount() > 0;
 }
 
+/**
+ * Renvoie les lots avec leur nombre de produits distincts
+ * @author Ewen
+ */
+function BD_lots_admin($conn) {
+    $stmt = $conn->query("SELECT l.id_article, l.nom_lot, l.prix_vente, l.prix_solde,
+                                 COUNT(DISTINCT v.id_type_produit) AS nb_produits
+                          FROM Lot_Produits l
+                          LEFT JOIN Composition_Lot c ON c.id_lot = l.id_article
+                          LEFT JOIN Variante_Produit v ON v.id_article = c.id_variante
+                          GROUP BY l.id_article
+                          ORDER BY l.nom_lot");
+    return $stmt->fetchAll();
+}
+
+/** @author Ewen */
+function BD_lot($conn, $idLot) {
+    $stmt = $conn->prepare("SELECT nom_lot, prix_vente, prix_solde FROM Lot_Produits WHERE id_article = ?");
+    $stmt->execute([$idLot]);
+    return $stmt->fetch();
+}
+
+/**
+ * Renvoie la composition d'un lot sous la forme id_variante => quantité
+ * @author Ewen
+ */
+function BD_composition_lot($conn, $idLot) {
+    $stmt = $conn->prepare("SELECT id_variante, quantite FROM Composition_Lot WHERE id_lot = ?");
+    $stmt->execute([$idLot]);
+    return $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+}
+
+/**
+ * Renvoie toutes les variantes qu'on peut mettre dans un lot
+ * @author Ewen
+ */
+function BD_variantes_pour_lot($conn) {
+    $stmt = $conn->query("SELECT v.id_article, v.id_type_produit, v.nom_variante, v.contenance_taille, tp.nom_produit
+                          FROM Variante_Produit v
+                          INNER JOIN Type_Produit tp ON tp.id_type_produit = v.id_type_produit
+                          ORDER BY tp.nom_produit, v.nom_variante");
+    return $stmt->fetchAll();
+}
+
+/** @author Ewen */
+function BD_nom_lot_existe($conn, $nom, $idLot) {
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM Lot_Produits WHERE nom_lot = ? AND id_article <> ?");
+    $stmt->execute([$nom, $idLot]);
+    return $stmt->fetchColumn() > 0;
+}
+
+/**
+ * Crée le lot (idLot = 0) ou le modifie, avec sa composition
+ * @author Ewen
+ */
+function BD_enregistrer_lot($conn, $idLot, $nom, $prix, $prixSolde, $composition) {
+    $conn->beginTransaction();
+    if ($idLot == 0) {
+        $conn->exec("INSERT INTO Article (type_article) VALUES ('LOT')");
+        $idLot = $conn->lastInsertId();
+        $stmt = $conn->prepare("INSERT INTO Lot_Produits (nom_lot, prix_vente, prix_solde, id_article) VALUES (?, ?, ?, ?)");
+    } else {
+        $stmt = $conn->prepare("UPDATE Lot_Produits SET nom_lot = ?, prix_vente = ?, prix_solde = ? WHERE id_article = ?");
+    }
+    $stmt->execute([$nom, $prix, $prixSolde, $idLot]);
+
+    // on remplace l'ancienne composition par la nouvelle
+    $stmt = $conn->prepare("DELETE FROM Composition_Lot WHERE id_lot = ?");
+    $stmt->execute([$idLot]);
+    $stmt = $conn->prepare("INSERT INTO Composition_Lot (id_lot, id_variante, quantite) VALUES (?, ?, ?)");
+    foreach ($composition as $idVariante => $quantite) {
+        $stmt->execute([$idLot, $idVariante, $quantite]);
+    }
+    $conn->commit();
+}
+
+/** @author Ewen */
+function BD_lot_commande($conn, $idLot) {
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM Ligne_Commande WHERE id_article = ?");
+    $stmt->execute([$idLot]);
+    return $stmt->fetchColumn() > 0;
+}
+
+/**
+ * Supprime un lot, sa composition, ses photos et son article
+ * @author Ewen
+ */
+function BD_supprimer_lot($conn, $idLot) {
+    $conn->beginTransaction();
+    foreach (["DELETE FROM Photos WHERE id_lot = ?",
+              "DELETE FROM Composition_Lot WHERE id_lot = ?",
+              "DELETE FROM Lot_Produits WHERE id_article = ?",
+              "DELETE FROM Article WHERE id_article = ?"] as $requete) {
+        $stmt = $conn->prepare($requete);
+        $stmt->execute([$idLot]);
+    }
+    $conn->commit();
+}
+
+/** @author Ewen */
+function BD_photos_lot($conn, $idLot) {
+    $stmt = $conn->prepare("SELECT chemin_photo FROM Photos WHERE id_lot = ?");
+    $stmt->execute([$idLot]);
+    return $stmt->fetchAll();
+}
+
 ?>

@@ -159,11 +159,21 @@ Le catalogue accepte au maximum 4 niveaux de catégories (par exemple Soins > Vi
 
 == Gérer les lots
 
-[NOTE]
-.Fonctionnalité prévue (sprint 3) - à compléter par le développeur de la page
-====
-À compléter : créer un lot, choisir les produits et leurs quantités, fixer le prix du lot et son prix soldé.
-====
+Depuis le tableau de bord, cliquez sur *Gérer les lots*. La liste indique pour chaque lot son nombre de produits, son prix et son prix soldé.
+
+=== Créer un lot
+
+. Cliquez sur *Ajouter un lot*.
+. Saisissez un nom (100 caractères maximum, différent des autres lots).
+. Saisissez le prix du lot et, si besoin, un prix soldé inférieur.
+. Dans le tableau, indiquez une quantité pour les produits à mettre dans le lot et laissez les autres cases vides. Il faut au moins 2 produits différents : deux variantes d'un même produit ne comptent que pour un.
+. Cliquez sur *Enregistrer*.
+
+En cas d'erreur, un message s'affiche sous le champ à corriger et votre saisie est conservée.
+
+=== Modifier ou supprimer un lot
+
+*Modifier* rouvre le formulaire prérempli. *Supprimer* efface définitivement le lot après confirmation ; un lot déjà commandé ne peut pas être supprimé.
 
 == Gérer les clients
 
